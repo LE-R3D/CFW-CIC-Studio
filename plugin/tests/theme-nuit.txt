@@ -1,0 +1,53 @@
+LIVESCREENS 1
+#L3T 020000140501010000000000005a2408b84e12ff8a3cff8a3cffb070b06a3a
+page "Nuit"
+number rpm 3 0 6 3
+shift rpm 1 3 10 1 min=0 max=5000
+number oil 0 4 3 2
+number coolant 3 4 3 2
+number boost 6 4 3 2
+number power 9 4 3 2
+page "Sport"
+gauge power 0 0 4 6 min=0 max=294.1995
+gauge torque 8 0 4 6 min=0 max=800
+text "Sport" 4 0 4 6
+#L2V 01
+page "xDrive"
+gauge power 0 0 4 6 min=0 max=294.1995
+gauge torque 8 0 4 6 min=0 max=800
+text "xDrive" 4 0 4 6
+#L2V 02
+page "Turbo"
+gauge boost 0 0 4 4 min=0 max=3
+number map 4 0 4 2
+number boost_target 8 0 4 2
+number baro 4 2 4 1
+number iat 8 2 4 1
+bar rpm 4 3 4 1 min=0 max=5000
+bar maf 8 3 4 1
+chart map,boost_target,maf 0 4 12 2
+page "FAP"
+number regen 0 0 4 2
+number regen_distance 4 0 4 2
+number dpf_diff 8 0 4 2
+bar soot 0 2 4 1 min=0 max=40
+bar ash 0 3 4 1 min=0 max=100
+number egt_dpf 0 4 4 2
+chart soot,ash,egt_dpf 4 2 8 4
+page "Injection"
+number injection 0 0 4 2
+number rail 4 0 4 2
+number rail_target 8 0 4 2
+chart injection,rail,rail_target 0 2 12 2
+bar corr1 0 4 4 1 min=-5 max=5
+bar corr2 4 4 4 1 min=-5 max=5
+bar corr3 8 4 4 1 min=-5 max=5
+bar corr4 0 5 4 1 min=-5 max=5
+bar corr5 4 5 4 1 min=-5 max=5
+bar corr6 8 5 4 1 min=-5 max=5
+list "Affichages sport"
+value power
+value torque
+value boost
+value oil
+value coolant

@@ -1,5 +1,23 @@
 # Validation status
 
+## CIC Studio S2 0.9.1-s2.2 · 2026-12-28
+
+Host, build, browser and SH4 emulation (QEMU, simulated ECUs). **Nothing here was checked on a real CIC or in a vehicle.**
+
+| Area | Host | SH4 emulation |
+|---|---|---|
+| Every page of the three themes, night included, at 1280 and 800: partial updates equal to a full repaint, pixel by pixel | pass | n/a |
+| 300 page switches per file: what is left of the previous page equals a full repaint | pass | n/a |
+| `#L3T` and `#L3N`: three files accepted, ten malformed ones refused | pass | n/a |
+| Night mode kept in `settings.ini`; version 3 is still written when it is off | pass | pass |
+| Files without a theme: same pictures as 0.9.1-s2.1 for both cockpits at both widths | pass | n/a |
+| All the pages open and the app stops cleanly, themes at 1280 and Carbone and Horizon at 800 | n/a | pass |
+
+Area repainted per page switch, 1280 wide: 32 to 35 % for the themed cockpits of eight pages, against 31 % without a theme; 79 to 100 % for
+the themed projects whose pages differ, as before. Decorations held in memory: up to 13 MB at 1280, 6 MB at 800. The first opening paints
+the decoration of the page; under emulation it took about 0.6 s with Carbone, and the pages next to it were ready about 3.5 s later. A
+page opened before that is painted when it is opened. These times are not those of a CIC: read the `theme:` and `perf:` lines of its log.
+
 ## CIC Studio S2 0.9.1-s2.1 · 2026-12-28
 
 Host, build and SH4 emulation. **Nothing here was checked on a real CIC or in a vehicle.**

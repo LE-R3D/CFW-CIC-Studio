@@ -10,6 +10,7 @@ static lv_disp_draw_buf_t buffer;static lv_disp_drv_t driver;static lv_disp_t *d
 static unsigned char pixels[1280*480*4];
 static char text[N57_SCREENS_BYTES+2];
 static unsigned line,painted,built;static int rc;
+static unsigned area;static void measure(lv_disp_drv_t *d,uint32_t t,uint32_t n){(void)d;(void)t;area+=n;}
 static void flush(lv_disp_drv_t *d,const lv_area_t *a,lv_color_t *c){(void)a;(void)c;painted=1;lv_disp_flush_ready(d);}
 /* 1280 or 800 wide. */
 int live_open(int width)
@@ -20,7 +21,7 @@ int live_open(int width)
  memset(pixels,0,sizeof pixels);
  lv_disp_draw_buf_init(&buffer,pixels,NULL,(uint32_t)width*480u);
  lv_disp_drv_init(&driver);driver.hor_res=(lv_coord_t)width;driver.ver_res=480;
- driver.flush_cb=flush;driver.draw_buf=&buffer;driver.direct_mode=1;
+ driver.flush_cb=flush;driver.draw_buf=&buffer;driver.direct_mode=1;driver.monitor_cb=measure;
  display=lv_disp_drv_register(&driver);
  if(!built){n57_init(&model,1);strcpy(model.identity,"DDE / D73N57B0");built=1;}
  return display?n57_ui_init(&ui,width,480):-1;
@@ -53,6 +54,8 @@ void live_engine(int diesel,unsigned low,unsigned high)
 void live_language(int language){model.spanish=language==1;model.french=language==2;}
 /* 0..4 = usual page, 5 and more = page of the file. */
 void live_page(unsigned page){model.page=page;}
+/* 1 = the night look of a file with a theme. */
+void live_night(int on){model.night=on!=0;}
 unsigned live_shown(void){return model.page;}
 /* Made-up values of a drive at the given time. */
 void live_drive(unsigned now)
@@ -63,6 +66,8 @@ void live_drive(unsigned now)
   else if(!n57_valid(&model,i,now))
    n57_sample(&model,i,n57_definition[i].min+(n57_definition[i].max-n57_definition[i].min)*wave,now,N57_DEMO);
  for(;i<N57_DPF_DIFF_FLT;i++)if(!(model.available>>i&1u))model.sample[i].quality=N57_MISSING;
+ {S2Drive *d=&model.drive;d->mode=1;d->target=(int)(320.0*wave);d->actual=(int)(300.0*wave);d->protection=0;d->mask=15;for(i=0;i<4;i++)d->when[i]=now;}
+ model.timing[0]=5.92f;model.timing[1]=15.84f;model.timing[2]=2.94f;model.brake_g=-1.02f;
  n57_tick(&model,now);
 }
 /* Paints what changed. 1 = there is a new picture. */
@@ -70,6 +75,9 @@ int live_draw(unsigned now)
 {
  painted=0;ui.ease=0;n57_ui_update(&ui,&model,now);lv_refr_now(display);return (int)painted;
 }
+/* Pixels painted since the last question, and what the theme holds in memory (kB). */
+unsigned live_area(void){unsigned n=area;area=0;return n;}
+unsigned live_memory(void){return ui.painted_kb;}
 unsigned char *live_pixels(void){return pixels;} /* BGRA */
 /* Where the cells of a page are: left, top, width and height of one. */
 int live_grid(unsigned what){int g[4];n57_ui_grid(&ui,g);return what<4?g[what]:0;}

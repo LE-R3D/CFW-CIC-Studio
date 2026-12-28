@@ -131,6 +131,7 @@ static void settings(List *l)
    put(l,0,0,N57_BMW_LIMIT,i,line);
   }
  }
+ if(n57_setting_visible(m,11))put(l,1,m->night,N57_BMW_NIGHT,0,"Modo noche");
  put(l,1,m->secondary,N57_BMW_BANK,0,"Segunda centralita de motor");
  put(l,1,m->logging,N57_BMW_LOG,0,"Registro CSV");
  put(l,0,0,N57_BMW_EXPORT,0,"Exportar registros a USB");
@@ -160,6 +161,7 @@ int n57_bmw_select(N57Bmw *b,unsigned action,unsigned arg)
  case N57_BMW_EXPORT:n57_client_command(m,&b->client,N57_CMD_EXPORT);break;
  case N57_BMW_RESET:memset(m->peak_valid,0,sizeof m->peak_valid);break;
  case N57_BMW_UNIT:if(!b->loaded)break;m->units_cv=arg!=0;return 1;
+ case N57_BMW_NIGHT:if(!b->loaded)break;m->night=!m->night;return 1;
  case N57_BMW_ALERT:if(!b->loaded || arg>2)break;m->limits[arg]=m->limits[arg]>0?0:alert[arg].start;return 1;
  case N57_BMW_LIMIT:
   if(!b->loaded || arg>2)break;

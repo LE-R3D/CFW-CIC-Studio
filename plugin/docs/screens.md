@@ -1,5 +1,26 @@
 # The screens file
 
+## Themes (CIC Studio S2 0.9.1-s2.2)
+
+`#L3T ` and 62 hexadecimal characters, on one line before any page or list, dress every page. An optional `#L3N ` line with the same
+fields, after it, is the look of the night. Older builds and Live Monitor read both as comments and show the pages without the theme.
+
+| Byte | Field | Accepted values |
+| --- | --- | --- |
+| 0 | style | 0 Carbone, 1 Horizon, 2 Nuit (black, a single hue taken from the high colour) |
+| 1, 2 | weave, bezel | 0 or 1: woven carbon backdrop, metal rim on the dials |
+| 3 | glow | 0 to 100 percent |
+| 4 | ring | 5 to 34 percent of the radius |
+| 5 | needle | 0 wide tip with a shadow, 1 thin line |
+| 6 | car | 0 none, 1 touring, 2 saloon, drawn in the xDrive panel when it is at least 360 pixels wide |
+| 7 to 30 | colours | RGB of top, bottom, low, middle, high, accent, light and car body |
+
+With a theme the `#CIC1` styles stay in the file but are not drawn; logos and panels are. **Settings > Night mode** appears when the file
+has a theme that is not already Nuit, or has a `#L3N` line. Without `#L3N` the night is amber. The choice is kept in `settings.ini`.
+The first row of the BMW menu shows Carbone, Horizon or Nuit instead of S1 or S2.
+
+A malformed line rejects the file, like the other extensions. `tools/theme_models.py` writes the three example files of `tests/`.
+
 ## S2 compact data format
 
 The header and legacy widgets are unchanged. CIC Studio S2 accepts every S1 style. The 0.9.1 stock parser treats the extension lines as comments. The Live Monitor editor drops them all when it saves, so keep the file of CIC Studio.

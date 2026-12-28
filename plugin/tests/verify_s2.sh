@@ -35,6 +35,16 @@ for w in 800 1280;do
   for i in {0..7};do cmp out/preview/$k-base-$w-$i.ppm out/preview/$k-delta-$w-$i.ppm;done
  done
 done
+# Themes: every page by day and by night. nav also compares each partial switch with a full repaint, pixel by pixel.
+for w in 800 1280;do
+ for k in theme-carbone theme-horizon theme-nuit s3-carbone-m s3-horizon-m s3-nuit-m;do
+  out/host/studio "$w" "tests/$k.txt" "$k" 60
+  out/host/studio "$w" "tests/$k.txt" "$k" nav
+ done
+ S2_NIGHT=1 out/host/studio "$w" tests/theme-carbone.txt night 60
+ S2_NIGHT=1 out/host/studio "$w" tests/s3-carbone-m.txt night nav
+ for l in 0 1;do S2_LANGUAGE=$l out/host/studio "$w" tests/theme-carbone.txt "lang$l-theme" 0;done
+done
 # English and Spanish: every page of the panels is drawn and stays opaque.
 for l in 0 1;do for w in 800 1280;do
  S2_LANGUAGE=$l out/host/studio "$w" tests/s2-m.txt "lang$l" 0
@@ -48,5 +58,5 @@ PYTHONPATH=tests python3 -m unittest test_host test_screens test_build test_web
 python3 tools/build.py --host-test
 if [[ "${1:-}" == "--sh4" ]]; then
   python3 tools/build.py
-  python3 tools/verify_package.py out/cic-studio-s2-0.9.1-s2.1-cfw.zip
+  python3 tools/verify_package.py out/cic-studio-s2-0.9.1-s2.2-cfw.zip
 fi

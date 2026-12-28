@@ -112,7 +112,7 @@ def package(binaries,sdk,sdk_info,private_profile=None,dev=False):
     target=ROOT/'out'/('private-release' if private_profile else 'release')/'plugins/cic-studio-s2'
     target.mkdir(parents=True,exist_ok=True)
     sources={'plugin.ini':ROOT/'packaging/plugin.ini','dependencies.lock.json':ROOT/'dependencies.lock.json',
-             'LVGL-LICENCE.txt':sdk/'LVGL-LICENCE.txt'}
+             'LVGL-LICENCE.txt':sdk/'LVGL-LICENCE.txt','BARLOW-OFL.txt':ROOT/'packaging/BARLOW-OFL.txt'}
     from verify_package import profile_files
     sources.update(profile_files())
     if private_profile:

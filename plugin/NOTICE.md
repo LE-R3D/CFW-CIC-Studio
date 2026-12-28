@@ -10,3 +10,6 @@ The web site includes LVGL (MIT, compiled in web/wasm/live.wasm), uPlot (MIT) an
 in web/wasm/ and web/vendor/. Map data and images: OpenStreetMap contributors (ODbL).
 
 Studio S2 uses read-only profile information from josemalm32/cic-xdrive v0.8.2 (scan.h, vtg.h) and josemalm32/cic-bmw-diagnostics 0.5.0 (proto.c). Project notices are distributed with this adaptation. Logos in the private examples are user-supplied. Their respective owners retain all rights.
+
+The themes use digits and letters of Barlow (Copyright 2017 The Barlow Project Authors), SIL Open Font License 1.1, in
+packaging/BARLOW-OFL.txt. The cars are original drawings (tools/car).

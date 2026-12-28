@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Makes src/s2_theme_font.h from Barlow. Needs Node and three TTF files of the family in the folder given:
+# b500.ttf (Medium), b400.ttf (Regular) and b300.ttf (Light).
+set -euo pipefail
+fonts="$(cd "${1:?folder of the TTF files}" && pwd)";here="$(cd "$(dirname "$0")" && pwd)";tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+text=0x20-0x7E,0xB0,0xB7,0xC0,0xC1,0xC7-0xCA,0xCD,0xD1,0xD3,0xDA,0xE0-0xE2,0xE7-0xEB,0xED-0xEF,0xF1,0xF3,0xF4,0xF9-0xFC
+make(){ npx --yes lv_font_conv@1.5 --bpp 4 --size "$1" --font "$fonts/$2.ttf" -r "$3" --format lvgl --no-compress --lv-include lvgl/lvgl.h --lv-font-name "fb$1" -o "$tmp/fb$1.c"; }
+for n in 18 22 30;do make $n b500 $text;done
+make 46 b500 0x20,0x2B-0x2E,0x30-0x39
+make 78 b400 0x20,0x2D,0x2E,0x30-0x39
+make 124 b300 0x20,0x2D,0x2E,0x30-0x39
+python3 "$here/theme_font.py" "$tmp" "$here/../src/s2_theme_font.h"

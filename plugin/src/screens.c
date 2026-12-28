@@ -232,6 +232,9 @@ int n57_screens_parse(const char *text,size_t size,N57Screens *out,unsigned *lin
   if(!strncmp(row,"#L2A ",5)||!strncmp(row,"#L2D ",5)){
    rc=header?s2_assets(out,row):N57_SCREENS_HEADER;last=NULL;continue;
   }
+  if(!strncmp(row,"#L3T ",5)||!strncmp(row,"#L3N ",5)){
+   rc=header?s3_theme(out,row[3]=='N'?&out->night:&out->theme,row):N57_SCREENS_HEADER;last=NULL;continue;
+  }
   if(!strncmp(row,"#L2I ",5)||!strncmp(row,"#L2V ",5)){
    rc=s2_target(out,last,row);last=NULL;continue;
   }

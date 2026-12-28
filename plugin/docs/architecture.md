@@ -156,6 +156,8 @@ copy in `CFW_DATA`. One value per second of every signal is kept while the graph
 
 - `web/wasm/` is `ui.c`, `screens.c` and `core.c` with the pinned LVGL, built with Emscripten by `tools/build_web.py`.
   `build.json` has the hash of the sources, and a test fails when they no longer match.
+- `src/s2_theme.h` draws the pages of a file with a theme. Its log lines `theme: page= painted= ms= kB=` tell how long each page took to
+  prepare and the memory held.
 - `tools/build_web.py` also hashes the headers of S2, so a change of the panels asks for a new build.
 - `web/editor.html` is the editor of Live Monitor 0.9.1, unchanged: it drops the lines of S1 and S2 when it saves. Use CIC Studio.
 - Another test draws the same pages here and in WebAssembly and compares every pixel.

@@ -82,6 +82,9 @@ static const char *const s2_text[][3]={
 #define S2T(id) s2_text[id][language]
 /* As set_text, for a text that is already in the right language. */
 static void s2_set(lv_obj_t *o,const char *s){if(strcmp(lv_label_get_text(o),s))lv_label_set_text(o,s);}
+/* s2_theme.h: with a theme its own fonts and shades, otherwise as before. */
+static void th_show(lv_obj_t *o,const lv_font_t *font,unsigned rgb,char text[128]);
+static const char *th_accents(const char *s);
 static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
 {
  static const char *const names[3][8][5]={
@@ -164,7 +167,7 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
   lv_obj_t *o=u->block[2+i*2];unsigned rgb=0xfff6ec;
   if(!strcmp(val[i],"--")||!strcmp(val[i],"--  /  --"))rgb=MUTED;
   if(id==2 && !i && (ok&1))rgb=d->mode?0x5ce1ab:0xffaa47;
-  set_color(o,rgb);put_value(o,u->read_font,val[i]);
+  th_show(o,u->read_font,rgb,val[i]);
  }
- s2_set(u->block[9],tag);
+ s2_set(u->block[9],th_accents(tag));
 }

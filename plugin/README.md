@@ -3,10 +3,11 @@
 Experimental adaptation of [BMW CIC Live Monitor](https://github.com/josemalm32/cic-live-monitor) 0.9.1 by josemalm32. It is not an
 official release of that project. PolyForm Noncommercial license, see `LICENSE.md` and `NOTICE.md`.
 
-- **Its own app**: `cic-studio-s2`, version 0.9.1-s2.1. It is installed next to the official Live Monitor and replaces nothing.
+- **Its own app**: `cic-studio-s2`, version 0.9.1-s2.2. It is installed next to the official Live Monitor and replaces nothing.
   Screens and logs go in `CFW_DATA/cic-studio-s2/` on the stick.
 - **CFW 0.12.0**, isolated app, framework ABI 7, pinned SDK.
 - S1 styles, compact logos and eight panels: Sport, xDrive, temperatures, turbo, timing, shortcuts, DPF and injection.
+- **Themes** Carbone, Horizon and Nuit for all the pages, and a night mode in Settings.
 - **Read-only**: the engine profiles of 0.9.1 and `profiles/s2/xdrive.profile` for the DSC and the VTG. Nothing is written or cleared.
 - English, French and Spanish, following the CIC language.
 - The first row of the menu shows the module and the code of the screens file in use.

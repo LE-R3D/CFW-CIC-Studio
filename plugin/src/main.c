@@ -143,6 +143,7 @@ static void show_list(void)
 {
  char text[PAGES+2][CICFW_ROW_MAX];const char *row[PAGES+2];unsigned i,n=0,page[PAGES],count=menu(page);
  {
+  static const char *const look[]={"Carbone","Horizon","Nuit"};
   unsigned j,k,level=0;
   char title[64];
   n57_bmw_text(&bmw,"Vista grafica",title,sizeof title);
@@ -152,7 +153,8 @@ static void show_list(void)
    else if(!level&&w->style.active)level=1;
   }
   if(screens.pages||screens.lists||screens.alerts)
-   snprintf(text[n++],CICFW_ROW_MAX,"%.34s | S2 | %s %08X",title,level==2?"S2":level==1?"S1":"STD",screens.signature);
+   snprintf(text[n++],CICFW_ROW_MAX,"%.34s | S2 | %s %08X",title,
+   screens.theme.active?look[screens.theme.style]:level==2?"S2":level==1?"S1":"STD",screens.signature);
   else snprintf(text[n++],CICFW_ROW_MAX,"%.34s | S2 | --",title);
  }
  if(cfw_hmi_features() & CICFW_HOST_CAP_HMI_SCREEN){
@@ -342,7 +344,7 @@ static void visible(int on)
 }
 static int key(const CicFwKeyEventV1 *k)
 {
- N57Model *m=&bmw.m;unsigned bank=m->secondary,cv=m->units_cv,layout=m->layout;
+ N57Model *m=&bmw.m;unsigned bank=m->secondary,cv=m->units_cv,layout=m->layout,night=m->night;
  unsigned favorites[3];double limits[3];int command;
  unsigned old=m->page,oldpanel=s2_current(m);
  if(k->pressed && k->key==CICFW_KEY_PUSH && oldpanel==6){
@@ -374,7 +376,7 @@ static int key(const CicFwKeyEventV1 *k)
  if(command==N57_CMD_EXIT)cfw_hmi_fullscreen(0);
  else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK)change_screens(command==N57_CMD_IMPORT);
  else if(command!=N57_CMD_NONE)n57_client_command(m,&bmw.client,command);
- if(cv!=m->units_cv || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
+ if(cv!=m->units_cv || night!=m->night || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
     memcmp(limits,m->limits,sizeof limits))save();
  return 1;
 }
@@ -390,7 +392,11 @@ static void draw(uint32_t now,uint32_t elapsed)
   if(d && d->refr_timer)lv_timer_ready(d->refr_timer);
   if(ui.page==bmw.m.page){nav.pending=0;nav.merged++;}
  }
- if((uint32_t)(now-frame_ms)>=FRAME_MS){n57_ui_update(&ui,&bmw.m,now);frame_ms=now;}
+ if((uint32_t)(now-frame_ms)>=FRAME_MS){
+  unsigned painted=ui.painted;
+  n57_ui_update(&ui,&bmw.m,now);frame_ms=now;
+  if(painted!=ui.painted)cfw_log("theme: page=%u painted=%u ms=%u kB=%u",bmw.m.page,ui.painted,(unsigned)(cfw_time_ms()-now),ui.painted_kb);
+ }
  if(span>=5000u){
   unsigned mean=perf.frames?perf.ms/perf.frames:0,ease=ui.ease;
   if(nav.n){

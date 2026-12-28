@@ -3,19 +3,28 @@
 #include "test_ui.c"
 #undef main
 #include <time.h>
+/* S2_DRIVE=1: made-up xDrive and timing values, for the pictures. */
+static void demo(N57Model *m,uint32_t now)
+{
+ unsigned i;
+ n57_demo(m,now);
+ if(!getenv("S2_DRIVE"))return;
+ m->drive.mode=1;m->drive.target=182;m->drive.actual=176;m->drive.mask=15;for(i=0;i<4;i++)m->drive.when[i]=now;
+ m->timing[0]=5.92f;m->timing[1]=15.84f;m->timing[2]=2.94f;m->brake_g=-1.02f;
+}
 static void run_page(lv_disp_t *display,N57Ui *ui,N57Model *m,unsigned i,unsigned iter,const char *prefix)
 {
  char path[256];unsigned k,t=33600,delta=0,peak=0,worst=0;unsigned long total=0;clock_t t0=0;
  static unsigned char snapshot[1280*480*4];
  m->page=N57_PAGES+i;ui->ease=0;if(getenv("S2_REBUILD"))ui->key=0;
- n57_demo(m,t);n57_tick(m,t);n57_ui_update(ui,m,t);lv_refr_now(display);
+ demo(m,t);n57_tick(m,t);n57_ui_update(ui,m,t);lv_refr_now(display);
  snprintf(path,sizeof path,"out/preview/%s-%u-%u.ppm",prefix,width,i);image(path);
  sent=0;presents=0;
  for(k=0;k<8;k++){n57_ui_update(ui,m,t);lv_refr_now(display);}
  assert(!sent && !presents);
  for(k=0;k<iter;k++){
   clock_t start;
-  t+=100;n57_demo(m,t);n57_tick(m,t);sent=0;
+  t+=100;demo(m,t);n57_tick(m,t);sent=0;
   start=clock();n57_ui_update(ui,m,t);lv_refr_now(display);t0+=clock()-start;total+=sent;
   if((k%5)==0){
    unsigned j,changed=0;memcpy(snapshot,pixels,width*height*4);
@@ -54,11 +63,15 @@ static void navigate(lv_disp_t *display,N57Ui *ui,N57Model *m,const char *prefix
   unsigned t=33600+i*150,live;
   clock_t start;
   page=(page+((i/(2*count))%2?count-1:1))%count;
-  n57_demo(m,t);n57_tick(m,t);m->page=N57_PAGES+page;
+  demo(m,t);n57_tick(m,t);m->page=N57_PAGES+page;
   if(force)ui->key=0;
   sent=presents=0;start=clock();
   n57_ui_update(ui,m,t);lv_refr_now(display);
   if(i>=count){total+=clock()-start;traffic+=sent;}
+  if(m->screens->theme.active && i%7==3){ /* what was left alone between two pages is right */
+   static unsigned char kept[1280*480*4];memcpy(kept,pixels,width*height*4);
+   lv_obj_invalidate(ui->screen);lv_refr_now(display);assert(!memcmp(kept,pixels,width*height*4));
+  }
   assert(presents && sent && ui->page==m->page);
   live=children(ui->screen);
   if(counts[page])assert(live==counts[page]);
@@ -90,9 +103,11 @@ int main(int argc,char **argv)
  assert(n57_ui_init(&ui,(int)width,(int)height)==0);
  n57_init(&m,1);
  {const char *l=getenv("S2_LANGUAGE");m.spanish=l && *l=='1';m.french=!l || *l=='2';} /* the pictures are in French */
+ m.night=getenv("S2_NIGHT")!=NULL;
  strcpy(m.identity,"DDE / D73N57B0");m.screens=&pages;
  if(!strcmp(argv[4],"nav"))navigate(display,&ui,&m,argv[3]);
  else for(i=0;i<pages.pages;i++)run_page(display,&ui,&m,i,(unsigned)atoi(argv[4]),argv[3]);
+ if(pages.theme.active)printf("%s theme pages=%u memory=%u kB\n",argv[3],ui.painted,ui.painted_kb);
  {lv_obj_t *blank=lv_obj_create(NULL);lv_scr_load(blank);}
  n57_ui_finish(&ui);lv_disp_remove(display);free(pixels);
  return 0;

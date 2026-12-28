@@ -272,9 +272,11 @@ static void put_value(lv_obj_t *o,const lv_font_t *font,const char *b)
 #define PAGE_TOP 8              /* above it nothing, below it the tabs */
 #define PAGE_BOTTOM(height) ((height)-50)
 #include "screens_ui.h"
+static unsigned long mix(unsigned long h,const void *p,size_t n);
+#include "s2_theme.h"
 static void build_page(N57Ui *u,const N57Model *m)
 {
- int w=u->width,h=u->height,top=PAGE_TOP,bottom=PAGE_BOTTOM(h);unsigned i,tabs=0,tab=0,order[N57_TABS],count=n57_page_order(m,order);
+ int w=u->width,h=u->height,top=PAGE_TOP,bottom=PAGE_BOTTOM(h);unsigned i,tabs=0,tab=0,order[N57_TABS],count=n57_page_order(m,order);int themed;
  u->tabs_n=0;u->panel_id=0;u->choice=m->selected;memset(u->settings,0,sizeof u->settings);u->redraws++;
  lv_obj_clean(u->screen);memset(u->values,0,sizeof u->values);memset(u->gauge,0,sizeof u->gauge);
  memset(u->needle,0,sizeof u->needle);
@@ -284,7 +286,8 @@ static void build_page(N57Ui *u,const N57Model *m)
  memset(u->series,0,sizeof u->series);u->chart=NULL;u->fps=NULL;u->detail=NULL;u->page=m->page;u->detail_id=m->detail;
  /* No header: the whole screen above the tabs is data. The identity is in Settings. */
  for(i=0;i<count;i++)tabs+=n57_visible(m,order[i]);
- for(i=0;i<count;i++)if(n57_visible(m,order[i])){
+ themed=th_build(u,m);
+ for(i=0;i<count && !themed;i++)if(n57_visible(m,order[i])){
   unsigned page=order[i];
   int x=(int)tab++*w/(int)tabs;lv_obj_t *p=panel(u->screen,x+3,h-43,w/(int)tabs-6,39);
   lv_obj_set_style_bg_color(p,lv_color_hex(m->page==page?SELECT:BG),0);
@@ -298,7 +301,7 @@ static void build_page(N57Ui *u,const N57Model *m)
   if(m->page!=page)lv_obj_add_flag(lv_obj_get_child(p,-1),LV_OBJ_FLAG_HIDDEN);
  }
 
- if(m->page>=N57_PAGES)user_build(u,m);
+ if(m->page>=N57_PAGES){if(!themed)user_build(u,m);}
  else if(m->page==N57_DRIVE){
   unsigned ids[N57_DRIVE_SLOTS],count=n57_drive_signals(m,ids);
   if(count)drive_layout(u,m,ids,count,top,bottom);
@@ -342,7 +345,7 @@ static void build_page(N57Ui *u,const N57Model *m)
  }else {
   const char *items[N57_SETTINGS_ITEMS];static const char *layouts[]={"Presentacion: relojes","Presentacion: digital","Presentacion: barras","Presentacion: minima"};char limits[3][96],import[128],ecu[160];items[0]=m->units_cv?"Potencia: CV":"Potencia: kW";
   snprintf(import,sizeof import,"%s%s%s","Importar pantallas del USB",m->screens_note[0]?": ":"",m->screens_note);
-  items[9]=import;items[10]="Volver a las pantallas de serie";
+  items[9]=import;items[10]="Volver a las pantallas de serie";items[11]=m->night?"Modo noche: activado":"Modo noche: desactivado";
   items[8]=layouts[m->layout%N57_LAYOUTS];
   static const char *const first[]={"Primary ECU (12)","Centralita principal (12)","ECU principal (12)"};
   static const char *const second[]={"Secondary ECU (13)","Centralita secundaria (13)","ECU secondaire (13)"};
@@ -359,11 +362,12 @@ static void build_page(N57Ui *u,const N57Model *m)
   }
   tab=0;
   for(i=0;i<N57_SETTINGS_ITEMS;i++)if(n57_setting_visible(m,i)){
-   /* eleven rows must fit between header and tabs */
-   int row=(bottom-top)/(int)N57_SETTINGS_ITEMS;
+   /* eleven rows must fit between header and tabs, one more with a theme */
+   int row=(bottom-top)/(n57_setting_visible(m,11)?(int)N57_SETTINGS_ITEMS:11);
    lv_obj_t *p=panel(u->screen,24,top+(int)tab++*row,w-48,row-3);
-   u->settings[i]=p;lv_obj_set_style_bg_color(p,lv_color_hex(m->selected==i?SELECT:PANEL),0);
-   label(p,items[i],18,(row-3-24)/2,w-84,&lv_font_montserrat_20,m->selected==i?HOT:TEXT);
+   u->settings[i]=p;lv_obj_set_style_bg_color(p,lv_color_hex(th_tone(m->selected==i?SELECT:PANEL)),0);
+   if(th.front)lv_obj_set_style_border_color(p,lv_color_hex(th_tone(SELECT)),0);
+   label(p,items[i],18,(row-3-24)/2,w-84,&lv_font_montserrat_20,th_tone(m->selected==i?HOT:TEXT));
   }
  }
  if(m->detail){
@@ -411,7 +415,7 @@ static unsigned long build_key(const N57Model *m)
  if(m->detail)h=mix(h,&m->selected,sizeof m->selected);
  h=mix(h,&m->demo,sizeof m->demo);
  h=mix(h,m->favorites,sizeof m->favorites);h=mix(h,&m->favorite_slot,sizeof m->favorite_slot);
- h=mix(h,&m->units_cv,sizeof m->units_cv);h=mix(h,&m->layout,sizeof m->layout);h=mix(h,&m->logging,sizeof m->logging);
+ h=mix(h,&m->units_cv,sizeof m->units_cv);h=mix(h,&m->layout,sizeof m->layout);h=mix(h,&m->night,sizeof m->night);h=mix(h,&m->logging,sizeof m->logging);
  h=mix(h,m->limits,sizeof m->limits);h=mix(h,m->identity,strlen(m->identity));
  if(m->detail && m->selected<N57_SIGNALS){
   h=mix(h,&m->peak_valid[m->selected],sizeof(unsigned));h=mix(h,&m->peaks[m->selected],sizeof(double));
@@ -437,10 +441,10 @@ void n57_ui_update(N57Ui *u,const N57Model *m,uint32_t now)
   /* Rebuilding repaints the whole 1280x480 overlay: only when its content changed. */
   unsigned long key=build_key(m);
   if(u->page!=m->page || u->detail_id!=m->detail || u->key!=key){
-   if(u->key!=key || !s2_reuse(u,m))build(u,m);
+   if(u->key!=key || !s2_reuse(u,m)){th_keep_begin(u,m);build(u,m);}
    u->key=key;u->chart_key=0;u->needle_value[0]=u->needle_value[1]=-1;
    /* Resolve newly built geometry before fitting text or updating chart points. */
-   lv_obj_update_layout(u->screen);
+   lv_obj_update_layout(u->screen);th_keep_end(u,m);
   }
  }
  {
@@ -464,7 +468,8 @@ void n57_ui_update(N57Ui *u,const N57Model *m,uint32_t now)
   put_value(u->values[i],u->value_fonts[i],b);
  }
  user_trace(u,m,now);
- if(u->user)user_update(u,m,now);
+ if(u->user && th.front)th_update(u,m,now);else if(u->user)user_update(u,m,now);
+ th_idle(u,m);
  for(i=0;i<N57_SIGNALS;i++)if(u->bars[i]){
   float v=n57_valid(m,i,now)?(float)n57_display_value(m,i):u->bar_min[i];
   float f=(v-u->bar_min[i])/(u->bar_max[i]-u->bar_min[i]);
@@ -539,6 +544,7 @@ void n57_ui_fps(N57Ui *u,unsigned tenths)
 }
 void n57_ui_finish(N57Ui *u)
 {
+ th_free();
  if(u->screen){
   if(lv_scr_act()==u->screen)lv_scr_load(lv_obj_create(NULL));
   lv_obj_del(u->screen);u->screen=NULL;

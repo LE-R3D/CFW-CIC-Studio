@@ -1,13 +1,14 @@
 /* Keep objects that represent identical widgets. No cache of framebuffers.
  * If layout context, available signals, language, alert settings or screen version
  * change, n57_ui_update chooses a full rebuild first. */
+static unsigned th_tone(unsigned rgb);
 static void s2_select_setting(N57Ui *u,unsigned selected)
 {
  unsigned i;
  for(i=0;i<N57_SETTINGS_ITEMS;i++)if(u->settings[i] && (i==u->choice || i==selected)){
   lv_obj_t *p=u->settings[i];
-  lv_obj_set_style_bg_color(p,lv_color_hex(i==selected?SELECT:PANEL),0);
-  set_color(lv_obj_get_child(p,0),i==selected?HOT:TEXT);
+  lv_obj_set_style_bg_color(p,lv_color_hex(th_tone(i==selected?SELECT:PANEL)),0);
+  set_color(lv_obj_get_child(p,0),th_tone(i==selected?HOT:TEXT));
  }
  u->choice=selected;
 }
@@ -28,7 +29,7 @@ static int s2_reuse(N57Ui *u,const N57Model *m)
 {
  const N57UserPage *old=u->user,*p;
  unsigned i,j,changed=0,past=0,future=0;
- if(!old||!m->screens||u->detail_id||m->detail||m->page<N57_PAGES||m->page-N57_PAGES>=m->screens->pages)return 0;
+ if(!old||!m->screens||m->screens->theme.active||u->detail_id||m->detail||m->page<N57_PAGES||m->page-N57_PAGES>=m->screens->pages)return 0;
  p=m->screens->page+(m->page-N57_PAGES);
  if(p->stock)return 0;
  /* A busy, unrelated layout can invalidate overlapping regions several times.

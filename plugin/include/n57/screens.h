@@ -38,6 +38,8 @@ typedef struct {
 typedef struct { char title[N57_LIST_TITLE];unsigned char count,signal[N57_USER_VALUES]; } N57UserList;
 typedef struct {unsigned width,height,offset,size,colors,col,row,complete;} N57Art;
 typedef struct N57Screens {
+ /* Optional look of all the pages (#L3T). c: top, bottom, low, middle, high, accent, light, car. */
+ struct N57Theme {unsigned char active,style,weave,bezel,glow,ring,needle,car;unsigned c[8];} theme,night; /* night: optional (#L3N) */
  unsigned signature,logos,pool;N57Art art[8];unsigned char runs[7800];
  unsigned pages,lists;                 /* 0 = keep the ones of the app */
  N57UserPage page[N57_USER_PAGES];
@@ -52,4 +54,6 @@ int n57_signal_find(const char *name);
 int n57_screens_parse(const char *text,size_t size,N57Screens *out,unsigned *line);
 /* Spanish source text of a reason, translated like every other text of the app. */
 const char *n57_screens_error(int code);
+/* 1: the file has a day look, so a night one can be chosen. */
+static inline int n57_theme_night(const N57Screens *s){return s && s->theme.active && (s->theme.style!=2 || s->night.active);}
 #endif

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.1-s2.2 · experimental
+
+- **Three themes**, Carbone, Horizon and Nuit, chosen by one line of the screens file (`#L3T`): backdrop, dials, bars, curves, panels,
+  tabs and Settings. Colours, ring, glow, rim, needle and car are parameters. Barlow font (OFL) with accents.
+- **Built not to slow the CIC down**: the decoration of a page is painted once into memory. After that only needles, bars and digits that
+  changed are copied over it, and two pages with the same dials keep them on the screen. The next pages are prepared while the wheel is
+  still, the dials a few rows at a time. Above 16 MB of decorations pages are painted when they are opened. If memory runs out the usual
+  drawing is used.
+- **Night mode** in Settings, in the graphic view and in the BMW list. `settings.ini` only changes version when it is on.
+- `#L3N`: a night look of one's own.
+- Web preview with themes, night, painted area and memory, and made-up values for the xDrive and timing panels.
+
 ## 0.9.1-s2.1 · experimental
 
 - **Own identity**: `cic-studio-s2`, "CIC Studio S2". It no longer takes the place of the official Live Monitor, whose updates would
