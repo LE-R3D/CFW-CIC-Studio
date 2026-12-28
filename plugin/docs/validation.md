@@ -1,5 +1,36 @@
 # Validation status
 
+## CIC Studio S2 0.9.1-s2.1 · 2026-12-28
+
+Host, build and SH4 emulation. **Nothing here was checked on a real CIC or in a vehicle.**
+
+| Area | Host | Build |
+|---|---|---|
+| `X` makes a value unavailable at once while the xDrive panel is in front | pass | n/a |
+| `xdrive.profile` equals the table of the app; only service 22; writes refused by the gate; pace, quality, silence, no service | pass | n/a |
+| Texts in French, English and Spanish: menu, panels, Performances | pass | n/a |
+| Web preview against the same pages drawn by the PC test, with the headers of S2 in its hash | pass | n/a |
+| Package under `cic-studio-s2`, 95 profiles and files checked against the receipt | n/a | pass |
+
+`bash tests/verify_s2.sh --sh4` runs all of it. The xDrive requests come from cic-xdrive v0.8.2 and were not asked of a car from here.
+The number of the French language (6) comes from josemalm32/bmw-cic-androidauto; the app logs the number the CIC gives.
+
+## Studio 0.9.1-s2 · 2026-12-27
+
+Run bash tests/verify_s2.sh --sh4 on Linux with CFW_SDK and CFW_APP_CC set. The test fixtures are synthetic or derive from supplied screen designs. Tests cover two display widths, the shared widget path against forced recreation, cold opening with custom pages, form labels, selection, speed gating, file signatures, bounded decoding, rejection of malformed assets and controlled read-only replies. tests/drive_host.c supplies a fake query service and no network traffic. Production profiles remain those of 0.9.1. Separate read-only UDS profiles are documented in src/s2_vehicle.h. Diagnostic validity is yet to be checked on the actual vehicle.
+
+A 300-switch run follows a warm-up (one pass of the page count). The control invalidates the build key in the test program only. mean_area is the sum of LVGL flush rectangles divided by the full-screen area. host_ms is CPU time in the host process. Neither measures the CIC screen latency. Event-to-draw statistics refer to the first drawing callback after the latest input. Consecutive actions can coalesce. They do not measure display scan-out. Settings and unrelated complex pages can still redraw fully.
+
+The 0.9.1 browser preview is tested with unstyled pages. The S2 browser design view is a simulation. The fixed reference images are C renders, not proof of on-vehicle behavior. Check PDC takeover, cold/warm restart, iDrive, signal freshness, frame and input delays on a stationary vehicle before relying on any change. Retain the original module.
+
+## Studio 0.9.1-s1 · 2026-12-27
+
+SH4 application-only build with the locked SDK, verified by tools/verify_package.py. Run bash tests/verify_s1.sh from the repository root on Linux with CFW_SDK defined, plus --sh4 if the cross compiler is available. The upstream web preview remains at 0.9.1 for compatibility tests. S1 browser overlays are separate.
+
+21 selected host tests passed, including simulated HMI events. The original host renderer covered 84 engines and four Driving layouts at both widths. The six styled pairs and one legacy pair each ran 300 steps at 800 and 1280 pixels. Repeated static frames triggered no new presents. Comparison against 60 forced full frames per pair and resolution showed at most one differing pixel and seven levels per colour channel on clipped antialiased edges. Navigation tests exercised the styled and stripped screen sets for 300 page changes each per resolution. See the accompanying S1 validation report for measurements and test limitations.
+
+No physical CIC or vehicle validation. Speed event 231 format and sampling frequency remain unconfirmed. The following entries are historical upstream notes.
+
 The USB ZIP contains 90 separate `.profile` files in `plugins/n57-monitor/`. The 85 E/F definitions are also embedded. The extra D71N47A0 and MSV70 variants use a `candidate-` prefix to prevent filename collisions. External telemetry overrides still require an exact identity match.
 
 The D73N57B0 dde.profile includes the original 1A80 response. Its measurement definitions were checked offline. Published profiles use `verified 1`. Built-ins require a matching ECU selector. External telemetry overrides still require the exact identity. The v1 identification probe has no telemetry jobs. Vehicle validation remains pending.

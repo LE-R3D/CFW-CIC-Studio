@@ -113,6 +113,8 @@ static void user_shift(lv_obj_t *p,N57UserUi *s,int x,int y,int w,int h)
   lv_obj_set_style_radius(o,2,0);s->seg[k]=o;
  }
 }
+#include "studio_ui.h"
+#include "s2_draw.h"
 void n57_ui_grid(const N57Ui *u,int out[4])
 {
  out[1]=PAGE_TOP;out[2]=(u->width-48)/(int)N57_GRID_COLS;out[3]=(PAGE_BOTTOM(u->height)-PAGE_TOP)/(int)N57_GRID_ROWS;
@@ -123,15 +125,23 @@ static void user_build(N57Ui *u,const N57Model *m)
  const N57UserPage *page=&m->screens->page[m->page-N57_PAGES];unsigned i;
  int g[4],left,top,cw,ch;
  n57_ui_grid(u,g);left=g[0];top=g[1];cw=g[2];ch=g[3];
- u->user=page;
+ u->user=page;st_used=0;
  for(i=0;i<page->count;i++){
   const N57Widget *w=page->widget+i;N57UserUi *s=u->widget+i;lv_obj_t *p;
   int x=left+w->x*cw+4,y=top+w->y*ch,width=w->w*cw-8,height=w->h*ch-8,bar_height=height>120?16:height>70?10:6,tight=w->kind==N57_W_BAR && height<=70;
+  unsigned before=lv_obj_get_child_cnt(u->screen),j;
+  if(s->roots){if(w->kind==N57_W_GAUGE && w->style.active)st_used++;continue;}
   if(w->kind!=N57_W_TEXT && w->kind!=N57_W_CHART){
    usual_range(m,w,&s->min,&s->max);
    s->min=(float)shown(m,w->signal[0],s->min);s->max=(float)shown(m,w->signal[0],s->max);
   }
-  switch(w->kind){
+  if(w->badge)s2_badge(u,m,w,s,x,y,width,height);
+  else if(w->panel)s2_block(u,w,x,y,width,height);
+  else if(w->style.active){
+   if(w->kind==N57_W_GAUGE)st_gauge(u,m,w,s,x,y,width,height);
+   else st_card(u,w,s,x,y,width,height);
+  }
+  else switch(w->kind){
   case N57_W_GAUGE:user_gauge(u,m,w,s,x,y,width,height);break;
   case N57_W_CHART:user_chart(u,w,s,x,y,width,height);break;
   case N57_W_TEXT:{
@@ -156,6 +166,8 @@ static void user_build(N57Ui *u,const N57Model *m)
     lv_bar_set_range(b,0,1000);
    }}
   }
+  s->roots=lv_obj_get_child_cnt(u->screen)-before;
+  for(j=0;j<s->roots && j<8;j++)s->objects[j]=lv_obj_get_child(u->screen,(int)(before+j));
  }
 }
 /* One point a second of every signal, while the graphic view is open: the charts of the user. */
@@ -185,17 +197,27 @@ static void user_series(const N57Ui *u,const N57Widget *w,N57UserUi *s)
 }
 static void user_update(N57Ui *u,const N57Model *m,uint32_t now)
 {
- unsigned i,k;char b[128];
+ unsigned i,k,styled=0;char b[128];
  for(i=0;i<u->user->count;i++){
   const N57Widget *w=u->user->widget+i;N57UserUi *s=u->widget+i;unsigned id=w->signal[0];int valid;float v,part;
+  if(w->panel && (u->panel_id!=w->panel || now-u->panel_time>=125u)){
+   s2_render_block(u,m,w->panel,now);u->panel_time=now;
+  }
   if(w->kind==N57_W_TEXT)continue;
   if(w->kind==N57_W_CHART){user_series(u,w,s);continue;}
   valid=n57_valid(m,id,now);v=valid?(float)n57_display_value(m,id):s->min;
   part=(v-s->min)/(s->max-s->min);part=part<0?0:part>1?1:part;
   if(s->value){
    if(valid)value_text(m,id,s->gauge!=NULL,b);else strcpy(b,"--");
-   set_color(s->value,!valid?MUTED:w->colored?w->color:id==N57_POWER?HOT:TEXT);
+   set_color(s->value,!valid?MUTED:w->style.active?w->style.digits:w->colored?w->color:id==N57_POWER?HOT:TEXT);
    put_value(s->value,s->font,b);
+  }
+  if(w->style.active && s->bar){
+   int slot=(int)(part*32.0f);
+   if(s->cached!=slot){
+    lv_obj_set_style_bg_color(s->bar,lv_color_hex(st_ramp(w,slot*100/32)),LV_PART_INDICATOR);
+    s->cached=slot;
+   }
   }
   if(s->bar && lv_bar_get_value(s->bar)!=(int)(part*1000.0f))lv_bar_set_value(s->bar,(int)(part*1000.0f),LV_ANIM_OFF);
   if(s->segments){
@@ -204,10 +226,11 @@ static void user_update(N57Ui *u,const N57Model *m,uint32_t now)
    float z2=w->zoned?((float)shown(m,id,w->zone[1])-s->min)/(s->max-s->min):0.85f;
    for(k=0;k<s->segments && lit!=s->lit;k++)if((k<lit)!=(k<s->lit)){
     float at=(float)k/(float)s->segments;
-    lv_obj_set_style_bg_color(s->seg[k],lv_color_hex(k>=lit?SEG_OFF:at<z1?(w->colored?w->color:GREEN):at<z2?0xffd21f:HOT),0);
+    lv_obj_set_style_bg_color(s->seg[k],lv_color_hex(k>=lit?SEG_OFF:w->style.active?st_ramp(w,(2*k+1)*50/s->segments):at<z1?(w->colored?w->color:GREEN):at<z2?0xffd21f:HOT),0);
    }
    s->lit=lit;
   }
+  if(w->style.active && s->gauge){st_move(u,s,&st_dials[styled++],valid,part);continue;}
   if(s->gauge){
    float target=(s->min+part*(s->max-s->min))*s->scale;int value,cached;
    if(s->cached==-1 || s->cached==-2 || !valid || !u->ease)s->needle_at=target;

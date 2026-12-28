@@ -109,7 +109,7 @@ def host_test(sdk):
     for ppm in (ROOT/'out/preview').glob('*.ppm'):png_from_ppm(ppm)
 
 def package(binaries,sdk,sdk_info,private_profile=None,dev=False):
-    target=ROOT/'out'/('private-release' if private_profile else 'release')/'plugins/n57-monitor'
+    target=ROOT/'out'/('private-release' if private_profile else 'release')/'plugins/cic-studio-s2'
     target.mkdir(parents=True,exist_ok=True)
     sources={'plugin.ini':ROOT/'packaging/plugin.ini','dependencies.lock.json':ROOT/'dependencies.lock.json',
              'LVGL-LICENCE.txt':sdk/'LVGL-LICENCE.txt'}
@@ -125,17 +125,17 @@ def package(binaries,sdk,sdk_info,private_profile=None,dev=False):
     version = fields['version']
     if f'#define N57_VERSION "{version}"' not in (ROOT/'include/n57/core.h').read_text():
         raise ValueError('N57_VERSION differs from plugin.ini')
-    receipt={'app':'BMW CIC Live Monitor','version':version,'menu':fields['menu'],'state':'BUILD_ONLY_NOT_VEHICLE_VALIDATED',
+    receipt={'app':fields['name'],'version':version,'menu':fields['menu'],'state':'BUILD_ONLY_NOT_VEHICLE_VALIDATED',
              'private_profile':bool(private_profile),
              'diagnosis_transport':'PROFILE_GATED_READ_ONLY',
              'cfw':sdk_info,'cfw_sdk':'unpinned-development' if dev else 'pinned','dependencies':LOCK,'files':{p.name:{'bytes':p.stat().st_size,'sha256':sha(p)} for p in sorted(target.iterdir())}}
     (ROOT/'out/receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     suffix='private' if private_profile else 'cfw'
-    package_path=ROOT/f'out/bmw-cic-live-monitor-{version}-{suffix}.zip'
+    package_path=ROOT/f'out/cic-studio-s2-{version}-{suffix}.zip'
     candidate=package_path.with_suffix('.tmp')
     with zipfile.ZipFile(candidate,'w',zipfile.ZIP_DEFLATED) as z:
         for p in sorted(target.iterdir()):
-            info=zipfile.ZipInfo('plugins/n57-monitor/'+p.name,(1980,1,1,0,0,0));info.create_system=3
+            info=zipfile.ZipInfo('plugins/cic-studio-s2/'+p.name,(1980,1,1,0,0,0));info.create_system=3
             info.external_attr=(0o100755 if p.name in binaries else 0o100644)<<16
             z.writestr(info,p.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
         z.write(ROOT/'out/receipt.json','receipt.json')

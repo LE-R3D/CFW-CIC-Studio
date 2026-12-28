@@ -8,3 +8,5 @@ Third-party materials remain subject to their own terms. CFW and its dependencie
 
 The web site includes LVGL (MIT, compiled in web/wasm/live.wasm), uPlot (MIT) and Leaflet (BSD-2-Clause); the licenses are
 in web/wasm/ and web/vendor/. Map data and images: OpenStreetMap contributors (ODbL).
+
+Studio S2 uses read-only profile information from josemalm32/cic-xdrive v0.8.2 (scan.h, vtg.h) and josemalm32/cic-bmw-diagnostics 0.5.0 (proto.c). Project notices are distributed with this adaptation. Logos in the private examples are user-supplied. Their respective owners retain all rights.

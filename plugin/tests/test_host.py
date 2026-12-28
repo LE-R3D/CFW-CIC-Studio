@@ -13,7 +13,7 @@ class CoreTests(unittest.TestCase):
         exe=ROOT/'out/host/test_engines.exe'
         exe.parent.mkdir(parents=True,exist_ok=True)
         subprocess.run(['gcc','-std=c99','-Wall','-Wextra','-Werror','-Iinclude',
-                        *CFW,'tests/test_engines.c','tests/fake_cfw.c','src/core.c','src/profile.c','-o',str(exe)],
+                        *CFW,'tests/test_engines.c','tests/fake_cfw.c','src/core.c','src/profile.c','-lm','-o',str(exe)],
                        cwd=ROOT,check=True)
         subprocess.run([str(exe)],cwd=ROOT,check=True)
 

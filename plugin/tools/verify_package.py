@@ -8,7 +8,7 @@ import zipfile
 
 BINARIES={'app.so'}
 REQUIRED=BINARIES | {'plugin.ini','dependencies.lock.json','LVGL-LICENCE.txt'}
-PREFIX='plugins/n57-monitor/'
+PREFIX='plugins/cic-studio-s2/'
 
 def profile_files():
     root = Path(__file__).resolve().parents[1] / 'profiles'
@@ -84,7 +84,7 @@ def verify_package(path):
                 raise ValueError('Local path in '+name)
         plugin=z.read(PREFIX+'plugin.ini').decode()
         metadata=plugin.splitlines()
-        expected = {'id':'n57-monitor', 'name':'BMW CIC Live Monitor', 'type':'app',
+        expected = {'id':'cic-studio-s2', 'name':'CIC Studio S2', 'type':'app',
                     'menu':'VehicleInformation', 'autostart':'0',
                     'version':receipt['version']}
         for key, value in expected.items():

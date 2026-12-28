@@ -1,0 +1,73 @@
+LIVESCREENS 1
+page "Sport CIC"
+gauge power 0 0 6 6 min=0 max=294.1995 color=ff732c
+gauge torque 6 0 6 6 min=0 max=800 color=ff732c
+page "Sport"
+gauge power 0 0 4 6 min=0 max=367.75 color=ff762d
+gauge torque 8 0 4 6 min=0 max=1000 color=ff762d
+text "535d xDrive" 4 0 4 1 color=dec28f
+number boost 4 1 4 2 color=f5f2ec
+number oil 4 3 2 1 color=dec28f
+number coolant 6 3 2 1 color=dec28f
+number rpm 4 4 4 1 color=f5f2ec
+shift rpm 4 5 4 1 color=ff762d
+page "FAP"
+number regen 0 0 4 2 color=ff7b32
+number regen_distance 4 0 4 2 color=f5f2ec
+number dpf_diff 8 0 4 2 color=f5f2ec
+bar soot 0 2 4 1 min=0 max=40 color=dec28f
+bar ash 0 3 4 1 min=0 max=100 color=dec28f
+number egt_dpf 0 4 4 2 color=f5f2ec
+chart soot,ash,egt_dpf 4 2 8 4 color=ff843e
+page "Turbo"
+gauge boost 0 0 4 4 min=0 max=3 color=ff762d
+number map 4 0 4 2 color=ff7b32
+number boost_target 8 0 4 2 color=f5f2ec
+number baro 4 2 4 1 color=dec28f
+number iat 8 2 4 1 color=dec28f
+bar rpm 4 3 4 1 color=ff7b32
+bar maf 8 3 4 1 color=ff7b32
+chart map,boost_target,maf 0 4 12 2 color=ff843e
+page "Injecteurs"
+number injection 0 0 4 2 color=ff7b32
+number rail 4 0 4 2 color=f5f2ec
+number rail_target 8 0 4 2 color=f5f2ec
+chart injection,rail,rail_target 0 2 12 2 color=ff843e
+bar corr1 0 4 4 1 min=-5 max=5 color=dec28f
+bar corr2 4 4 4 1 min=-5 max=5 color=dec28f
+bar corr3 8 4 4 1 min=-5 max=5 color=dec28f
+bar corr4 0 5 4 1 min=-5 max=5 color=dec28f
+bar corr5 4 5 4 1 min=-5 max=5 color=dec28f
+bar corr6 8 5 4 1 min=-5 max=5 color=dec28f
+list "Affichages sport"
+value power
+value torque
+value boost
+value rpm
+value oil
+value coolant
+list "Filtre à particules"
+value regen
+value regen_distance
+value dpf_diff
+value egt_dpf
+value soot
+value ash
+list "Suralimentation"
+value boost
+value map
+value boost_target
+value iat
+value maf
+value baro
+value rpm
+list "Injecteurs"
+value injection
+value rail
+value rail_target
+value corr1
+value corr2
+value corr3
+value corr4
+value corr5
+value corr6

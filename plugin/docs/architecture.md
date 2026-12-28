@@ -2,7 +2,10 @@
 
 ## Boundaries
 
-Live Monitor is an isolated CFW app (`type=app`, one `app.so`, framework ABI 7) in the **Vehicle information** section. CFW runs
+This is CIC Studio S2, an adaptation of Live Monitor 0.9.1 with an identity of its own (`cic-studio-s2`), so both can be installed.
+Each has its settings, logs and screens in its own folder and reads the car only while one of its views is in front or its CSV log runs.
+
+It is an isolated CFW app (`type=app`, one `app.so`, framework ABI 7) in the **Vehicle information** section. CFW runs
 it in a process of its own and gives it everything it uses: the BMW lists, keys, LVGL screen, files, a background job and the
 car. It links no library and uses no QNX header. There is no link with Android Auto.
 
@@ -13,6 +16,10 @@ car. It links no library and uses no QNX header. There is no link with Android A
 | `src/client.c` | app | applies the messages of the collector and sends commands |
 | `src/screens.c` | app | reads and checks the screens file; no files, no LVGL |
 | `src/screens_ui.h` | app | draws the pages of that file, part of `src/ui.c` |
+| `src/studio_*.h` | app | S1 styles and numerals of the pages of the user, part of `src/ui.c` and `src/screens.c` |
+| `src/s2_draw.h`, `src/s2_nav.h`, `src/s2_read.h` | app | logos, panels, reuse of the page between changes, reading of their lines |
+| `src/s2_state.h`, `src/performance.h` | app | state of the xDrive panel; timing from the speed of the CIC |
+| `src/s2_vehicle.h` | job | xDrive reads of `profiles/s2/xdrive.profile` |
 | `src/place.c` | both | position and speed: from CFW to a message, and from it to the log |
 | `src/link.c` | both | the two message queues |
 | `src/collector.c` | job | profile, ECU jobs, CSV log |
@@ -54,6 +61,7 @@ N57/1 PAGE <page> <needed_mask_hex64> <bank>
 N57/1 CAP <available_mask_hex64> <bank> <identity>
 N57/1 POS <lat_2^32> <lon_2^32>
 N57/1 SPEED <km_h>
+N57/1 DRV <valid_mask> <dsc_id> <vtg_id> <mode> <target_nm> <actual_nm> <protection> <ms> <ms> <ms> <ms>
 N57/1 C <id> LOG <0|1>
 N57/1 C <id> EXPORT
 N57/1 A <id>
@@ -66,6 +74,11 @@ N57/1 A <id>
   changes, so estimated power is always computed from one acquisition.
 - `POS` and `SPEED` go to the collector only while the CSV log is on. The log writes them while they are under 5 s old.
 - A page of the user is announced as the Engine page, with the mask of its own signals.
+- `X` tells that a sample was lost: the value is unavailable at once. No extension may use that letter.
+- `DRV` belongs to S2: state of the xDrive panel, sent after each of its reads. Bits 0 to 3 of the mask say which of mode, target,
+  actual torque and protection are valid; the four times are when each was read.
+- Bit 62 of the mask of `PAGE` (`S2_WATCH`) is not a signal: it says that the xDrive panel is in front. The collector takes it off
+  before it plans the engine reads. Signals use bits 0 to 35.
 - Snapshots use a persistent cursor and repair values, metadata and results after a full queue.
 - Commands are retried until `A` (ACK) and de-duplicated by id, so side effects such as export are not
   repeated. The visible page is re-announced periodically.
@@ -90,6 +103,28 @@ is skipped. With the CSV log on, every signal is read so the log is complete. Fa
 every 100 ms, temperatures every second and DPF values every 5 s; due jobs run back to back. One query
 has a global 2 s deadline and at most 32 frames of 512 bytes. Repeated loss forces a re-identification
 before the next job.
+
+### xDrive panel
+
+`profiles/s2/xdrive.profile` declares every request, the diagnosis indexes that are accepted and the size, quality and range of
+each reply. `tools/s2_profile.py` turns it into the table of the app and refuses anything but service 22; a test keeps both equal.
+The app sends them through `N57Session`, so `n57_request_allowed()` checks them again, as it does with the engine reads.
+
+- They are read only while the panel is in front, the main engine ECU is identified and its bank is selected.
+- The first request goes out 400 ms after the panel opens. Then there is at most one every 650 ms, with a limit of 350 ms.
+- DSC and VTG identify themselves first (`22 F1 50`). An unknown index, or two failures, rests that unit for 60 s.
+- A value is read again after 2.4 s and disappears from the panel after 8 s.
+
+## Performances
+
+The last row of the menu opens a BMW list with times and accelerations worked out from the speed that CFW gives (data 231). It asks
+nothing of the car, keeps nothing after the app ends, and stops counting while it is not in front.
+
+## Languages
+
+Every text follows the CIC language: Spanish, French, or English for any other. `src/text.h` has the texts of Live Monitor in the
+three; the ones of S2 are next to their use. The numbers are the ones of `mmi.language` in josemalm32/bmw-cic-androidauto: 4 Spanish,
+6 French. The LVGL fonts have no accents, so the graphic view shows the texts without them. Titles written by the user are not changed.
 
 ## Rendering
 
@@ -121,6 +156,8 @@ copy in `CFW_DATA`. One value per second of every signal is kept while the graph
 
 - `web/wasm/` is `ui.c`, `screens.c` and `core.c` with the pinned LVGL, built with Emscripten by `tools/build_web.py`.
   `build.json` has the hash of the sources, and a test fails when they no longer match.
+- `tools/build_web.py` also hashes the headers of S2, so a change of the panels asks for a new build.
+- `web/editor.html` is the editor of Live Monitor 0.9.1, unchanged: it drops the lines of S1 and S2 when it saves. Use CIC Studio.
 - Another test draws the same pages here and in WebAssembly and compares every pixel.
 - The editor reads and writes the file in JavaScript, but only the C parser decides whether it is valid.
 - The analyzer reads the files in a Worker. Its content policy allows no connection except the map tiles.
@@ -138,6 +175,7 @@ copy in `CFW_DATA`. One value per second of every signal is kept while the graph
 | Preparation step of a job fails | The read is not sent |
 | Screens file with an error | Nothing changes; Settings shows the line and the reason |
 | Position or speed missing or not understood | Its rows are left out of the log |
+| DSC or VTG unknown or silent | Its rows show `--`; that unit is not asked again for 60 s |
 | Profile unverified or identity mismatch | No engine value is read |
 | App fails or stops answering | CFW ends its process and gives the screen back |
 

@@ -304,8 +304,14 @@ N57Mask n57_needed(const N57Model *m)
  static const unsigned alert[]={N57_COOLANT,N57_OIL,N57_BOOST};
  unsigned ids[N57_PAGE_SLOTS],count=n57_page_signals(m,m->page,ids),i;
  N57Mask mask=0;
+ const N57UserPage *p=user_page(m,m->page);
 #define NEED(id) mask|=N57_BIT(id)
  for(i=0;i<count;i++)if(ids[i]<N57_SIGNALS)NEED(ids[i]);
+ if(p && p->panel==1){NEED(N57_BOOST);NEED(N57_RPM);NEED(N57_OIL);NEED(N57_COOLANT);}
+ if(p && p->panel==3){NEED(N57_OIL);NEED(N57_COOLANT);NEED(N57_IAT);NEED(N57_EGT_DPF);}
+ if(p && p->panel==7){NEED(N57_REGEN);NEED(N57_SOOT);NEED(N57_DPF_DIFF);NEED(N57_REGEN_DISTANCE);}
+ if(p && p->panel==8){NEED(N57_RAIL);mask|=N57_RANGE(N57_CORR1,N57_CORR6+1);}
+ if(p && p->panel==4){NEED(N57_BOOST);NEED(N57_MAP);NEED(N57_BOOST_TARGET);NEED(N57_MAF);}
  for(i=0;i<3;i++)if(m->limits[i]>0)NEED(alert[i]);
  if(mask&N57_BIT(N57_BOOST)){NEED(N57_MAP);NEED(N57_BARO);}
  if(mask&N57_BIT(N57_POWER)){NEED(N57_RPM);NEED(N57_TORQUE);}

@@ -1,0 +1,105 @@
+LIVESCREENS 1
+page "Sport"
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+text "Live Monitor" 4 0 4 1 color=ffbe72
+#CIC1 00020e0405010137000a670200000201020005010102ffce66ff732cec3927ff8a36ffbf76fff8ebaebccc10151eff732c
+text "Sport" 4 1 4 5 color=ff973c
+#L2V 01
+page "xDrive"
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+text "Live Monitor" 4 0 4 1 color=ffbe72
+#CIC1 00020e0405010137000a670200000201020005010102ffce66ff732cec3927ff8a36ffbf76fff8ebaebccc10151eff732c
+text "xDrive" 4 1 4 5 color=ff973c
+#L2V 02
+page "Therm."
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+text "Live Monitor" 4 0 4 1 color=ffbe72
+#CIC1 00020e0405010137000a670200000201020005010102ffce66ff732cec3927ff8a36ffbf76fff8ebaebccc10151eff732c
+text "Temperatures" 4 1 4 5 color=ff973c
+#L2V 03
+page "Turbo"
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+text "Live Monitor" 4 0 4 1 color=ffbe72
+#CIC1 00020e0405010137000a670200000201020005010102ffce66ff732cec3927ff8a36ffbf76fff8ebaebccc10151eff732c
+text "Turbo" 4 1 4 5 color=ff973c
+#L2V 04
+page "FAP"
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+text "Live Monitor" 4 0 4 1 color=ffbe72
+#CIC1 00020e0405010137000a670200000201020005010102ffce66ff732cec3927ff8a36ffbf76fff8ebaebccc10151eff732c
+text "FAP" 4 1 4 5 color=ff973c
+#L2V 07
+page "Inj."
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+text "Live Monitor" 4 0 4 1 color=ffbe72
+#CIC1 00020e0405010137000a670200000201020005010102ffce66ff732cec3927ff8a36ffbf76fff8ebaebccc10151eff732c
+text "Injection" 4 1 4 5 color=ff973c
+#L2V 08
+page "Chronos"
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+text "Live Monitor" 4 0 4 1 color=ffbe72
+#CIC1 00020e0405010137000a670200000201020005010102ffce66ff732cec3927ff8a36ffbf76fff8ebaebccc10151eff732c
+text "Chronos" 4 1 4 5 color=ff973c
+#L2V 05
+page "Acces"
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
+text "Live Monitor" 4 0 4 1 color=ffbe72
+#CIC1 00020e0405010137000a670200000201020005010102ffce66ff732cec3927ff8a36ffbf76fff8ebaebccc10151eff732c
+text "Acces" 4 1 4 5 color=ff973c
+#L2V 06
+list "Affichages sport"
+value power
+value torque
+value boost
+value rpm
+value oil
+value coolant
+list "Filtre à particules"
+value regen
+value regen_distance
+value dpf_diff
+value egt_dpf
+value soot
+value ash
+list "Suralimentation"
+value boost
+value map
+value boost_target
+value iat
+value maf
+value baro
+value rpm
+list "Injecteurs"
+value injection
+value rail
+value rail_target
+value corr1
+value corr2
+value corr3
+value corr4
+value corr5
+value corr6

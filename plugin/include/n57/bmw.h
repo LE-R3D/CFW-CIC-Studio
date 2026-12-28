@@ -12,7 +12,7 @@ typedef struct {unsigned kind,checked,action,arg;char text[N57_BMW_TEXT];} N57Bm
 typedef struct {
  N57Model m;N57Client client;
  unsigned page; /* N57Page; not m.page, which the model moves by itself */
- unsigned peaks,spanish,loaded; /* loaded: settings read, they can be changed */
+ unsigned peaks,spanish,french,loaded; /* loaded: settings read, they can be changed */
 } N57Bmw;
 void n57_bmw_reset(N57Bmw *); /* new session; keeps page and language */
 void n57_bmw_open(N57Bmw *,unsigned page);
@@ -20,7 +20,7 @@ void n57_bmw_open(N57Bmw *,unsigned page);
 unsigned n57_bmw_rows(N57Bmw *,N57BmwRow rows[N57_BMW_ROWS],uint32_t now,int *form);
 /* Returns 1 when the settings have to be saved. */
 int n57_bmw_select(N57Bmw *,unsigned action,unsigned arg);
-/* Translated text, with its accents in Spanish. */
+/* Translated text, with its accents. */
 void n57_bmw_text(const N57Bmw *,const char *text,char *out,size_t cap);
 /* Title of a page or of a list of the user (N57_USER_LIST and up), ready to show. */
 void n57_bmw_title(const N57Bmw *,unsigned page,char *out,size_t cap);

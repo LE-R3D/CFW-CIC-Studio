@@ -4,6 +4,8 @@
 #include "lvgl/lvgl.h"
 /* What a widget of the user has on the screen (screens.h). */
 typedef struct {
+ lv_obj_t *objects[8];unsigned roots;
+ const N57Art *art;const unsigned char *mark;unsigned ink[4];short xx[241],yy[81];
  lv_obj_t *value,*bar,*gauge,*chart,*seg[24];
  lv_meter_indicator_t *needle;lv_chart_series_t *series[3];const lv_font_t *font;
  float min,max,scale,needle_at;int cached,decimals; /* in the unit on screen; scale: integers of the dial per unit */
@@ -11,6 +13,10 @@ typedef struct {
 } N57UserUi;
 #define N57_NO_VALUE -1e9f
 typedef struct {
+ lv_obj_t *tabs[N57_TABS],*settings[N57_SETTINGS_ITEMS],*block[10];
+ const lv_font_t *read_font;
+ unsigned panel_id,tab_ids[N57_TABS],tabs_n,choice,redraws,reused;
+ uint32_t panel_time;
  lv_obj_t *screen,*status,*values[N57_SIGNALS],*gauge[2],*chart,*detail,*fps;
  lv_meter_indicator_t *needle[2];
  unsigned gauge_id[2];int dial_min[2],dial_max[2];float dial_scale[2]; /* signal and range of each dial */

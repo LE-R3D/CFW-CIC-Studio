@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.9.1-s2.1 · experimental
+
+- **Own identity**: `cic-studio-s2`, "CIC Studio S2". It no longer takes the place of the official Live Monitor, whose updates would
+  have replaced it. Screens are imported from `CFW_DATA/cic-studio-s2/screens.txt`. Settings, screens and logs of 0.9.1-s2 stay with
+  `n57-monitor`: export the logs first, import the screens again, then update Live Monitor with its official package or uninstall it.
+- **Message `X` given back** to the lost samples of Live Monitor. The xDrive panel uses `DRV`. Before, a value the ECU stopped giving
+  stayed on screen until it expired, up to 45 s.
+- **xDrive reads in a profile**, `profiles/s2/xdrive.profile`, through the same session and read-only gate as the engine. Same
+  requests, same pace.
+- **French**, new, for the whole app, and English and Spanish for the panels, captions and Performances, which were always in French.
+- Web preview built again with the panels, and all the web tests in `tests/verify_s2.sh`.
+
+## 0.9.1-s2 · experimental
+
+- Preserve the configured first page when a fresh graphic session starts. Label the app and active file independently.
+- Decode #L2 assets without a network or filesystem image loader. Render eight panels from local state.
+- Request changed masks on the next tick. Retain common widgets, switch only changed tabs and use a full rebuild for unrelated complex pages.
+- Sample the speed input only while Performances or Chronos is active for timing. No timing persistence is implied. Existing CSV logging remains independent.
+- Read whitelisted DSC/VTG status only from the foreground xDrive panel on a compatible primary engine session. Keep all write and fault operations out of the reader.
+
+## 0.9.1-s1 · Experimental Studio extension
+
+- Bounded per-widget styling encoded in optional comments. Legacy widgets use the existing renderer.
+- Fixed dial caches and two embedded numerical fonts. Local invalidation of the old and new pointers and changed segments.
+- Native Performances list with passive speed estimates, last and best attempts, signed peaks, interruption handling and stationary two-step reset.
+- Host-only rendering, parser and navigation tests, plus portable Linux build fixes for tests. The framework, SDK, diagnostic requests and transport remain unchanged.
+
 Versions follow `N57_VERSION` in `include/n57/core.h`.
 
 ## 0.9.1 - Without fault codes

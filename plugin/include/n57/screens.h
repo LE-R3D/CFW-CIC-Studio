@@ -20,6 +20,8 @@ enum N57ScreensError {
  N57_SCREENS_TITLE, N57_SCREENS_EMPTY, N57_SCREENS_ORDER, N57_SCREENS_ERRORS
 };
 typedef struct {
+ struct N57Style {unsigned char active,shape,sweep,weight,div,sub,light,ramp,pivot,needle,thick,reach,heel,center,face,size,label,ticks,frame,radius,border,align,rim;unsigned low,middle,high,pointer,digits,tick,legend,base,edge;} style;
+ unsigned char badge,magnify,panel;unsigned ink[4];
  unsigned char kind,x,y,w,h;           /* cells */
  unsigned char count,signal[3];        /* a chart has up to three */
  unsigned char ranged,zoned,colored;   /* 0 = the usual one for the signal */
@@ -29,11 +31,14 @@ typedef struct {
 } N57Widget;
 typedef struct {
  char title[N57_TITLE];
+ unsigned char panel;
  unsigned char stock,page;             /* stock: the page (enum N57Page) of the app itself */
  unsigned char count;N57Widget widget[N57_USER_WIDGETS];
 } N57UserPage;
 typedef struct { char title[N57_LIST_TITLE];unsigned char count,signal[N57_USER_VALUES]; } N57UserList;
+typedef struct {unsigned width,height,offset,size,colors,col,row,complete;} N57Art;
 typedef struct N57Screens {
+ unsigned signature,logos,pool;N57Art art[8];unsigned char runs[7800];
  unsigned pages,lists;                 /* 0 = keep the ones of the app */
  N57UserPage page[N57_USER_PAGES];
  N57UserList list[N57_USER_LISTS];

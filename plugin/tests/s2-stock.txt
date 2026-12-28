@@ -1,0 +1,73 @@
+LIVESCREENS 1
+page "Sport"
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+text "Live Monitor" 4 0 4 1 color=ffbe72
+text "Sport" 4 1 4 5 color=ff973c
+page "xDrive"
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+text "Live Monitor" 4 0 4 1 color=ffbe72
+text "xDrive" 4 1 4 5 color=ff973c
+page "Therm."
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+text "Live Monitor" 4 0 4 1 color=ffbe72
+text "Temperatures" 4 1 4 5 color=ff973c
+page "Turbo"
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+text "Live Monitor" 4 0 4 1 color=ffbe72
+text "Turbo" 4 1 4 5 color=ff973c
+page "FAP"
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+text "Live Monitor" 4 0 4 1 color=ffbe72
+text "FAP" 4 1 4 5 color=ff973c
+page "Inj."
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+text "Live Monitor" 4 0 4 1 color=ffbe72
+text "Injection" 4 1 4 5 color=ff973c
+page "Chronos"
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+text "Live Monitor" 4 0 4 1 color=ffbe72
+text "Chronos" 4 1 4 5 color=ff973c
+page "Acces"
+gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
+gauge torque 8 0 4 6 min=0 max=800 color=ff732c
+text "Live Monitor" 4 0 4 1 color=ffbe72
+text "Acces" 4 1 4 5 color=ff973c
+list "Affichages sport"
+value power
+value torque
+value boost
+value rpm
+value oil
+value coolant
+list "Filtre à particules"
+value regen
+value regen_distance
+value dpf_diff
+value egt_dpf
+value soot
+value ash
+list "Suralimentation"
+value boost
+value map
+value boost_target
+value iat
+value maf
+value baro
+value rpm
+list "Injecteurs"
+value injection
+value rail
+value rail_target
+value corr1
+value corr2
+value corr3
+value corr4
+value corr5
+value corr6

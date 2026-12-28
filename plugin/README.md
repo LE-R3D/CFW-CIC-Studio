@@ -1,4 +1,33 @@
-# BMW CIC Live Monitor
+# CIC Studio S2
+
+Experimental adaptation of [BMW CIC Live Monitor](https://github.com/josemalm32/cic-live-monitor) 0.9.1 by josemalm32. It is not an
+official release of that project. PolyForm Noncommercial license, see `LICENSE.md` and `NOTICE.md`.
+
+- **Its own app**: `cic-studio-s2`, version 0.9.1-s2.1. It is installed next to the official Live Monitor and replaces nothing.
+  Screens and logs go in `CFW_DATA/cic-studio-s2/` on the stick.
+- **CFW 0.12.0**, isolated app, framework ABI 7, pinned SDK.
+- S1 styles, compact logos and eight panels: Sport, xDrive, temperatures, turbo, timing, shortcuts, DPF and injection.
+- **Read-only**: the engine profiles of 0.9.1 and `profiles/s2/xdrive.profile` for the DSC and the VTG. Nothing is written or cleared.
+- English, French and Spanish, following the CIC language.
+- The first row of the menu shows the module and the code of the screens file in use.
+
+Design the pages in [CIC Studio](https://cic-studio-live-monitor.berry-kid-5499.chatgpt.site). The editor of Live Monitor opens these files but
+drops their styles, logos and panels when it saves.
+
+Tests: `bash tests/verify_s2.sh --sh4` with `CFW_SDK` set. They use simulated data. **The app has not been tested in a vehicle.**
+Oil level and tyre pressure are not supported.
+
+Up to 0.9.1-s2 the app used the id `n57-monitor` and took the place of the official one. See `docs/CHANGELOG.md` to change over.
+
+# Upstream documentation: BMW CIC Live Monitor
+
+What follows describes Live Monitor 0.9.1. Its id and folder are `n57-monitor`; here they are `cic-studio-s2`.
+
+## Studio S1 · Independent experimental adaptation of 0.9.1
+
+S1 kept the n57-monitor identifier and replaced the Live Monitor app. S2 has its own since 0.9.1-s2.1. No CFW image is supplied. The supplied SH4 ZIP is for a system with CFW 0.12.0 and REMOTE_HMI already active. The rest of the original README describes upstream Live Monitor.
+
+Use [CIC Studio](https://cic-studio-live-monitor.berry-kid-5499.chatgpt.site) for S1 designs. The upstream editor can discard extension comments. See docs/screens.md and docs/validation.md. The optional Performances list uses passive speed events only while visible. Source modifications and new numeric glyphs are distributed under the accompanying PolyForm Noncommercial license. The design is independent of BMW. Host-tested only.
 
 **Live engine data on the original BMW CIC HIGH screen.** RPM, boost, power, temperatures, rail
 pressure, DPF state, ignition and lambda, read straight from the engine ECU and shown full screen,

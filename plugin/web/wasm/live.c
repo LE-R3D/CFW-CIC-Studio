@@ -49,7 +49,8 @@ void live_engine(int diesel,unsigned low,unsigned high)
  strcpy(model.identity,diesel?"DDE / D73N57B0":"DME / MSD80");
  n57_available(&model,(N57Mask)high<<32|low);
 }
-void live_language(int spanish){model.spanish=spanish!=0;}
+/* 0 English, 1 Spanish, 2 French. */
+void live_language(int language){model.spanish=language==1;model.french=language==2;}
 /* 0..4 = usual page, 5 and more = page of the file. */
 void live_page(unsigned page){model.page=page;}
 unsigned live_shown(void){return model.page;}

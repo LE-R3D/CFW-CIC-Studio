@@ -212,9 +212,11 @@ static int command(Line *l,N57Screens *s,int *where)
  rc=!strcmp(word,"stock")?stock(l,s):!strcmp(word,"alert")?alert(l,s):N57_SCREENS_WORD;
  *where=OUTSIDE;return rc;
 }
+#include "studio_decode.h"
+#include "s2_read.h"
 int n57_screens_parse(const char *text,size_t size,N57Screens *out,unsigned *line)
 {
- size_t at=0;unsigned n=0;int rc=0,where=OUTSIDE,header=0;
+ size_t at=0;unsigned n=0;int rc=0,where=OUTSIDE,header=0;N57Widget *last=NULL;
  memset(out,0,sizeof *out);*line=1;
  if(size>N57_SCREENS_BYTES)return N57_SCREENS_BIG;
  if(size>=3 && !memcmp(text,"\xef\xbb\xbf",3))at=3;
@@ -227,6 +229,16 @@ int n57_screens_parse(const char *text,size_t size,N57Screens *out,unsigned *lin
    if(len && text[from+len-1]=='\r')len--;
    if(len>=sizeof row || memchr(text+from,0,len)){rc=header?N57_SCREENS_WORD:N57_SCREENS_HEADER;break;}
    memcpy(row,text+from,len);row[len]=0;}
+  if(!strncmp(row,"#L2A ",5)||!strncmp(row,"#L2D ",5)){
+   rc=header?s2_assets(out,row):N57_SCREENS_HEADER;last=NULL;continue;
+  }
+  if(!strncmp(row,"#L2I ",5)||!strncmp(row,"#L2V ",5)){
+   rc=s2_target(out,last,row);last=NULL;continue;
+  }
+  if(!strncmp(row,"#CIC1 ",6)){
+   rc=last?studio_read(row+6,last):N57_SCREENS_ORDER;last=NULL;continue;
+  }
+  last=NULL;
   if((rc=split(row,&l))!=0){if(!header)rc=N57_SCREENS_HEADER;break;}
   if(!l.count)continue;
   if(!header){
@@ -234,9 +246,20 @@ int n57_screens_parse(const char *text,size_t size,N57Screens *out,unsigned *lin
    header=1;continue;
   }
   rc=command(&l,out,&where);
+  if(!rc && where==IN_PAGE){
+   N57UserPage *p=&out->page[out->pages-1];
+   if(p->count)last=p->widget+p->count-1;
+  }
  }
+ if(!rc && out->logos && !out->art[out->logos-1].complete)rc=N57_SCREENS_WORD;
  if(!rc && !header)rc=N57_SCREENS_HEADER;
  if(!rc && (hollow(out,where) || (!out->pages && !out->lists && !out->alerts)))rc=N57_SCREENS_EMPTY;
  if(rc)memset(out,0,sizeof *out);
+ else {
+  /* Same short file identifier as Studio. Neither authentication nor authorization. */
+  unsigned v=2166136261u;size_t k;
+  for(k=0;k<size;k++)v=(v^(unsigned char)text[k])*16777619u;
+  out->signature=v;
+ }
  return rc;
 }

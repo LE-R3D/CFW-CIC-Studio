@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Run from the Live Monitor tree after applying the S2 overlay.
+# CFW_SDK points to the pinned, extracted CFW SDK.
+set -euo pipefail
+SDK="${CFW_SDK:?Set CFW_SDK}"
+export PYTHONDONTWRITEBYTECODE=1
+mkdir -p out/host out/preview
+gcc -std=gnu99 -Os -Wall -Wextra -Werror -DLV_CONF_INCLUDE_SIMPLE -Iinclude -isystem "$SDK/include" src/ui.c src/core.c src/screens.c src/profile.c tests/studio_test.c tests/fake_cfw.c "$SDK/lib/linux/libcicfw-lvgl8.so.1" -Wl,-rpath,"$SDK/lib/linux" -lm -lpthread -o out/host/studio
+gcc -std=gnu99 -Wall -Wextra -Werror -O2 tests/performance_host.c -lm -o out/host/test_perf
+out/host/test_perf
+sed '/^#CIC1 /d' tests/faces.txt >out/host/plain.txt 
+sed '/^#CIC1 /d' tests/f11-s1.txt >out/host/plain535.txt
+sed '/^#CIC1 /d' tests/duo-s1.txt >out/host/duo.txt
+for w in 800 1280; do
+  out/host/studio "$w" tests/faces.txt face 300
+  out/host/studio "$w" out/host/duo.txt raw 300
+  out/host/studio "$w" tests/f11-s1.txt f11 0
+  out/host/studio "$w" tests/faces.txt face nav
+  out/host/studio "$w" out/host/plain.txt plain nav
+  out/host/studio "$w" tests/f11-s1.txt f11 nav
+  out/host/studio "$w" out/host/plain535.txt plain535 nav
+  out/host/studio "$w" tests/studio.txt studio nav
+done
+gcc -std=gnu99 -Wall -Wextra -Werror -Iinclude -DN57_PRODUCTION -isystem "$SDK/include" tests/drive_host.c src/car.c src/transport.c src/profile.c src/core.c -lm -o out/host/drive_host
+out/host/drive_host
+gcc -std=gnu99 -Wall -Wextra -Werror -Iinclude -isystem "$SDK/include" tests/format_s2.c src/screens.c -o out/host/format_s2
+out/host/format_s2
+for w in 800 1280;do 
+ out/host/studio "$w" tests/s2-sport.txt s2sport nav
+ for k in m altitude;do
+  S2_REBUILD=1 out/host/studio "$w" "tests/s2-$k.txt" "$k-base" nav
+  out/host/studio "$w" "tests/s2-$k.txt" "$k-delta" nav
+  S2_REBUILD=1 out/host/studio "$w" "tests/s2-$k.txt" "$k-base" 0
+  out/host/studio "$w" "tests/s2-$k.txt" "$k-delta" 0
+  for i in {0..7};do cmp out/preview/$k-base-$w-$i.ppm out/preview/$k-delta-$w-$i.ppm;done
+ done
+done
+# English and Spanish: every page of the panels is drawn and stays opaque.
+for l in 0 1;do for w in 800 1280;do
+ S2_LANGUAGE=$l out/host/studio "$w" tests/s2-m.txt "lang$l" 0
+ S2_LANGUAGE=$l out/host/studio "$w" tests/studio.txt "lang$l-styles" 0
+done;done
+echo '32 full and differential cockpit frames identical'
+
+python3 tools/s2_profile.py --check
+python3 tools/build_web.py --check
+PYTHONPATH=tests python3 -m unittest test_host test_screens test_build test_web
+python3 tools/build.py --host-test
+if [[ "${1:-}" == "--sh4" ]]; then
+  python3 tools/build.py
+  python3 tools/verify_package.py out/cic-studio-s2-0.9.1-s2.1-cfw.zip
+fi

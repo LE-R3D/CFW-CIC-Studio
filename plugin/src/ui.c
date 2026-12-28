@@ -3,7 +3,7 @@
 #include <string.h>
 #include "text.h"
 /* The renderer owns one LVGL display on its UI thread. */
-static unsigned spanish;
+static unsigned language; /* N57_ENGLISH... of text.h */
 #ifdef N57_PRODUCTION
 #define SOURCE_LABEL(model,live) (live)
 #else
@@ -39,9 +39,22 @@ static void boost_ticks(lv_event_t *event)
   snprintf(d->text,16,"%.1f",value);
  }
 }
+/* Translated, in the characters that the LVGL fonts have. */
+static const char *shown_text(const char *s,char *out,size_t cap)
+{
+ static const char *const plain[][2]={{"\xc3\xa9","e"},{"\xc3\xa8","e"},{"\xc3\xaa","e"},{"\xc3\xa0","a"},{"\xc3\xb4","o"},{"\xc3\x89","E"},{"\xc3\x80","A"}};
+ char *p,*to;unsigned i;
+ s=display_text(s,language,out,cap);
+ if(language!=N57_FRENCH || s!=out)return s;
+ for(p=to=out;*p;){
+  for(i=0;i<sizeof plain/sizeof *plain && strncmp(p,plain[i][0],2);i++){}
+  if(i<sizeof plain/sizeof *plain){*to++=plain[i][1][0];p+=2;}else *to++=*p++;
+ }
+ *to=0;return out;
+}
 static lv_obj_t *label(lv_obj_t *p,const char *s,int x,int y,int w,const lv_font_t *font,unsigned color)
 {
- char text[192];lv_obj_t *o=lv_label_create(p);lv_label_set_text(o,display_text(s,spanish,text,sizeof text));lv_obj_set_pos(o,x,y);
+ char text[192];lv_obj_t *o=lv_label_create(p);lv_label_set_text(o,shown_text(s,text,sizeof text));lv_obj_set_pos(o,x,y);
  lv_obj_set_width(o,w);lv_label_set_long_mode(o,LV_LABEL_LONG_CLIP);
  lv_obj_set_style_text_font(o,font,0);lv_obj_set_style_text_color(o,lv_color_hex(color),0);return o;
 }
@@ -62,7 +75,8 @@ static lv_obj_t *bar(lv_obj_t *p,int x,int y,int w,int h,unsigned color)
 static lv_obj_t *caps(lv_obj_t *o)
 {
  char t[128];const char *s=lv_label_get_text(o);size_t i;
- for(i=0;s[i] && i<sizeof t-1;i++)t[i]=(char)(s[i]>='a' && s[i]<='z'?s[i]-32:s[i]);t[i]=0;
+ for(i=0;s[i] && i<sizeof t-1;i++)t[i]=(char)(s[i]>='a' && s[i]<='z'?s[i]-32:s[i]);
+ t[i]=0;
  lv_label_set_text(o,t);lv_obj_set_style_text_letter_space(o,1,0);return o;
 }
 static unsigned accent(unsigned id)
@@ -222,18 +236,24 @@ static void meter(N57Ui *u,const N57Model *m,unsigned index,unsigned signal,int 
  if(signal!=N57_RPM && signal!=N57_BOOST)caps(l);
  lv_obj_set_style_text_align(l,LV_TEXT_ALIGN_CENTER,0);}
 }
-static void set_text(lv_obj_t *o,const char *s){char text[192];s=display_text(s,spanish,text,sizeof text);if(strcmp(lv_label_get_text(o),s))lv_label_set_text(o,s);}
+static void set_text(lv_obj_t *o,const char *s){char text[192];s=shown_text(s,text,sizeof text);if(strcmp(lv_label_get_text(o),s))lv_label_set_text(o,s);}
 static void set_color(lv_obj_t *o,unsigned rgb)
 {lv_color_t c=lv_color_hex(rgb);if(lv_obj_get_style_text_color(o,0).full!=c.full)lv_obj_set_style_text_color(o,c,0);}
+static const char *unit_text(const N57Model *m,unsigned i)
+{
+ const char *unit=n57_display_unit(m,i);
+ if(language==N57_SPANISH)return unit;
+ if(!strcmp(unit,"CV"))return language==N57_FRENCH?"CV":"PS";
+ return strcmp(unit,"mg/ciclo")?unit:"mg/cycle";
+}
 /* A valid value as text; plain: without the unit. */
 static void value_text(const N57Model *m,unsigned i,int plain,char b[128])
 {
  double value=n57_display_value(m,i);
  int two=i==N57_BOOST || (i>=N57_CORR1 && i<=N57_CORR6) || i==N57_LAMBDA1 || i==N57_LAMBDA2 || i==N57_FUEL_LOW;
- if(i==N57_REGEN)snprintf(b,128,"%s",value>=0.5?(spanish?"Activa":"Active"):(spanish?"Inactiva":"Inactive"));
+ if(i==N57_REGEN)snprintf(b,128,"%s",value>=0.5?(language==N57_SPANISH?"Activa":"Active"):(language==N57_SPANISH?"Inactiva":"Inactive"));
  else if(plain)snprintf(b,128,two?"%.2f":i==N57_IGNITION?"%.1f":"%.0f",value);
- else snprintf(b,128,two?"%.2f %s":i==N57_IGNITION?"%.1f %s":"%.0f %s",value,!spanish && i==N57_POWER && m->units_cv?"PS":
-               !spanish && !strcmp(n57_display_unit(m,i),"mg/ciclo")?"mg/cycle":n57_display_unit(m,i));
+ else snprintf(b,128,two?"%.2f %s":i==N57_IGNITION?"%.1f %s":"%.0f %s",value,unit_text(m,i));
 }
 /* The largest font up to the given one that fits. Unchanged: no repaint, no refit. */
 static void put_value(lv_obj_t *o,const lv_font_t *font,const char *b)
@@ -255,6 +275,7 @@ static void put_value(lv_obj_t *o,const lv_font_t *font,const char *b)
 static void build_page(N57Ui *u,const N57Model *m)
 {
  int w=u->width,h=u->height,top=PAGE_TOP,bottom=PAGE_BOTTOM(h);unsigned i,tabs=0,tab=0,order[N57_TABS],count=n57_page_order(m,order);
+ u->tabs_n=0;u->panel_id=0;u->choice=m->selected;memset(u->settings,0,sizeof u->settings);u->redraws++;
  lv_obj_clean(u->screen);memset(u->values,0,sizeof u->values);memset(u->gauge,0,sizeof u->gauge);
  memset(u->needle,0,sizeof u->needle);
  memset(u->value_fonts,0,sizeof u->value_fonts);memset(u->bars,0,sizeof u->bars);
@@ -272,7 +293,9 @@ static void build_page(N57Ui *u,const N57Model *m)
     raw_label(p,m->screens->page[page-N57_PAGES].title,2,10,w/(int)tabs-10,&lv_font_montserrat_14,m->page==page?TEXT:MUTED):
     label(p,page_name(m,page),2,10,w/(int)tabs-10,&lv_font_montserrat_14,m->page==page?TEXT:MUTED));
    lv_obj_set_style_text_align(t,LV_TEXT_ALIGN_CENTER,0);}
-  if(m->page==page){bar(p,0,36,w/(int)tabs-6,3,HOT);lv_obj_set_style_radius(lv_obj_get_child(p,-1),0,0);}
+  u->tabs[u->tabs_n]=p;u->tab_ids[u->tabs_n++]=page;
+  bar(p,0,36,w/(int)tabs-6,3,HOT);lv_obj_set_style_radius(lv_obj_get_child(p,-1),0,0);
+  if(m->page!=page)lv_obj_add_flag(lv_obj_get_child(p,-1),LV_OBJ_FLAG_HIDDEN);
  }
 
  if(m->page>=N57_PAGES)user_build(u,m);
@@ -321,8 +344,10 @@ static void build_page(N57Ui *u,const N57Model *m)
   snprintf(import,sizeof import,"%s%s%s","Importar pantallas del USB",m->screens_note[0]?": ":"",m->screens_note);
   items[9]=import;items[10]="Volver a las pantallas de serie";
   items[8]=layouts[m->layout%N57_LAYOUTS];
-  snprintf(ecu,sizeof ecu,"%s: %.95s",m->secondary?(spanish?"Centralita secundaria (13)":"Secondary ECU (13)"):
-   (spanish?"Centralita principal (12)":"Primary ECU (12)"),m->identity);
+  static const char *const first[]={"Primary ECU (12)","Centralita principal (12)","ECU principal (12)"};
+  static const char *const second[]={"Secondary ECU (13)","Centralita secundaria (13)","ECU secondaire (13)"};
+  snprintf(ecu,sizeof ecu,"%s: %.95s",m->secondary?second[language]:
+   first[language],m->identity);
   items[7]=ecu;
   items[1]=m->logging?"Registro CSV: activado":"Registro CSV: desactivado";
   items[2]="Exportar registros a USB";items[3]="Reiniciar maximos de sesion";
@@ -337,7 +362,7 @@ static void build_page(N57Ui *u,const N57Model *m)
    /* eleven rows must fit between header and tabs */
    int row=(bottom-top)/(int)N57_SETTINGS_ITEMS;
    lv_obj_t *p=panel(u->screen,24,top+(int)tab++*row,w-48,row-3);
-   lv_obj_set_style_bg_color(p,lv_color_hex(m->selected==i?SELECT:PANEL),0);
+   u->settings[i]=p;lv_obj_set_style_bg_color(p,lv_color_hex(m->selected==i?SELECT:PANEL),0);
    label(p,items[i],18,(row-3-24)/2,w-84,&lv_font_montserrat_20,m->selected==i?HOT:TEXT);
   }
  }
@@ -357,9 +382,8 @@ static void build_page(N57Ui *u,const N57Model *m)
  }
 }
 /* build_page may return early; the status pill always exists, n57_ui_update relies on it. */
-static void build(N57Ui *u,const N57Model *m)
+static void add_status(N57Ui *u,const N57Model *m)
 {
- build_page(u,m);
  /* Status pill above the tabs: only for alerts and missing data. */
  u->status=label(u->screen,m->status,u->width/2-320,u->height-84,640,&lv_font_montserrat_14,TEXT);
  lv_obj_set_style_text_align(u->status,LV_TEXT_ALIGN_CENTER,0);
@@ -367,6 +391,11 @@ static void build(N57Ui *u,const N57Model *m)
  lv_obj_set_style_border_color(u->status,lv_color_hex(EDGE),0);lv_obj_set_style_border_width(u->status,1,0);
  lv_obj_set_style_pad_ver(u->status,5,0);lv_obj_set_style_radius(u->status,4,0);
  lv_obj_add_flag(u->status,LV_OBJ_FLAG_HIDDEN);
+}
+#include "s2_nav.h"
+static void build(N57Ui *u,const N57Model *m)
+{
+ build_page(u,m);add_status(u,m);
 }
 /* FNV-1a over everything build() draws that is not refreshed in place. */
 static unsigned long mix(unsigned long h,const void *p,size_t n)
@@ -377,9 +406,10 @@ static unsigned long build_key(const N57Model *m)
  h=mix(h,&m->secondary,sizeof m->secondary);
  h=mix(h,&m->screens_serial,sizeof m->screens_serial);h=mix(h,m->screens_note,strlen(m->screens_note));
  h=mix(h,&m->available,sizeof m->available);
- h=mix(h,&m->spanish,sizeof m->spanish);
- h=mix(h,&m->page,sizeof m->page);h=mix(h,&m->detail,sizeof m->detail);
- h=mix(h,&m->selected,sizeof m->selected);h=mix(h,&m->demo,sizeof m->demo);
+ h=mix(h,&m->spanish,sizeof m->spanish);h=mix(h,&m->french,sizeof m->french);
+ h=mix(h,&m->detail,sizeof m->detail);
+ if(m->detail)h=mix(h,&m->selected,sizeof m->selected);
+ h=mix(h,&m->demo,sizeof m->demo);
  h=mix(h,m->favorites,sizeof m->favorites);h=mix(h,&m->favorite_slot,sizeof m->favorite_slot);
  h=mix(h,&m->units_cv,sizeof m->units_cv);h=mix(h,&m->layout,sizeof m->layout);h=mix(h,&m->logging,sizeof m->logging);
  h=mix(h,m->limits,sizeof m->limits);h=mix(h,m->identity,strlen(m->identity));
@@ -401,19 +431,21 @@ int n57_ui_init(N57Ui *u,int w,int h)
 void n57_ui_update(N57Ui *u,const N57Model *m,uint32_t now)
 {
  unsigned i;char b[128];
- spanish=m->spanish;
+ language=m->spanish?N57_SPANISH:m->french?N57_FRENCH:N57_ENGLISH;
  /* Settings and detail contain selection/identity text: rebuild on update. */
  {
   /* Rebuilding repaints the whole 1280x480 overlay: only when its content changed. */
   unsigned long key=build_key(m);
   if(u->page!=m->page || u->detail_id!=m->detail || u->key!=key){
-   build(u,m);u->key=key;u->chart_key=0;u->needle_value[0]=u->needle_value[1]=-1;
+   if(u->key!=key || !s2_reuse(u,m))build(u,m);
+   u->key=key;u->chart_key=0;u->needle_value[0]=u->needle_value[1]=-1;
    /* Resolve newly built geometry before fitting text or updating chart points. */
    lv_obj_update_layout(u->screen);
   }
  }
  {
   unsigned alert=n57_alert(m,now);
+  if(m->page==N57_SETTINGS && m->selected!=u->choice)s2_select_setting(u,m->selected);
   set_text(u->status,alert?(alert&1u?"AVISO PERSONAL / refrigerante":(alert&2u?"AVISO PERSONAL / aceite":"AVISO PERSONAL / turbo")):m->status);
   set_color(u->status,alert?TEXT:MUTED);
   {lv_color_t bg=lv_color_hex(alert?HOT:PANEL2);

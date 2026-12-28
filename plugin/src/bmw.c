@@ -10,7 +10,7 @@ static const struct {unsigned signal;double min,max,step,start;const char *name;
  {N57_OIL,100,160,5,130,"Aviso personal aceite"},
  {N57_BOOST,0.5,3.5,0.25,2,"Aviso personal turbo"}
 };
-/* The source texts have no accents (the LVGL fonts did not carry them). BMW's font does. */
+/* French has its accents in text.h. The source texts have no accents (the LVGL fonts did not carry them). BMW's font does. */
 static const char *const accents[][2]={
  {"Admision","Admisi\xc3\xb3n"},{"Atmosferica","Atmosf\xc3\xa9rica"},{"Inyeccion","Inyecci\xc3\xb3n"},
  {"Hollin","Holl\xc3\xadn"},{"Correccion","Correcci\xc3\xb3n"},{"regeneracion","regeneraci\xc3\xb3n"},
@@ -29,7 +29,7 @@ static void cut(char *out,size_t cap,const char *s)
 void n57_bmw_text(const N57Bmw *b,const char *s,char *out,size_t cap)
 {
  char text[256];size_t n=0;
- s=display_text(s,(int)b->spanish,text,sizeof text);
+ s=display_text(s,b->spanish?N57_SPANISH:b->french?N57_FRENCH:N57_ENGLISH,text,sizeof text);
  if(!b->spanish){cut(out,cap,s);return;}
  {
   char marked[256];
@@ -61,12 +61,12 @@ const char *n57_bmw_page_name(const N57Bmw *b,unsigned page)
 }
 void n57_bmw_reset(N57Bmw *b)
 {
- unsigned page=b->page,spanish=b->spanish,serial=b->m.screens_serial;const N57Screens *screens=b->m.screens;
+ unsigned page=b->page,spanish=b->spanish,french=b->french,serial=b->m.screens_serial;const N57Screens *screens=b->m.screens;
  char note[sizeof b->m.screens_note];
  strcpy(note,b->m.screens_note);
  memset(b,0,sizeof *b);n57_init(&b->m,0);
  b->m.screens=screens;b->m.screens_serial=serial;strcpy(b->m.screens_note,note);
- b->m.available=0;b->page=page;b->spanish=spanish;
+ b->m.available=0;b->page=page;b->spanish=spanish;b->french=french;
 }
 void n57_bmw_open(N57Bmw *b,unsigned page)
 {

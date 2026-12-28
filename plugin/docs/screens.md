@@ -1,9 +1,52 @@
 # The screens file
 
+## S2 compact data format
+
+The header and legacy widgets are unchanged. CIC Studio S2 accepts every S1 style. The 0.9.1 stock parser treats the extension lines as comments. The Live Monitor editor drops them all when it saves, so keep the file of CIC Studio.
+
+CIC Studio S2 imports `CFW_DATA/cic-studio-s2/screens.txt`; Live Monitor, `CFW_DATA/n57-monitor/screens.txt`. The same file is valid in both, the second without styles or panels.
+
+- #L2A wwHH before the pages starts a shared palette mask, 1–240 columns and 1–80 rows. Up to eight masks fit in a single pool of 7,800 bytes. All fields are hexadecimal.
+- #L2D followed by a space and up to 100 bytes of run data. In each byte the upper 3 bits are a palette index, 0 transparent and 1–4 colors. The lower 5 bits encode length minus one. Runs must fill complete rows without crossing an edge.
+- #L2I iissRRGGBB… immediately after a text item selects the zero-based asset, size in percent (30–100 decimal) and one RGB triplet per index up to the largest. Original text is the fallback.
+- #L2V pp immediately after one text item at least 4 × 4 marks the shared panel. 01 Sport, 02 xDrive, 03 temperatures, 04 turbo, 05 timing, 06 shortcuts, 07 DPF, 08 injection. Only one panel per page. These text extensions and the S1 style are mutually exclusive on a given widget.
+- File limit 16,384 bytes. Lines are at most 255 bytes without CRLF. An eight-digit FNV-1a file identifier covers the exact bytes. It is only for matching screen files. The label STD means a file with no recognized style, S1 means styles, S2 means panels or artwork. The first S2 in the BMW row identifies the running module.
+
+The cockpit renderer uses the same standard readings for temperature, turbo, DPF, rail and correction channels. Missing or expired values are represented by dashes. A separate collector flag (bit 62) enables the read-only profile `profiles/s2/xdrive.profile` and is stripped before scheduling engine jobs. Speed events are consumed by the application thread.
+
+## Optional CIC Studio S1 syntax
+
+On its own line immediately after a gauge, number, bar, shift or text widget, write the exact prefix `#CIC1 ` followed by 98 hexadecimal characters. Each byte is two hex digits, most significant digit first. Do not insert spaces between fields. The line occupies 105 bytes with its LF. Only one line per widget is accepted. Malformed recognised extensions reject the configuration. Other comment versions retain ordinary comment behaviour. Version 0.9.1 skips the line as a comment. A style-aware editor is required to preserve it on re-export.
+
+The first 22 bytes, in order, are the following unsigned integers. The ranges here use decimal notation.
+
+| Byte | Field | Accepted values |
+| --- | --- | --- |
+| 0 | shape | 0 bevel, 1 band, 2 classic ticks, 3 bars, 4 twin arc |
+| 1 | sweep | 0 to 4 for 180, 210, 230, 250, 270 degrees |
+| 2 | weight | 3 to 20 percent of radius, except the fixed classic tick shape |
+| 3, 4 | div, sub | 3 to 8 major divisions and 2 to 5 subdivisions |
+| 5 | light | 0 fixed, 1 progressive |
+| 6, 7 | ramp, pivot | 0 solid, 1 interpolated, 2 zones. Midpoint from 15 to 85 percent |
+| 8 | needle | 0 tip, 1 tapered, 2 straight, 3 short |
+| 9, 10 | thick, reach | 2 to 14 relative width units, 82 to 104 percent reach setting |
+| 11 | heel | 0 open, 1 solid, 2 metallic |
+| 12 | center | 0 unit, 1 value with unit, 2 value |
+| 13 | face | 0 Montserrat, 1 narrow numerals, 2 segmented numerals |
+| 14 | size | 0 auto or 1 to 4 for 20, 28, 40, 48 px, subject to fit |
+| 15, 16 | label, ticks | 0 hidden, 1 ordinary, 2 caps for label or larger for ticks |
+| 17 | frame | 0 none, 1 square, 2 rounded, 3 top stripe, 4 left stripe |
+| 18, 19 | radius, border | 0 to 18 px, 1 to 4 px |
+| 20, 21 | align, rim | 0 left, 1 centre, 2 right. 0 none, 1 single, 2 double rim |
+
+The final 27 bytes are nine RGB triples in order of low, middle, high, pointer, digits, tick, legend, base and edge. Unused fields must still be valid. The UI can reduce tick density or font size and suppress a conflicting heel on compact dials. The native limit remains two dials, twelve widgets per page, eight pages and 16,384 bytes overall. Histories and BMW list rows have no style record. See tests/faces.txt and tests/f11-s1.txt for working examples.
+
+## Original 0.9.1 format
+
 `screens.txt` replaces the pages of the graphic view, the BMW lists, or both. The
 [screen editor](https://josemalm32.github.io/cic-live-monitor/editor.html) writes it, and it can also be written by hand.
 
-The file goes to `CFW_DATA/n57-monitor/screens.txt` on the USB drive. **Settings > Import screens from USB** checks it and keeps
+The file goes to `CFW_DATA/cic-studio-s2/screens.txt` on the USB drive. **Settings > Import screens from USB** checks it and keeps
 a copy in the CIC. A file with an error changes nothing: Settings shows the line and the reason. **Back to the standard
 screens** deletes the copy.
 

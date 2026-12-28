@@ -8,6 +8,8 @@
 #include "n57/place.h"
 #include "n57/storage.h"
 #include "n57/ui.h"
+#include "performance.h"
+#include "s2_state.h"
 
 #define KEEP_MS 20000u    /* back in the list, the engine stays connected for the next page */
 #define PAINT_MS 500u     /* BMW rows */
@@ -16,14 +18,16 @@
 #define EASE_OFF_MS 40u   /* average frame above this: needles jump to each value */
 #define EASE_ON_MS 25u
 
-enum View {LIST,BMW,GRAPHIC};
+enum View {LIST,BMW,GRAPHIC,PERFORMANCE};
 static N57Bmw bmw;        /* both views share its model and client */
 static N57Ui ui;
 static N57BmwRow painted[N57_BMW_ROWS]; /* rows on the screen: a selection refers to these */
 static unsigned view,shown;             /* shown: the BMW page or the graphic view is in front */
 static int running,reading;             /* the job exists; a view wants it */
 static uint32_t closed_ms,page_ms,paint_ms,frame_ms;
-static unsigned sent_page;
+static unsigned sent_page,sent_bank;
+static N57Mask sent_mask;
+static struct {unsigned pending,n,peak,merged;uint32_t key,ms;} nav;
 static struct {uint32_t since;unsigned frames,drew,ms,most,kpx;} perf;
 static N57Screens screens;              /* pages and lists of the user; all zero = the usual ones */
 #define PAGES (N57_USER_LISTS+1u)
@@ -44,7 +48,10 @@ static void begin(void)
 {
  uint32_t next=bmw.client.pending.next; /* the collector ignores a command it has already seen */
  N57Model *m=&bmw.m;
- n57_bmw_reset(&bmw);bmw.client.pending.next=next;m->spanish=bmw.spanish;
+ n57_bmw_reset(&bmw);bmw.client.pending.next=next;m->spanish=bmw.spanish;m->french=bmw.french;
+ /* On the first graphic opening, begin() used to reset open_graphic()'s
+  * selection to the built-in page. Keep the configured first page. */
+ if(view==GRAPHIC && m->screens && m->screens->pages)m->page=n57_first_page(m);
  n57_settings_load(m);bmw.loaded=1;
  strcpy(m->status,"Identificando ECU");
  n57_link_clear();n57_collect_run(1);sent_page=N57_PAGES;
@@ -73,12 +80,13 @@ static void ask(uint32_t now)
 {
  char packet[N57_WIRE_MAX];N57Model *m=&bmw.m;
  /* A page of the user is read as fast as the Engine page. */
- unsigned page=!shown?(unsigned)N57_SETTINGS:view==GRAPHIC?m->page:bmw.page;
- N57Mask need=!shown?0:view==GRAPHIC?n57_needed(m):n57_bmw_needed(&bmw);
+ unsigned page=(!shown || view==PERFORMANCE)?(unsigned)N57_SETTINGS:view==GRAPHIC?m->page:bmw.page;
+ N57Mask need=(!shown || view==PERFORMANCE)?0:view==GRAPHIC?n57_needed(m):n57_bmw_needed(&bmw);
+ if(shown && view==GRAPHIC && s2_current(m)==2 && !m->secondary && m->available)need|=S2_WATCH;
  if(page>=N57_PAGES)page=N57_ENGINE;
- if(page!=sent_page || (uint32_t)(now-page_ms)>=PAGE_MS){
+ if(page!=sent_page || need!=sent_mask || m->secondary!=sent_bank || (uint32_t)(now-page_ms)>=PAGE_MS){
   snprintf(packet,sizeof packet,"N57/1 PAGE %u %llx %u",page,need,m->secondary);
-  if(!n57_link_send(N57_TO_COLLECTOR,packet)){page_ms=now;sent_page=page;}
+  if(!n57_link_send(N57_TO_COLLECTOR,packet)){page_ms=now;sent_page=page;sent_mask=need;sent_bank=m->secondary;}
  }
  if(bmw.client.pending.id && (uint32_t)(now-bmw.client.pending.sent)>=250u &&
     !n57_link_send(N57_TO_COLLECTOR,bmw.client.pending.packet))bmw.client.pending.sent=now;
@@ -98,7 +106,7 @@ static void change_screens(int import)
  }else {
   rc=n57_screens_import(&fresh,&line);
   if(rc>0)snprintf(m->screens_note,sizeof m->screens_note,"linea %u, %s",line,n57_screens_error(rc));
-  else strcpy(m->screens_note,!rc?"pantallas importadas":rc==-1?"no hay CFW_DATA/n57-monitor/screens.txt":"no se pudo guardar");
+  else strcpy(m->screens_note,!rc?"pantallas importadas":rc==-1?"no hay CFW_DATA/cic-studio-s2/screens.txt":"no se pudo guardar");
   if(!rc){
    screens=fresh;
    for(i=0;i<3;i++)if(screens.alerts>>i&1u)m->limits[i]=screens.alert[i];
@@ -112,12 +120,45 @@ static void change_screens(int import)
 
 /* ---- BMW list and pages ---- */
 
+/* Texts of the Performances page: English, Spanish, French. BMW's font has the accents. */
+enum {PERF_T_NAME,PERF_T_NO_SPEED,PERF_T_SPEED,PERF_T_ALONG,PERF_T_ACCEL,PERF_T_BRAKE,PERF_T_BEST,PERF_T_LAST,PERF_T_STOPPED,PERF_T_CONFIRM,PERF_T_RESET};
+static const char *perf_text(unsigned id)
+{
+ static const char *const text[][3]={
+  {"Performance","Prestaciones","Performances"},
+  {"CIC speed unavailable","Velocidad del CIC no disponible","Vitesse CIC indisponible"},
+  {"CIC speed","Velocidad CIC","Vitesse CIC"},
+  {"Longitudinal","Longitudinal","Longitudinal"},
+  {"Peak accel.","Pico aceler.","Pic accel."},
+  {"Peak braking","Pico frenada","Pic freinage"},
+  {"Best times  >  Last","Mejores tiempos  >  \xc3\x9altimos","Meilleurs temps  >  Derniers"},
+  {"Last times  >  Best","\xc3\x9altimos tiempos  >  Mejores","Derniers temps  >  Meilleurs"},
+  {"Reset only when stopped","Reinicio solo con el coche parado","Remise \xc3\xa0 z\xc3\xa9ro \xc3\xa0 l'arr\xc3\xaat uniquement"},
+  {"Confirm the reset","Confirmar el reinicio","Confirmer la remise \xc3\xa0 z\xc3\xa9ro"},
+  {"Clear this session","Borrar esta sesi\xc3\xb3n","Effacer cette session"}
+ };
+ return text[id][bmw.spanish?1:bmw.french?2:0];
+}
 static void show_list(void)
 {
- char text[PAGES+1][CICFW_ROW_MAX];const char *row[PAGES+1];unsigned i,n=0,page[PAGES],count=menu(page);
- n57_bmw_text(&bmw,"Vista grafica",text[n++],CICFW_ROW_MAX);
- if(cfw_hmi_features() & CICFW_HOST_CAP_HMI_SCREEN)
+ char text[PAGES+2][CICFW_ROW_MAX];const char *row[PAGES+2];unsigned i,n=0,page[PAGES],count=menu(page);
+ {
+  unsigned j,k,level=0;
+  char title[64];
+  n57_bmw_text(&bmw,"Vista grafica",title,sizeof title);
+  for(j=0;j<screens.pages;j++)for(k=0;k<screens.page[j].count;k++){
+   const N57Widget *w=&screens.page[j].widget[k];
+   if(w->panel||w->badge)level=2;
+   else if(!level&&w->style.active)level=1;
+  }
+  if(screens.pages||screens.lists||screens.alerts)
+   snprintf(text[n++],CICFW_ROW_MAX,"%.34s | S2 | %s %08X",title,level==2?"S2":level==1?"S1":"STD",screens.signature);
+  else snprintf(text[n++],CICFW_ROW_MAX,"%.34s | S2 | --",title);
+ }
+ if(cfw_hmi_features() & CICFW_HOST_CAP_HMI_SCREEN){
   for(i=0;i<count;i++)n57_bmw_title(&bmw,page[i],text[n++],CICFW_ROW_MAX);
+  strcpy(text[n++],perf_text(PERF_T_NAME));
+ }
  for(i=0;i<n;i++)row[i]=text[i];
  cfw_hmi_rows(row,n);
 }
@@ -163,9 +204,74 @@ static void open_graphic(void)
  if(m->available)while(!(m->available>>m->selected&1u))m->selected++;
  cfw_hmi_fullscreen(1);
 }
+/* ---- Performances. Native text rows, passive speed only. ---- */
+#define PERF_PICK 4u
+#define PERF_RESET (PERF_PICK+PERF_RANGES+1u)
+#define PERF_ROWS (PERF_RESET+1u)
+static void perf_peak_line(char *out,const char *label,double peak)
+{
+ if(!peak)snprintf(out,CICFW_ROW_MAX,"%s  --",label);
+ else snprintf(out,CICFW_ROW_MAX,"%s  %.2f g   %.2f m/s2",label,peak/PERF_G,peak);
+}
+static void show_performance(int always)
+{
+ static char previous[PERF_ROWS][CICFW_ROW_MAX];
+ char line[PERF_ROWS][CICFW_ROW_MAX];const char *rows[PERF_ROWS];
+ unsigned i;PerfSession *p=&drive_perf;
+ perf_expire(cfw_time_ms());
+ memset(line,0,sizeof line);
+ if(!p->count)strcpy(line[0],perf_text(PERF_T_NO_SPEED));
+ else snprintf(line[0],CICFW_ROW_MAX,"%s   %.1f km/h",perf_text(PERF_T_SPEED),perf_back(0).speed);
+ if(p->have_accel)snprintf(line[1],CICFW_ROW_MAX,"%s   %.2f g   %.2f m/s2",perf_text(PERF_T_ALONG),p->accel/PERF_G,p->accel);
+ else snprintf(line[1],CICFW_ROW_MAX,"%s   -- g   -- m/s2",perf_text(PERF_T_ALONG));
+ perf_peak_line(line[2],perf_text(PERF_T_ACCEL),p->positive);
+ perf_peak_line(line[3],perf_text(PERF_T_BRAKE),p->negative);
+ strcpy(line[PERF_PICK],p->show_best?perf_text(PERF_T_BEST):perf_text(PERF_T_LAST));
+ for(i=0;i<PERF_RANGES;i++){
+  const PerfScore *sc=&p->scores[i];
+  const PerfResult *result=p->show_best?&sc->best:&sc->last;
+  char *out=line[PERF_PICK+1u+i];
+  unsigned from=perf_limits[i][0],to=perf_limits[i][1];
+  if(sc->runs){
+   double mean=((double)to-from)/(result->sec*3.6*PERF_G);
+   snprintf(out,CICFW_ROW_MAX,"%u-%u   %.2f s   %.1f m   %.2f g%s",
+            from,to,result->sec,result->metres,mean,result->step_ms>500u?" *":"");
+  }else snprintf(out,CICFW_ROW_MAX,"%u-%u   --",from,to);
+ }
+ if(!p->count || perf_back(0).speed>0.0)strcpy(line[PERF_RESET],perf_text(PERF_T_STOPPED));
+ else strcpy(line[PERF_RESET],p->confirm?perf_text(PERF_T_CONFIRM):perf_text(PERF_T_RESET));
+ if(!always && !memcmp(line,previous,sizeof line))return;
+ for(i=0;i<PERF_ROWS;i++)rows[i]=line[i];
+ if(!cfw_hmi_rows(rows,PERF_ROWS))memcpy(previous,line,sizeof line);
+}
+static void open_performance(void)
+{
+ CicFwHmiOptionsV1 o;CicFwHmiScreenV1 s;
+ perf_pause();view=PERFORMANCE;shown=1;
+ memset(&o,0,sizeof o);o.struct_size=sizeof o;cfw_hmi_options(&o);
+ memset(&s,0,sizeof s);s.struct_size=sizeof s;s.title=perf_text(PERF_T_NAME);
+ cfw_hmi_screen(&s);
+ show_performance(1);paint_ms=cfw_time_ms();
+}
+static void select_performance(unsigned row)
+{
+ PerfSession *p=&drive_perf;
+ uint32_t now=cfw_time_ms();
+ perf_expire(now);
+ if(row==PERF_RESET && p->count && perf_back(0).speed==0){
+  if(p->confirm){perf_reset();}
+  else {p->confirm=1;p->confirm_ms=now;}
+ }else{
+  p->confirm=0;
+  if(row==PERF_PICK)p->show_best=!p->show_best;
+ }
+ show_performance(0);
+}
+
 static void select_row(int row)
 {
  if(row<0)return;
+ if(view==PERFORMANCE){if(shown)select_performance((unsigned)row);return;}
  if(view==BMW){
   unsigned action;
   if(row>=(int)N57_BMW_ROWS)return;
@@ -177,11 +283,14 @@ static void select_row(int row)
  }else if(!row)open_graphic();
  else if(cfw_hmi_features() & CICFW_HOST_CAP_HMI_SCREEN){
   unsigned page[PAGES],count=menu(page);
-  if((unsigned)row<=count)open_page(page[row-1]);
+  if((unsigned)row==count+1u)open_performance();
+  else if((unsigned)row<=count)open_page(page[row-1]);
  }
 }
 static void leave_front(void)
 {
+ if(view==PERFORMANCE || view==GRAPHIC)perf_pause();
+ nav.pending=0;
  if(shown)closed_ms=cfw_time_ms();
  shown=0;
 }
@@ -190,11 +299,12 @@ static void hmi(uint32_t id)
  unsigned action=id==CICFW_HMI_OPTION1?N57_BMW_RESET:id==CICFW_HMI_OPTION2?N57_BMW_EXPORT:
   id==CICFW_HMI_CHECK?N57_BMW_LOG:N57_BMW_NONE;
  if(id==CFW_HMI_LIST){
-  if(view==BMW){leave_front();view=LIST;}
+  if(view==BMW || view==PERFORMANCE){leave_front();view=LIST;}
   show_list();
- }else if(id==CFW_HMI_HIDDEN){if(view==BMW)leave_front();}
+ }else if(id==CFW_HMI_HIDDEN){if(view==BMW || view==PERFORMANCE)leave_front();}
  else if(id==CFW_HMI_SHOWN){
   if(view==BMW){shown=1;read_engine();show_page(1);}
+  else if(view==PERFORMANCE){shown=1;show_performance(1);}
  }else if(action && view==BMW){
   n57_bmw_select(&bmw,action,0);
   if(action==N57_BMW_LOG)options(1);
@@ -207,6 +317,10 @@ static void hmi(uint32_t id)
 static void drawn(lv_disp_drv_t *d,uint32_t ms,uint32_t px)
 {
  (void)d;(void)ms; /* the clock of LVGL stands still while it draws */
+ if(nav.pending){
+  uint32_t delta=cfw_time_ms()-nav.key;
+  nav.pending=0;nav.n++;nav.ms+=delta;if(delta>nav.peak)nav.peak=delta;
+ }
  perf.frames++;perf.drew=1;perf.kpx+=px/1000u;
 }
 static int open_screen(CicFwUi *unused,int width,int height)
@@ -230,9 +344,33 @@ static int key(const CicFwKeyEventV1 *k)
 {
  N57Model *m=&bmw.m;unsigned bank=m->secondary,cv=m->units_cv,layout=m->layout;
  unsigned favorites[3];double limits[3];int command;
+ unsigned old=m->page,oldpanel=s2_current(m);
+ if(k->pressed && k->key==CICFW_KEY_PUSH && oldpanel==6){
+  /* The 0.12 app API cannot launch an independent BMW plugin. Return
+   * to the BMW list, leaving the collector and session lifecycle intact. */
+  cfw_hmi_fullscreen(0);return 1;
+ }
+ if(k->pressed && k->key==CICFW_KEY_PUSH && oldpanel==5){
+  m->fast=!m->fast;frame_ms=cfw_time_ms()-FRAME_MS;return 1;
+ }
  memcpy(favorites,m->favorites,sizeof favorites);memcpy(limits,m->limits,sizeof limits);
- command=n57_key(m,k->key,k->steps,k->pressed);
- if(bank!=m->secondary)n57_client_bank(m);
+ if(k->pressed && oldpanel==6 && (k->key==CICFW_KEY_UP||k->key==CICFW_KEY_DOWN)){
+  unsigned j,target=k->key==CICFW_KEY_UP?1:5;
+  for(j=0;j<m->screens->pages;j++)if(m->screens->page[j].panel==target){
+   m->page=N57_PAGES+j;m->detail=m->moved=0;break;
+  }
+  command=N57_CMD_NONE;
+ }else command=n57_key(m,k->key,k->steps,k->pressed);
+ if(oldpanel==5 && s2_current(m)!=5)perf_pause();
+ if(bank!=m->secondary){n57_client_bank(m);memset(&m->drive,0,sizeof m->drive);}
+ if(k->pressed && command!=N57_CMD_EXIT){
+  uint32_t now=cfw_time_ms();
+  frame_ms=now-FRAME_MS; /* do not add a second frame gate after a key */
+  if(old!=m->page){
+   if(nav.pending)nav.merged++;
+   nav.pending=1;nav.key=now;
+  }
+ }
  if(command==N57_CMD_EXIT)cfw_hmi_fullscreen(0);
  else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK)change_screens(command==N57_CMD_IMPORT);
  else if(command!=N57_CMD_NONE)n57_client_command(m,&bmw.client,command);
@@ -246,9 +384,19 @@ static void draw(uint32_t now,uint32_t elapsed)
  /* CFW rests after a frame as long as it took, sending it to the screen included. */
  if(perf.drew){unsigned ms=elapsed/2u;perf.ms+=ms;if(ms>perf.most)perf.most=ms;perf.drew=0;}
  n57_tick(&bmw.m,now);
+ if(s2_current(&bmw.m)==5)s2_results(&bmw.m,now);
+ if(nav.pending){
+  lv_disp_t *d=lv_disp_get_default();
+  if(d && d->refr_timer)lv_timer_ready(d->refr_timer);
+  if(ui.page==bmw.m.page){nav.pending=0;nav.merged++;}
+ }
  if((uint32_t)(now-frame_ms)>=FRAME_MS){n57_ui_update(&ui,&bmw.m,now);frame_ms=now;}
  if(span>=5000u){
   unsigned mean=perf.frames?perf.ms/perf.frames:0,ease=ui.ease;
+  if(nav.n){
+   cfw_log("nav: changes=%u key_to_draw_ms=%u max=%u merged=%u",nav.n,nav.ms/nav.n,nav.peak,nav.merged);
+   nav.n=nav.ms=nav.peak=nav.merged=0;
+  }
   n57_ui_fps(&ui,perf.frames*10000u/span);
   /* Gliding needles repaint the gauges every frame: drop them while frames are slow. */
   if(mean>EASE_OFF_MS)ui.ease=0;else if(mean<EASE_ON_MS)ui.ease=1;
@@ -265,6 +413,7 @@ static int start(void)
 {
  unsigned line=0;int rc=n57_screens_load(&screens,&line);
  if(rc>0)cfw_log("screens: line %u, %s",line,n57_screens_error(rc));
+ view=LIST;shown=0;perf_reset();memset(&nav,0,sizeof nav);
  bmw.m.screens=&screens;n57_bmw_reset(&bmw);show_list();
  return 0;
 }
@@ -273,14 +422,15 @@ static void tick(uint32_t elapsed)
 {
  char packet[N57_WIRE_MAX];int n;uint32_t now=cfw_time_ms();
  if(reading && running){
-  while((n=n57_link_recv(N57_TO_VIEW,packet))>0)n57_client_packet(&bmw.m,&bmw.client,packet,(size_t)n);
+  while((n=n57_link_recv(N57_TO_VIEW,packet))>0)if(!s2_accept(&bmw.m,packet))n57_client_packet(&bmw.m,&bmw.client,packet,(size_t)n);
   ask(now);
-  if(!shown && (uint32_t)(now-closed_ms)>=KEEP_MS)stop_reading();
+  if((!shown || (view==PERFORMANCE && !bmw.m.logging)) && (uint32_t)(now-closed_ms)>=KEEP_MS)stop_reading();
  }
  if(view==GRAPHIC && shown)draw(now,elapsed);
+ else if(view==PERFORMANCE && shown && (uint32_t)(now-paint_ms)>=PAINT_MS){show_performance(0);paint_ms=now;}
  else if(view==BMW && shown && (uint32_t)(now-paint_ms)>=PAINT_MS){show_page(0);paint_ms=now;}
 }
-/* Position and speed of the car, only for the CSV log. */
+/* Position for CSV only. The optional performance page consumes speed events locally. */
 static void data(uint32_t id,const uint8_t *bytes,unsigned size)
 {
  static int told;char packet[N57_WIRE_MAX];int32_t lat,lon;double speed;
@@ -292,6 +442,9 @@ static void data(uint32_t id,const uint8_t *bytes,unsigned size)
   if(!told && size>=6u){ /* the format of the speed was never seen in a car */
    told=1;cfw_log("speed: %u bytes %02X%02X%02X%02X%02X%02X %s",size,bytes[0],bytes[1],bytes[2],bytes[3],bytes[4],bytes[5],bad?"unknown":"ok");
   }
+  if(shown && (view==PERFORMANCE || (view==GRAPHIC && s2_current(&bmw.m)==5))){
+   if(bad)perf_pause();else perf_feed(cfw_time_ms(),speed);
+  }
   if(bad)return;
   snprintf(packet,sizeof packet,"N57/1 SPEED %.5g",speed);
  }else return;
@@ -299,8 +452,13 @@ static void data(uint32_t id,const uint8_t *bytes,unsigned size)
 }
 static void language(uint32_t id)
 {
- bmw.spanish=bmw.m.spanish=id==4u;
- if(view==BMW)show_page(1);else show_list();
+ static uint32_t told;
+ /* mmi.language: 4 es and 6 fr, numbers of josemalm32/bmw-cic-androidauto src/plugin/aap_i18n.h. 15 (fr-CA in one of
+  * its two sources, ko in the other) stays English, as there. */
+ bmw.spanish=bmw.m.spanish=id==4u;bmw.french=bmw.m.french=id==6u;
+ if(id!=told){told=id;cfw_log("CIC language: %lu",(unsigned long)id);}
+ if(view==PERFORMANCE){if(shown)show_performance(1);}
+ else if(view==BMW)show_page(1);else show_list();
 }
 static const CfwApp app={
  .abi=CFW_APP_ABI,.struct_size=sizeof(CfwApp),.flags=CFW_APP_OWN_UI,.contract=CICFW_UI_CONTRACT,

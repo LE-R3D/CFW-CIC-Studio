@@ -19,12 +19,45 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(files['MSV70.profile'], ROOT/'profiles/ef/MSV70.profile')
         self.assertIn('candidate-MSV70.profile', files)
 
+    def test_the_s2_profile_is_the_one_in_the_app(self):
+        """Every request of S2 comes from a profile that travels in the package, and only reads."""
+        spec=importlib.util.spec_from_file_location('s2_profile',ROOT/'tools/s2_profile.py')
+        s2=importlib.util.module_from_spec(spec);spec.loader.exec_module(s2)
+        self.assertEqual(s2.OUTPUT.read_text(encoding='ascii'),s2.generate())
+        text=s2.PROFILE.read_text(encoding='ascii')
+        for old,new in (('22DBE1 62DBE1','2EDBE1 6EDBE1'),('22F150 62F150 0F1480','1003 5003 0F1480'),('verified 1','verified 0'),
+                        ('224002 624002 7','224002 624003 7'),('S2PROFILE 1','S2PROFILE 2')):
+            with self.assertRaises(ValueError):
+                fields=s2.parse(text.replace(old,new));self.fail(fields)
+        code=(ROOT/'src/s2_vehicle.h').read_text()
+        self.assertNotIn('cfw_car_query',code)
+        self.assertEqual(code.count('n57_session_query('),1)
+
+    def test_messages_do_not_collide(self):
+        """S2 has its own word in the protocol; X stays the lost sample of Live Monitor."""
+        self.assertIn('"N57/1 DRV ',(ROOT/'src/s2_state.h').read_text())
+        self.assertIn('"N57/1 DRV ',(ROOT/'src/s2_vehicle.h').read_text())
+        for f in (ROOT/'src').glob('s2_*.h'):self.assertNotIn('"N57/1 X ',f.read_text())
+        self.assertIn('N57/1 DRV ',(ROOT/'docs/architecture.md').read_text())
+
+    def test_french_can_be_drawn(self):
+        """The LVGL fonts have ASCII only: ui.c must take off every accent that text.h uses."""
+        import re
+        def strings(text):
+            for literal in re.findall(r'"((?:[^"\\]|\\.)*)"',text.replace('""','')):
+                yield re.sub(r'\\x([0-9a-f]{2})',lambda m:chr(int(m[1],16)),literal).encode('latin1').decode('utf8')
+        ui=(ROOT/'src/ui.c').read_text();table=ui[ui.index('plain[][2]={'):];table=table[:table.index('};')]
+        plain={s for s in strings(table) if ord(s[0])>127}
+        used={c for s in strings((ROOT/'src/text.h').read_text()) for c in s if ord(c)>126}
+        self.assertTrue(used and used<=plain,used-plain)
+        self.assertEqual((ROOT/'src/text.h').read_text().count('","'),2*(ROOT/'src/text.h').read_text().count('\n    {"'))
+
     def test_vehicle_entry(self):
         import configparser
         config = configparser.ConfigParser(interpolation=None)
         config.read(ROOT/'packaging/plugin.ini', encoding='utf8')
         plugin = config['plugin']
-        self.assertEqual(plugin['id'], 'n57-monitor')
+        self.assertEqual(plugin['id'], 'cic-studio-s2')
         self.assertEqual(plugin['menu'], 'VehicleInformation')
         self.assertEqual(plugin['type'], 'app')
         self.assertNotIn('lib', plugin)
@@ -80,7 +113,7 @@ class BuildTests(unittest.TestCase):
         verify=importlib.util.module_from_spec(spec);spec.loader.exec_module(verify)
         with tempfile.TemporaryDirectory() as t:
             path=Path(t)/'bad.zip'
-            with zipfile.ZipFile(path,'w') as z:z.writestr('plugins/n57-monitor/plugin.ini','[plugin]\nid=n57-monitor\n')
+            with zipfile.ZipFile(path,'w') as z:z.writestr('plugins/cic-studio-s2/plugin.ini','[plugin]\nid=cic-studio-s2\n')
             with self.assertRaises(ValueError):verify.verify_package(path)
 
     def test_sdk_hash_is_enforced(self):

@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "engine.h"
+#include "s2_vehicle.h"
 static void diag_result(const char *operation,int rc,const N57Response *r)
 {
  cfw_log("%s rc=%d nrc=%02X bytes=%u",operation,rc,r->nrc,r->size);
@@ -85,7 +86,7 @@ static void publish(const N57Model *m,const char *status,
 void n57_collect(void *unused)
 {
  static N57Model m;static N57Profile profile;static N57Log log;static N57Response response;N57Control control;
- N57Session diag;
+ N57Session diag;S2Reader reader;memset(&reader,0,sizeof reader);
  char packet[N57_WIRE_MAX],status[96],identity[96],shown[96]="";
  uint32_t now,last_log=0,last_id=0,due[N57_PROFILE_READS];
  /* Per job: times the ECU answered that it does not have it. Kept while the same ECU answers. */
@@ -124,9 +125,9 @@ void n57_collect(void *unused)
    unsigned bank;
    if(sscanf(packet,"N57/1 PAGE %u %llx %u %n",&v,&wide,&bank,&used)==3 &&
       used && !packet[used] && v<N57_PAGES && bank<=1){
-    page=v;need=wide;
+    page=v;need=wide & ~S2_WATCH;s2_enable(&reader,!!(wide&S2_WATCH),now);
     if(bank!=m.secondary){
-     unsigned kwp=profile.version==3;retry_ms=0;
+     unsigned kwp=profile.version==3;retry_ms=0;memset(&reader,0,sizeof reader);
      n57_session_close(&diag);
      m.secondary=bank;m.available=0;ready=0;valid_profile=1;automatic=1;
      next=failures=cursor=0;last_id=now-5000u;
@@ -137,7 +138,7 @@ void n57_collect(void *unused)
     }
     continue;
    }
-   if(sscanf(packet,"N57/1 PAGE %u %llx %n",&v,&wide,&used)==2 && used && !packet[used] && v<N57_PAGES){page=v;need=wide;continue;}
+   if(sscanf(packet,"N57/1 PAGE %u %llx %n",&v,&wide,&used)==2 && used && !packet[used] && v<N57_PAGES){page=v;need=wide & ~S2_WATCH;s2_enable(&reader,!!(wide&S2_WATCH),now);continue;}
    if(n57_place_read(&m,packet,now))continue;
   n=n57_command_accept(&control,packet,&id,&op,&arg);if(n<0)continue;
    if(n==1){
@@ -155,6 +156,8 @@ void n57_collect(void *unused)
   if(!n57_collect_wanted())break;
   if(ready && !diag.opened){
    ready=0;failures=0;last_id=cfw_time_ms();
+   memset(&reader,0,sizeof reader);
+   s2_report(&reader.d,packet);n57_link_send(N57_TO_VIEW,packet);
    /* The last values stay until they expire: a quick reconnection does not blank the screen. */
    strcpy(status,"Conexion ECU perdida / reintentando identificacion");
   }
@@ -173,6 +176,7 @@ void n57_collect(void *unused)
     if(engine)snprintf(identity,sizeof identity,"%s / %s %s",engine->diesel?"DDE":"DME",engine->name,engine->family);
     if(same || engine_select(&profile,&response,engine)){
      if(!same){
+      memset(&reader,0,sizeof reader);
       memset(refused,0,sizeof refused);memset(switched,0,sizeof switched);silent=0;
       memset(fault,0,sizeof fault);block_ok=block_mute=0;memset(m.sample,0,sizeof m.sample);
       memset(length,0,sizeof length);memset(&group,0,sizeof group);group_limit=N57_GROUP_JOBS;group_failures=0;
@@ -184,6 +188,8 @@ void n57_collect(void *unused)
      automatic=0;ready=1;strcpy(status,"ECU identificada / valores de solo lectura");
     }else {m.available=0;valid_profile=0;n57_session_close(&diag);strcpy(status,"ECU sin perfil de lectura compatible");}
    }
+  }else if(ready && valid_profile && !m.secondary && s2_read_one(&reader,now)){
+   s2_report(&reader.d,packet);n57_link_send(N57_TO_VIEW,packet);worked=1;
   }else if(ready){
    unsigned checked,wanted[N57_PROFILE_READS],j,i;
    /* Export-only channels are read just while the CSV log runs. */

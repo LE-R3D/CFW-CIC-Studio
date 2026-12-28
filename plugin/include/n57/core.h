@@ -2,7 +2,7 @@
 #define N57_CORE_H
 #include <stddef.h>
 #include <stdint.h>
-#define N57_VERSION "0.9.1"
+#define N57_VERSION "0.9.1-s2.1"
 #define N57_HISTORY 301
 #define N57_PAGES 5
 #define N57_LAYOUTS 4 /* Driving page: gauges, digital, bars, minimal */
@@ -47,6 +47,12 @@ typedef struct { double lat, lon, speed; uint32_t stamp, speed_stamp; unsigned k
 #define N57_PLACE_MS 5000u /* older ones are not written */
 typedef struct { double value[3]; unsigned valid; uint32_t stamp; } N57Point;
 typedef struct {
+ int mode,target,actual,protection;
+ unsigned mask,dsc,vtg;
+ uint32_t when[4];
+} S2Drive;
+typedef struct {
+ S2Drive drive;float timing[3],brake_g;unsigned fast,aa_exit;
  N57Sample sample[N57_SIGNALS];
  N57Point history[N57_HISTORY];
  N57Mask available;
@@ -62,7 +68,7 @@ typedef struct {
  N57Place place;
  const struct N57Screens *screens;unsigned screens_serial; /* pages of the user (screens.h) or NULL; serial changes with them */
  char screens_note[64];                                   /* what came of the last import */
- unsigned spanish;
+ unsigned spanish,french; /* neither: English */
 } N57Model;
 extern const N57Definition n57_definition[N57_SIGNALS];
 void n57_init(N57Model *m, int demo);

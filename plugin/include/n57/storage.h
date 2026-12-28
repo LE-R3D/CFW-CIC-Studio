@@ -13,7 +13,7 @@ int n57_settings_save(const N57Model *m);
 /* screens.txt. Results: 0 taken, >0 enum N57ScreensError with its line, -1 no file, -2 not saved. Only with 0
  * is there something in *s, and only then does the copy in the CIC change. */
 int n57_screens_load(N57Screens *s,unsigned *line);   /* the copy in the CIC */
-int n57_screens_import(N57Screens *s,unsigned *line); /* from CFW_DATA/n57-monitor on the USB drive */
+int n57_screens_import(N57Screens *s,unsigned *line); /* from CFW_DATA/cic-studio-s2 on the USB drive */
 int n57_screens_reset(void);                          /* deletes the copy */
 int n57_log_open(N57Log *log,unsigned file_limit,unsigned total_limit);
 int n57_log_write(N57Log *log,const N57Model *m,uint32_t now);
