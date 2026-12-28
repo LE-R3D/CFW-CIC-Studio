@@ -1,0 +1,9 @@
+out/
+__pycache__/
+*.pyc
+private/
+.sdk/
+# Jamais dans le dépôt : journaux de la voiture (position GPS) et rapports d'installation
+session-*.csv
+CFWINSTALL.TXT
+CFW_DATA/
