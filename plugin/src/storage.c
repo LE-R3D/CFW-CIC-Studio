@@ -8,12 +8,12 @@
 
 int n57_settings_load(N57Model *m)
 {
- char text[256];unsigned version,cv,a,b,c,layout=0,night=0;double x=0,y=0,z=0;int used=0,more=0;
+ char text[256];unsigned version,cv,a,b,c,layout=0,night=0,eco=0;double x=0,y=0,z=0;int used=0,more=0;
  long n=cfw_file_read(CFW_DATA,SETTINGS,0,text,sizeof text-1u);
  if(n<=0)return -1;
  text[n]=0;
  if(sscanf(text,"N57SETTINGS %u units_cv %u favorites %u %u %u %n",&version,&cv,&a,&b,&c,&used)!=5 || !used ||
-    version<1 || version>4 || cv>1 || a>=N57_SIGNALS || b>=N57_SIGNALS || c>=N57_SIGNALS)return -1;
+    version<1 || version>5 || cv>1 || a>=N57_SIGNALS || b>=N57_SIGNALS || c>=N57_SIGNALS)return -1;
  if(version>=2){
   if(sscanf(text+used,"limits %lf %lf %lf %n",&x,&y,&z,&more)!=3 || !more ||
      x!=x || y!=y || z!=z || x<0 || x>180 || y<0 || y>180 || z<0 || z>4)return -1;
@@ -23,20 +23,24 @@ int n57_settings_load(N57Model *m)
   if(sscanf(text+used,"layout %u %n",&layout,&more)!=1 || !more || layout>=N57_LAYOUTS)return -1;
   used+=more;more=0;
  }
- if(version==4){
+ if(version>=4){
   if(sscanf(text+used,"night %u %n",&night,&more)!=1 || !more || night>1)return -1;
+  used+=more;more=0;
+ }
+ if(version==5){
+  if(sscanf(text+used,"eco %u %n",&eco,&more)!=1 || !more || eco>1)return -1;
   used+=more;
  }
  if(text[used])return -1;
  m->units_cv=cv;m->favorites[0]=a;m->favorites[1]=b;m->favorites[2]=c;
- m->limits[0]=x;m->limits[1]=y;m->limits[2]=z;m->layout=layout;m->night=night;return 0;
+ m->limits[0]=x;m->limits[1]=y;m->limits[2]=z;m->layout=layout;m->night=night;m->eco=eco;return 0;
 }
-/* Version 4 only when it says something new, so that an earlier build still reads the file. */
+/* Versions 4 and 5 only when they say something new, so that an earlier build still reads the file. */
 int n57_settings_save(const N57Model *m)
 {
  char text[256];
- int n=snprintf(text,sizeof text,"N57SETTINGS %u\nunits_cv %u\nfavorites %u %u %u\nlimits %.2f %.2f %.2f\nlayout %u\n%s",m->night?4u:3u,m->units_cv,
-                m->favorites[0],m->favorites[1],m->favorites[2],m->limits[0],m->limits[1],m->limits[2],m->layout,m->night?"night 1\n":"");
+ int n=snprintf(text,sizeof text,"N57SETTINGS %u\nunits_cv %u\nfavorites %u %u %u\nlimits %.2f %.2f %.2f\nlayout %u\n%s%s",m->eco?5u:m->night?4u:3u,m->units_cv,
+                m->favorites[0],m->favorites[1],m->favorites[2],m->limits[0],m->limits[1],m->limits[2],m->layout,m->night?"night 1\n":m->eco?"night 0\n":"",m->eco?"eco 1\n":"");
  return n<=0 || (size_t)n>=sizeof text?-1:cfw_file_write(CFW_DATA,SETTINGS,text,(uint32_t)n);
 }
 #define SCREENS "screens.txt"
@@ -163,8 +167,10 @@ int n57_log_write(N57Log *l,const N57Model *m,uint32_t now)
   n=snprintf(row,sizeof row,"%lu,speed,%.5g,km/h,2,1\n",(unsigned long)now,m->place.speed);
   if(n<0 || (size_t)n>=sizeof row || add(l,row,n))return fail(l);
  }
- return flush(l)?fail(l):0;
+ if((uint32_t)(now-l->flushed)<l->every)return 0;
+ l->flushed=now;return flush(l)?fail(l):0;
 }
+int n57_log_flush(N57Log *l){return l->open && flush(l)?fail(l):0;}
 int n57_log_error(N57Log *l,uint32_t now,const char *result,const char *request)
 {
  char row[160];int n;

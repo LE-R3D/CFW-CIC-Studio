@@ -173,6 +173,7 @@ copy in `CFW_DATA`. One value per second of every signal is kept while the graph
 | Reply missed | Session kept; the shared service has the ECU identify itself before the next read, which discards late replies |
 | Another app defined the block of values | The block is defined again, no wrong value is shown |
 | Shared diagnosis service missing | No value is read; the status says that the service is not available |
+| ECU silent | Asked every 2 s for a minute, then every 5, 10 and 30 s; at once after a key or when a view opens |
 | Link lost or three failed reads in a row | Session closed, ECU identified again before the next job; the last values stay until they expire |
 | Preparation step of a job fails | The read is not sent |
 | Screens file with an error | Nothing changes; Settings shows the line and the reason |

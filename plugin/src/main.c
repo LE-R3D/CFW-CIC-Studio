@@ -16,6 +16,7 @@
 #define FRAME_MS 33u      /* graphic view; needle easing runs at this rate */
 #define FAST_MS 19u       /* the same, while drawing takes little: every turn of CFW, which comes about each 20 ms */
 #define FAST_DRAW_MS 12u
+#define ECO_MS 33u        /* chosen in Settings: about 30 a second, over turns of 20 ms */
 #define PAGE_MS 300u      /* what to read is repeated: the queue may have been full */
 #define EASE_OFF_MS 40u   /* average frame above this: needles jump to each value */
 #define EASE_ON_MS 25u
@@ -28,6 +29,7 @@ static unsigned listed;                 /* graphic view: the list of the user th
 static unsigned view,shown;             /* shown: the BMW page or the graphic view is in front */
 static int running,reading;             /* the job exists; a view wants it */
 static uint32_t closed_ms,page_ms,paint_ms,frame_ms;
+static int touched;                     /* a key: an ECU that is silent is asked now */
 static unsigned sent_page,sent_bank;
 static N57Mask sent_mask;
 static struct {unsigned pending,n,peak,merged;uint32_t key,ms;} nav;
@@ -71,7 +73,7 @@ static void ended(void *arg)
 }
 static void read_engine(void)
 {
- reading=1;
+ reading=touched=1;
  if(running)n57_collect_run(1);else begin();
 }
 static void stop_reading(void)
@@ -88,6 +90,7 @@ static void ask(uint32_t now)
  N57Mask need=(!shown || view==PERFORMANCE)?0:view==GRAPHIC?n57_needed(m):n57_bmw_needed(&bmw);
  if(shown && view==GRAPHIC && s2_current(m)==2 && !m->secondary && m->available)need|=S2_WATCH;
  if(page>=N57_PAGES)page=N57_ENGINE;
+ if(touched && !n57_link_send(N57_TO_COLLECTOR,"N57/1 WAKE"))touched=0;
  if(page!=sent_page || need!=sent_mask || m->secondary!=sent_bank || (uint32_t)(now-page_ms)>=PAGE_MS){
   snprintf(packet,sizeof packet,"N57/1 PAGE %u %llx %u",page,need,m->secondary);
   if(!n57_link_send(N57_TO_COLLECTOR,packet)){page_ms=now;sent_page=page;sent_mask=need;sent_bank=m->secondary;}
@@ -284,6 +287,7 @@ static void select_performance(unsigned row)
 static void select_row(int row)
 {
  if(row<0)return;
+ touched=1;
  if(view==PERFORMANCE){if(shown)select_performance((unsigned)row);return;}
  if(view==BMW){
   unsigned action;
@@ -358,9 +362,10 @@ static void visible(int on)
 }
 static int key(const CicFwKeyEventV1 *k)
 {
- N57Model *m=&bmw.m;unsigned bank=m->secondary,cv=m->units_cv,layout=m->layout,night=m->night;
+ N57Model *m=&bmw.m;unsigned bank=m->secondary,cv=m->units_cv,layout=m->layout,night=m->night,eco=m->eco;
  unsigned favorites[3];double limits[3];int command;
  unsigned old=m->page,oldpanel=s2_current(m);
+ if(k->pressed)touched=1;
  if(k->pressed && k->key==CICFW_KEY_PUSH && oldpanel==6){
   /* The 0.12 app API cannot launch an independent BMW plugin. Return
    * to the BMW list, leaving the collector and session lifecycle intact. */
@@ -389,7 +394,7 @@ static int key(const CicFwKeyEventV1 *k)
  if(command==N57_CMD_EXIT)cfw_hmi_fullscreen(0);
  else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK)change_screens(command==N57_CMD_IMPORT);
  else if(command!=N57_CMD_NONE)n57_client_command(m,&bmw.client,command);
- if(cv!=m->units_cv || night!=m->night || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
+ if(cv!=m->units_cv || night!=m->night || eco!=m->eco || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
     memcmp(limits,m->limits,sizeof limits))save();
  return 1;
 }
@@ -407,9 +412,10 @@ static void draw(uint32_t now,uint32_t elapsed)
   if(lv_timer_ready && d && d->refr_timer)lv_timer_ready(d->refr_timer);
   if(ui.page==bmw.m.page){nav.pending=0;nav.merged++;}
  }
- if((uint32_t)(now-frame_ms)>=pace){
+ if((uint32_t)(now-frame_ms)>=(bmw.m.eco && pace<ECO_MS?ECO_MS:pace)){
   static unsigned slow;unsigned painted=ui.painted,ms;
-  n57_ui_update(&ui,&bmw.m,now);frame_ms=now;
+  n57_ui_update(&ui,&bmw.m,now);
+  frame_ms=bmw.m.eco && (uint32_t)(now-frame_ms)<2u*ECO_MS?frame_ms+ECO_MS:now;
   ms=(unsigned)(cfw_time_ms()-now);if(ms>slow)slow=ms;
   /* slowest: the longest step since the previous page was ready */
   if(painted!=ui.painted){cfw_log("theme: page=%u painted=%u slowest=%u kB=%u",bmw.m.page,ui.painted,slow,ui.painted_kb);slow=0;}

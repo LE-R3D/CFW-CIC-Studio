@@ -79,6 +79,7 @@ static void user_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *
   lv_meter_set_indicator_start_value(o,arc,edge[z]);lv_meter_set_indicator_end_value(o,arc,edge[z+1]);
  }
  s->needle=lv_meter_add_needle_line(o,scale,5,lv_color_hex(HOT),-14);
+ face_keep(o,s->needle,HOT);
  font=tx(font,w->zoom[0],"0");
  l=s->value=label(u->screen,"--",x+10,y+size*3/5,size-20,font,TEXT);s->font=font;
  lv_obj_set_style_text_align(l,LV_TEXT_ALIGN_CENTER,0);

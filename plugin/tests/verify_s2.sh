@@ -45,6 +45,8 @@ for w in 800 1280;do
  S2_NIGHT=1 out/host/studio "$w" tests/s3-carbone-m.txt night nav
  for l in 0 1;do S2_LANGUAGE=$l out/host/studio "$w" tests/theme-carbone.txt "lang$l-theme" 0;done
 done
+gcc -std=gnu99 -Wall -Wextra -Werror -Iinclude -DN57_PRODUCTION -isystem "$SDK/include" tests/test_retry.c src/collector.c src/link.c src/car.c src/transport.c src/profile.c src/core.c src/control.c src/place.c src/storage.c src/screens.c -lm -o out/host/test_retry
+out/host/test_retry
 # English and Spanish: every page of the panels is drawn and stays opaque.
 for l in 0 1;do for w in 800 1280;do
  S2_LANGUAGE=$l out/host/studio "$w" tests/s2-m.txt "lang$l" 0
@@ -67,7 +69,7 @@ PYTHONPATH=tests python3 -m unittest test_host test_screens test_build test_web
 python3 tools/build.py --host-test
 if [[ "${1:-}" == "--sh4" ]]; then
   python3 tools/build.py
-  python3 tools/verify_package.py out/cic-studio-s2-0.9.10-cfw.zip
+  python3 tools/verify_package.py out/cic-studio-s2-0.9.11-cfw.zip
   # Outside of the calls that Live Monitor also makes, only memory may be a strong import.
   if command -v readelf >/dev/null;then
     readelf --dyn-syms -W out/release/plugins/cic-studio-s2/app.so | awk '$7=="UND" && $5=="GLOBAL"{print $8}' | sort >out/host/imports.txt

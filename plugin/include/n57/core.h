@@ -2,11 +2,11 @@
 #define N57_CORE_H
 #include <stddef.h>
 #include <stdint.h>
-#define N57_VERSION "0.9.10"
+#define N57_VERSION "0.9.11"
 #define N57_HISTORY 301
 #define N57_PAGES 5
 #define N57_LAYOUTS 4 /* Driving page: gauges, digital, bars, minimal */
-#define N57_SETTINGS_ITEMS 12
+#define N57_SETTINGS_ITEMS 13
 #define N57_WIRE_MAX 192
 enum N57Signal {
  N57_RPM, N57_COOLANT, N57_OIL, N57_MAP, N57_BARO, N57_TORQUE,
@@ -61,6 +61,7 @@ typedef struct {
  unsigned history_head, history_count, page, selected, detail, demo, most; /* most: a list of the user on the screen shows its maximums */
  unsigned favorites[3], favorite_slot, units_cv, logging, log_error, layout;
  unsigned night; /* the night look of a theme, chosen in Settings */
+ unsigned eco; /* at most 30 pictures a second, chosen in Settings */
  double limits[3]; /* Personal upper limits: coolant C, oil C, relative boost bar. 0=off. */
  uint32_t history_stamp;
  double peaks[N57_SIGNALS];

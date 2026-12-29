@@ -82,6 +82,13 @@ static void publish(const N57Model *m,const char *status,
   *cursor=(*cursor+1u)%(N57_BOOST+3u);
  }
 }
+/* An ECU that stays silent (ignition off, for one) is asked less and less. A key or a view asks at once. */
+#define RETRY_MS 2000u
+#define LOG_MS 5000u /* the rows of the log are written together, at most this late */
+static unsigned retry_after(uint32_t silent)
+{
+ return silent<60000u?RETRY_MS:silent<120000u?5000u:silent<300000u?10000u:30000u;
+}
 /* CFW_DATA has a profile the user installed; CFW_ASSET the ones of the app. */
 void n57_collect(void *unused)
 {
@@ -97,7 +104,7 @@ void n57_collect(void *unused)
  unsigned block_ok=0,block_mute=0; /* F303 worked once; F303 left without answer */
  /* length: data bytes of each job's own reply, known after its first read. */
  unsigned char length[N57_PROFILE_READS];N57Group group;unsigned group_limit=N57_GROUP_JOBS,group_failures=0;
- N57Mask need=~(N57Mask)0;unsigned page=0,ready=0,valid_profile,next=0,cursor=0,failures=0,retry_ms=0;
+ N57Mask need=~(N57Mask)0;unsigned page=0,ready=0,valid_profile,next=0,cursor=0,failures=0,retry_ms=0,mute=0;uint32_t mute_ms=0; /* mute: no ECU answers, since mute_ms */
  int automatic,loaded;
  (void)unused;
  n57_init(&m,0);m.available=0;memset(&log,0,sizeof log);memset(due,0,sizeof due);memset(refused,0,sizeof refused);
@@ -139,16 +146,18 @@ void n57_collect(void *unused)
     continue;
    }
    if(sscanf(packet,"N57/1 PAGE %u %llx %n",&v,&wide,&used)==2 && used && !packet[used] && v<N57_PAGES){page=v;need=wide & ~S2_WATCH;s2_enable(&reader,!!(wide&S2_WATCH),now);continue;}
+   if(!strcmp(packet,"N57/1 WAKE")){if(mute){mute_ms=now;retry_ms=RETRY_MS;}continue;}
    if(n57_place_read(&m,packet,now))continue;
   n=n57_command_accept(&control,packet,&id,&op,&arg);if(n<0)continue;
    if(n==1){
     if(op==N57_OP_LOG){
      if(!arg){n57_log_close(&log);m.logging=0;}
      else if(!log.open && !n57_log_open(&log,10000000u,100000000u)){
-      unsigned j;m.logging=1;
+      unsigned j;m.logging=1;log.every=LOG_MS;log.flushed=now;
       for(j=0;j<N57_PROFILE_READS;j++)if(fault[j].result[0])n57_log_error(&log,cfw_time_ms(),fault[j].result,fault[j].request);
      }
      else if(!log.open){m.log_error=1;strcpy(status,"Registro desactivado: error de escritura");}
+    }else if(n57_log_flush(&log)){m.logging=0;m.log_error=1;strcpy(status,"Registro detenido: almacenamiento no disponible");
     }else strcpy(status,n57_log_export()?"No se pudieron exportar registros":"Registros exportados a USB / CFW_DATA");
    }
    snprintf(packet,sizeof packet,"N57/1 A %lu",(unsigned long)id);n57_link_send(N57_TO_VIEW,packet);
@@ -164,7 +173,8 @@ void n57_collect(void *unused)
   if(valid_profile && !ready && (uint32_t)(now-last_id)>=retry_ms){
    int kwp=0;
    int r=identify(&diag,&profile,automatic,&response,&kwp);last_id=cfw_time_ms();
-   retry_ms=2000u;
+   if(!r)mute=0;else if(!mute){mute=1;mute_ms=last_id;}
+   retry_ms=mute?retry_after(last_id-mute_ms):RETRY_MS;
    /* The answer decides the protocol; a matching installed profile is kept. */
    if(!r && automatic && (profile.version==3)!=kwp){engine_ident_profile(&profile,profile.target,kwp);known_size=0;}
    if(r)strcpy(status,r<0?"Servicio de diagnosis no disponible":"Sin respuesta de la ECU / poner contacto");

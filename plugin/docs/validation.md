@@ -1,5 +1,16 @@
 # Validation status
 
+## CIC Studio S2 0.9.11 · 2026-12-29
+
+Host, build, browser and SH4 emulation (QEMU, simulated ECU). **Nothing here was checked on a real CIC or in a vehicle**, and no temperature was measured.
+
+| Check | Result |
+|---|---|
+| Every picture of six screen files and of the built-in views against 0.9.10, 1280 and 800, needles moving and pages changing | same pixels; only Settings differs, by its new row |
+| Silent ECU, on a simulated clock (`tests/test_retry.c`): 2 s, then 5, 10 and 30 s; a key asks at once | pass |
+| CSV rows wait 5 s; an export or closing writes them; smoothness kept in `settings.ini` | pass |
+| SH4 app: Carbone Sport page, dials without a theme, BMW list, logging, clean stop | pass |
+
 ## CIC Studio S2 0.9.3 · 2026-12-29
 
 Virtual BMW CIC HIGH Emulator, headless: 0.9.2 stops at `lv_font_get_glyph_dsc_fmt_txt`, which it does not offer; 0.9.3 starts, opens every

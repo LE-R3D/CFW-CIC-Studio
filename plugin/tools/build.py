@@ -65,7 +65,7 @@ def load_cfw(sdk):
 
 def app_flags(cfw,cc,sdk):
     """Compiler arguments: the C library and the services are only the ones CFW gives to apps."""
-    return [*cfw.APP_CFLAGS,'-DN57_PRODUCTION','-I'+cc.path(ROOT/'include'),
+    return [*('-O2' if f=='-Os' else f for f in cfw.APP_CFLAGS),'-DN57_PRODUCTION','-I'+cc.path(ROOT/'include'),
             '-isystem',cc.path(sdk/'include-app/libc'),'-isystem',cc.run(['-print-file-name=include']).strip(),
             '-isystem',cc.path(sdk/'include')]
 

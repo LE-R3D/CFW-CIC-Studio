@@ -162,6 +162,7 @@ unsigned n57_setting_visible(const N57Model *m,unsigned index)
  static const unsigned alert[]={N57_COOLANT,N57_OIL,N57_BOOST};
  if(index>=7 && index<=9)return 1;
  if(index==11)return n57_theme_night(m->screens);
+ if(index==12)return 1;
  if(index==10)return m->screens && (m->screens->pages || m->screens->lists);
  if(index==0)return !!(m->available & N57_BIT(N57_POWER));
  return index<4 || (index<7 && (m->available & N57_BIT(alert[index-4])));
@@ -225,6 +226,7 @@ int n57_key(N57Model *m,unsigned key,unsigned steps,unsigned pressed)
    else if(m->selected==9)return N57_CMD_IMPORT;
    else if(m->selected==10)return N57_CMD_STOCK;
    else if(m->selected==11)m->night=!m->night;
+   else if(m->selected==12)m->eco=!m->eco;
    else if(m->selected==3){memset(m->peak_valid,0,sizeof m->peak_valid);}
    return N57_CMD_NONE;
   }

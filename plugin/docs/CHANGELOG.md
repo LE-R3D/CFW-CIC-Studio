@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.11 · experimental
+
+Less work for the CIC. The pages look the same, pixel by pixel. Instructions a second in the SH4 simulation, with moving needles:
+
+- **Built for speed** (`-O2` and not the `-Os` of the SDK): the Sport page of Carbone goes from 81 to 52 million, at about the same pictures a second.
+- **Dials without a theme** keep their face once drawn (`src/face.h`): from 258 million at 20 pictures a second to 44 at 42. It takes
+  four bytes per pixel of each dial; without that memory they are drawn as before.
+- **Smoothness**, in Settings: maximum, as before, or about 30 pictures a second (37 million on the same Sport page). Kept in
+  `settings.ini`, version 5 only when it is on.
+- **A silent ECU** is asked every 2 s for a minute, then every 5, 10 and at last 30 s. A key or opening a view asks at once.
+- **CSV log** written every 5 s and not every second. Closing it or exporting writes what waits; a power cut may lose 5 s.
+
 ## 0.9.10 · experimental
 
 - **Seven more drawings** for the ring of a dial and for a bar or the shift lights: blocks, ribbon, twin lines, thin lines, beads, crescent

@@ -52,7 +52,9 @@ int main(void){
   m.night=1;assert(!n57_settings_save(&m));n57_init(&n,1);assert(!n57_settings_load(&n) && n.night==1 && n.units_cv==0);
   k=cfw_file_read(CFW_DATA,"settings.ini",0,saved,sizeof saved);assert(k>0 && !memcmp(saved,"N57SETTINGS 4\n",14));
   m.night=0;assert(!n57_settings_save(&m));assert(!n57_settings_load(&n) && !n.night);
-  k=cfw_file_read(CFW_DATA,"settings.ini",0,saved,sizeof saved);assert(k>0 && !memcmp(saved,"N57SETTINGS 3\n",14));}
+  k=cfw_file_read(CFW_DATA,"settings.ini",0,saved,sizeof saved);assert(k>0 && !memcmp(saved,"N57SETTINGS 3\n",14));
+  for(k=0;k<2;k++){m.eco=1;m.night=(unsigned)k;assert(!n57_settings_save(&m));n57_init(&n,1);assert(!n57_settings_load(&n) && n.eco && n.night==(unsigned)k);}
+  m.eco=m.night=0;assert(!n57_settings_save(&m));assert(!n57_settings_load(&n) && !n.eco && !n.night);}
  cfw_file_write(CFW_DATA,"settings.ini","N57SETTINGS 1\nunits_cv 1\nfavorites 1 2 3\n",41);assert(!n57_settings_load(&n) && n.units_cv);
  cfw_file_write(CFW_DATA,"settings.ini","N57SETTINGS 1\nunits_cv 1\nfavorites 1 2 3\nx",42);assert(n57_settings_load(&n)<0);
  cfw_file_write(CFW_DATA,"session-00000001.csv","kept",4);              /* a log the index does not know */
@@ -75,6 +77,14 @@ int main(void){
   assert(total<=2048);
   assert(n57_log_export()==0 && cfw_file_size(CFW_USB,name)==size);
   k=log.index;assert(n57_log_open(&log,512,2048)==0 && log.index==k+1);n57_log_close(&log);}
+  {static N57Log slow;char name[32];long was,then;unsigned k; /* rows wait for the disk; an export or closing writes them */
+   assert(!n57_log_open(&slow,100000,1000000));slow.every=5000;slow.flushed=1000;
+   sprintf(name,"session-%08u.csv",slow.index);was=cfw_file_size(CFW_DATA,name);
+   for(k=2;k<6;k++){assert(!n57_log_write(&slow,&m,k*1000u));assert(cfw_file_size(CFW_DATA,name)==was);}
+   assert(!n57_log_write(&slow,&m,6000));then=cfw_file_size(CFW_DATA,name);assert(then>was);
+   assert(!n57_log_write(&slow,&m,7000));assert(cfw_file_size(CFW_DATA,name)==then);assert(!n57_log_flush(&slow));
+   was=cfw_file_size(CFW_DATA,name);assert(was>then);assert(!n57_log_write(&slow,&m,8000));n57_log_close(&slow);assert(cfw_file_size(CFW_DATA,name)>was);
+   assert(!cfw_file_remove(CFW_DATA,name));}
  strcpy(fake_folder[CFW_USB],"out/host/missing");assert(n57_log_export()<0);
  strcpy(fake_folder[CFW_DATA],"out/host/missing");assert(n57_log_open(&log,512,2048)<0 && log.failed);
  puts("profile/storage: bounds, signed scales, read-only gate, settings, rotation, export OK");return 0;
