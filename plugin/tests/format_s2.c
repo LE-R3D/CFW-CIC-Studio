@@ -31,6 +31,7 @@ static void theme(void)
   "#L3T 03" "00013c1900012c31360b0d0f8f1d0ce8420fffa23cff6a2bffe2b87f8c98\n" PAGE, /* style */
   "#L3T 0000016519" "00012c31360b0d0f8f1d0ce8420fffa23cff6a2bffe2b87f8c98\n" PAGE, /* glow over 100 */
   "#L3T 0000013c04" "00012c31360b0d0f8f1d0ce8420fffa23cff6a2bffe2b87f8c98\n" PAGE, /* ring under 5 */
+  "#L3T 0000013c1900032c31360b0d0f8f1d0ce8420fffa23cff6a2bffe2b87f8c98\n" PAGE,"#L3T 0000013c1900132c31360b0d0f8f1d0ce8420fffa23cff6a2bffe2b87f8c98\n" PAGE, /* driveline */
   "#L3T " LOOK "0\n" PAGE,"#L3T \n" PAGE,"#L3T zz" "00013c1900012c31360b0d0f8f1d0ce8420fffa23cff6a2bffe2b87f8c98\n" PAGE,
   "#L3T " LOOK "\n#L3T " LOOK "\n" PAGE,PAGE "#L3T " LOOK "\n","#L3N " LOOK "\n" PAGE,"#L3N " LOOK "\n#L3T " LOOK "\n" PAGE};
  static const char *const files[]={"tests/theme-carbone.txt","tests/theme-horizon.txt","tests/theme-nuit.txt"};
@@ -41,6 +42,7 @@ static void theme(void)
  assert(pages.theme.c[0]==0x2c3136 && pages.theme.c[5]==0xff6a2b && pages.theme.c[7]==0x7f8c98);
  assert(!parse("LIVESCREENS 1\n#L3T " LOOK "\n#L3N " LOOK "\n" PAGE) && pages.night.active);
  assert(parse("#L3T " LOOK "\nLIVESCREENS 1\n" PAGE)>0);
+ assert(!parse("LIVESCREENS 1\n#L3T 0000013c19001e2c31360b0d0f8f1d0ce8420fffa23cff6a2bffe2b87f8c98\n" PAGE) && pages.theme.car==0x1e);
  for(i=0;i<sizeof wrong/sizeof *wrong;i++){
   snprintf(s,sizeof s,"LIVESCREENS 1\n%s",wrong[i]);
   if(parse(s)<=0 || pages.pages || pages.theme.active){fprintf(stderr,"accepted: %s",s);assert(0);}

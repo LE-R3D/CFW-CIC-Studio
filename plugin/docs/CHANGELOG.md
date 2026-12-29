@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.6 · experimental
+
+- **The xDrive panel shows the driveline** instead of a car: chassis, engine, gearbox and axles from above, from a 3D model
+  (`tools/drive`). xDrive or sDrive, and four cylinders, six in line or V8, chosen by one byte of the theme.
+- The front axle values can be left out with xDrive. With sDrive they are not shown, nor is the protection of the transfer case.
+- Files of earlier versions, with the touring or the saloon, show xDrive with six cylinders.
+
 ## 0.9.5 · experimental
 
 - **An element can depart from the theme**: one `#L3E` line after it gives its own colours, rim, ring, glow, needle, sizes, capitals and

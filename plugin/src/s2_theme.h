@@ -1,11 +1,16 @@
 /* S2 themes. The decoration of a page is painted once into memory; afterwards only the parts that
  * move are copied over it. Included by ui.c after s2_draw.h. UI thread only, no files, no timers. */
 #include "s2_theme_font.h"
-#include "s2_theme_car.h"
+#include "s2_theme_drive.h"
 #include <stdlib.h>
 typedef struct N57Theme Theme;
 typedef uint32_t px;
 enum {C_TOP,C_BOTTOM,C_LOW,C_MID,C_HIGH,C_ACCENT,C_HOT,C_CAR};
+/* The driveline byte: 1 and 2, the cars of earlier files, are xDrive with six cylinders; from 16, two bits of engine
+ * (four, six, V8), 4 = sDrive, 8 = without the values of the front axle. */
+static unsigned th_engine_of(const struct N57Theme *t){return t->car<16?1u:t->car&3u;}
+static int th_sdrive(const struct N57Theme *t){return t->car>=16 && (t->car&4u);}
+static int th_no_front(const struct N57Theme *t){return t->car>=16 && (t->car&12u);}
 #define TH_SWEEP 240.0f
 #define TH_START 150.0f
 #define TH_RINGS 8
@@ -122,6 +127,7 @@ static const char *th_words(const N57Widget *w,const char *s,char out[64])
  }
  out[i]=0;return out;
 }
+static px th_metal(float l,px c){return l<0.55f?th_mix(0x07090b,c,l/0.55f):th_mix(c,0xffffff,(l-0.55f)/0.45f);}
 #include "s2_plain.h"
 /* ---- painting the decoration ---- */
 static void th_put(int x,int y,px c,float a)
@@ -546,36 +552,29 @@ static void th_badge(const N57Model *m,const N57Widget *w,int x,int y,int W,int 
  }
  free(mask);
 }
-/* Half a car seen from above, mirrored: light and coverage, tinted with the colour of the theme. */
-static void th_car(int cx,int y0,int H)
+/* The driveline seen from above: a chassis, the engine over it. Metal takes the metal colour, the shafts that drive the accent. */
+static void th_drive_at(int x,int y,float w,float s[3])
 {
- const unsigned char *art=th.t->car==2?th_car_saloon:th_car_touring;int W=H*2*TH_CAR_W/TH_CAR_H,x,y,k;px body=th.t->c[C_CAR];
- for(y=0;y<H;y++)for(x=0;x<(W+1)/2;x++){
-  float u=((float)x+0.5f)*2*TH_CAR_W/(float)W,v=((float)y+0.5f)*TH_CAR_H/(float)H,l=0,a=0,wsum=0,red=0;int ux,uy,p,q;
-  if(u>TH_CAR_W)u=2*TH_CAR_W-u;
-  ux=(int)(u-0.5f);uy=(int)(v-0.5f);
-  for(q=0;q<2;q++)for(p=0;p<2;p++){
-   int X=ux+p,Y=uy+q;float w=(1-th_abs(u-0.5f-(float)X))*(1-th_abs(v-0.5f-(float)Y));
-   if(X>=TH_CAR_W)X=TH_CAR_W-1;
-   if(Y>=TH_CAR_H)Y=TH_CAR_H-1;
-   if(w<=0)continue;
-   k=(Y*TH_CAR_W+X)*2;w*=(float)art[k+1]/255.0f+0.0001f;
-   if(art[k]>=225 && X<40 && Y>TH_CAR_H*22/25)red+=w;
-   l+=w*(float)art[k];a+=w;wsum+=w;
-  }
-  if(a<0.004f)continue;
-  l/=wsum*255;red/=wsum;
-  {px c=l<0.55f?th_mix(0x07090b,body,l/0.55f):th_mix(body,0xffffff,(l-0.55f)/0.45f);
-   if(red>0.01f)c=th_mix(c,0xd7231d,red);
-   th_put(cx-W/2+x,y0+y,c,a);if(W-1-x!=x)th_put(cx-W/2+W-1-x,y0+y,c,a);}
+ const unsigned char *q=(!th_sdrive(th.t) && y<TH_DRIVE_FRONT?th_drive_front:th_drive_rear)+(y*TH_DRIVE_W+x)*2;
+ float a=(float)q[1]/255.0f,e=0;int ex=x-TH_ENGINE_X,ey=y-TH_ENGINE_Y;
+ if(ex>=0 && ey>=0 && ex<TH_ENGINE_W && ey<TH_ENGINE_H){
+  const unsigned char *o=th_engine[th_engine_of(th.t)]+(ey*TH_ENGINE_W+ex)*2;
+  e=(float)o[1]/255.0f;s[0]+=w*e*(float)(o[0]&127)/127.0f;
  }
+ a*=1-e;s[0]+=w*a*(float)(q[0]&127)/127.0f;s[1]+=w*(a+e);
+ if(q[0]&128)s[2]+=w*a;
 }
-static void th_stroke(float x0,float y0,float x1,float y1,float w,px c,float al)
+static void th_drive(int cx,int y0,int H)
 {
- int x,y;float dx=x1-x0,dy=y1-y0,n=dx*dx+dy*dy;
- for(y=(int)(y0<y1?y0:y1)-6;(float)y<=(y0<y1?y1:y0)+6;y++)for(x=(int)(x0<x1?x0:x1)-6;(float)x<=(x0<x1?x1:x0)+6;x++){
-  float u=th_cl((((float)x+0.5f-x0)*dx+((float)y+0.5f-y0)*dy)/n),ex=x0+dx*u-(float)x-0.5f,ey=y0+dy*u-(float)y-0.5f;
-  th_put(x,y,c,al*th_cl(w-th_sqrt(ex*ex+ey*ey)+0.5f));
+ int W=H*TH_DRIVE_W/TH_DRIVE_H,x,y,p,q;
+ for(y=0;y<H;y++)for(x=0;x<W;x++){
+  float u=((float)x+0.5f)*TH_DRIVE_W/(float)W-0.5f,v=((float)y+0.5f)*TH_DRIVE_H/(float)H-0.5f,s[3]={0,0,0};int ux=(int)(u+1)-1,uy=(int)(v+1)-1;
+  for(q=0;q<2;q++)for(p=0;p<2;p++){
+   int X=ux+p,Y=uy+q;float w=(1-th_abs(u-(float)X))*(1-th_abs(v-(float)Y));
+   if(w>0 && X>=0 && Y>=0 && X<TH_DRIVE_W && Y<TH_DRIVE_H)th_drive_at(X,Y,w,s);
+  }
+  if(s[1]<0.004f)continue;
+  th_put(cx-W/2+x,y0+y,th_mix(th_metal(s[0]/s[1],th.t->c[C_CAR]),th_metal(s[0]/s[1],th.t->c[C_ACCENT]),s[2]/s[1]),s[1]);
  }
 }
 static const char *const th_block_names[3][8][5]={
@@ -594,43 +593,44 @@ static const char *const th_block_names[3][8][5]={
   {"Chronos","0-100","100-200","100-0","Pic de frein"},{"Accès","Haut","Bas","Appui iDrive","Android Auto"},
   {"FAP","Régénération","Suies","Pression différentielle","Depuis régénération"},
   {"Injection","Pression rail","Cylindres 1 / 2","Cylindres 3 / 4","Cylindres 5 / 6"}}};
-/* The centre panel. The texts of s2_render_block go to the same labels as before. */
+/* The centre panel. The texts of s2_render_block go to the same labels as before. The front axle values of the xDrive panel can be
+ * left out; with rear drive they do not exist, nor does the protection of the transfer case. */
 static void th_block(N57Ui *u,const N57Widget *w,int x,int y,int W,int H)
 {
- const char *const *names=th_block_names[language][w->panel-1];int i,car=w->panel==2 && th.t->car && W>=360;px accent=th.t->c[C_ACCENT];
- th_text(x+W/2,y+4,1,&th_font_30,accent,names[0]);
- if(th.live){u->read_font=&th_font_30;u->panel_id=w->panel;u->panel_time=0;u->block[0]=th_value(u,x,y,1,1,&th_font_18,TH_WHITE);lv_obj_add_flag(u->block[0],LV_OBJ_FLAG_HIDDEN);}
+ const char *const *names=th_block_names[language][w->panel-1];int i,xd=w->panel==2,car=xd && th.t->car && W>=360,shown=0,k=0;px accent=th.t->c[C_ACCENT];
+ int show[4];
+ for(i=0;i<4;i++){show[i]=!xd || ((!(i==1 || i==2) || !th_no_front(th.t)) && !(i==3 && th_sdrive(th.t)));shown+=show[i];}
+ th_text(x+W/2,y+4,1,&th_font_30,accent,xd && th_sdrive(th.t)?"sDrive":names[0]);
+ if(th.live){u->read_font=&th_font_30;u->panel_id=w->panel;u->panel_time=0;u->block[0]=th_value(u,x,y,1,1,&th_font_18,TH_WHITE);lv_obj_add_flag(u->block[0],LV_OBJ_FLAG_HIDDEN);
+  for(i=0;i<4;i++){ /* those left out are still written to */
+   u->block[1+i*2]=th_value(u,x,y,1,1,&th_font_18,TH_GREY);lv_obj_add_flag(u->block[1+i*2],LV_OBJ_FLAG_HIDDEN);
+   if(!show[i]){u->block[2+i*2]=th_value(u,x,y,1,1,&th_font_18,TH_GREY);lv_obj_add_flag(u->block[2+i*2],LV_OBJ_FLAG_HIDDEN);}
+  }}
  if(car){
-  int ch=H-72,cw=ch*2*TH_CAR_W/TH_CAR_H,cx=x+W/2,top=y+44,side=(W-cw)/2-14;
-  if(th.plain)tp_car(cx,top,ch,W);
+  int ch=H-72,cw=ch*TH_DRIVE_W/TH_DRIVE_H,cx=x+W/2,top=y+44,side=(W-cw)/2-8;const lv_font_t *font=&th_font_22;
+  if(th.plain)tp_drive(cx,top,ch,W);
   if(th.bake){
    int gx,gy;
    for(gy=top-20;gy<top+ch+20;gy++)for(gx=x;gx<x+W;gx++){ /* light on the ground */
     float a=(float)(gx-cx)/((float)W*0.52f),b=(float)(gy-top-ch/2)/((float)ch*0.58f),q=1-a*a-b*b;
     if(q>0 && gy>=0 && gy<th.h)th.ink[gy*th.w+gx]=th_add(th.ink[gy*th.w+gx],th.t->c[C_MID],0.20f*q*q);
    }
-   th_car(cx,top,ch);
-   for(i=0;i<2;i++){
-    float ay=(float)top+(float)ch*(i?0.80f:0.19f),l=(float)cx-(float)cw*0.52f,r=(float)cx+(float)cw*0.52f,half=(float)ch*0.045f;px c=i?th.t->c[C_HIGH]:th.t->c[C_MID];
-    th_stroke(l+6,ay,r-6,ay,1.4f,th.t->c[C_HIGH],0.9f);th_stroke(l,ay-half,l,ay+half,4.6f,c,0.95f);th_stroke(r,ay-half,r,ay+half,4.6f,c,0.95f);
-   }
-   th_stroke((float)cx,(float)top+(float)ch*0.19f,(float)cx,(float)top+(float)ch*0.80f,1.4f,th.t->c[C_HIGH],0.9f);
+   th_drive(cx,top,ch);
   }
-  for(i=0;i<4;i++){
-   static const unsigned char where[]={2,0,1,3}; /* front axle at the top: actual on the left, requested on the right */
+  for(i=0;i<4;i++)if(show[i] && th_fit(&th_font_22,names[i+1],side)!=font)font=&th_font_18; /* one size for all */
+  for(i=0;i<4;i++)if(show[i]){
+   static const unsigned char where[]={2,0,1,3}; /* front axle at the top: requested on the left, actual on the right */
    int col=where[i]&1,row=where[i]>>1,vx=col?x+W-side:x,vy=top+(int)((float)ch*(row?0.66f:0.06f));
-   th_text(vx+side/2,vy,1,th_fit(&th_font_22,names[i+1],side),TH_GREY,names[i+1]);
-   if(th.live){u->block[1+i*2]=th_value(u,x,y,1,1,&th_font_18,TH_GREY);lv_obj_add_flag(u->block[1+i*2],LV_OBJ_FLAG_HIDDEN);
-    u->block[2+i*2]=th_value(u,vx,vy+28,side,1,&th_font_30,TH_WHITE);}
+   th_text(vx+side/2,vy,1,font,TH_GREY,names[i+1]);
+   if(th.live)u->block[2+i*2]=th_value(u,vx,vy+28,side,1,&th_font_30,TH_WHITE);
   }
  }else{
-  int gap=(H-76)/4;
-  for(i=0;i<4;i++){
-   int at=y+46+i*gap;
+  int gap=(H-76)/shown;
+  for(i=0;i<4;i++)if(show[i]){
+   int at=y+46+k++*gap;
    th_hline(x+12,x+W-12,at,0xffffff,0.22f);
    th_text(x+W/2,at+gap*27/100-10,1,th_fit(&th_font_22,names[i+1],W-10),TH_GREY,names[i+1]);
-   if(th.live){u->block[1+i*2]=th_value(u,x,y,1,1,&th_font_18,TH_GREY);lv_obj_add_flag(u->block[1+i*2],LV_OBJ_FLAG_HIDDEN);
-    u->block[2+i*2]=th_value(u,x+4,at+gap*71/100-u->read_font->line_height/2,W-8,1,u->read_font,TH_WHITE);}
+   if(th.live)u->block[2+i*2]=th_value(u,x+4,at+gap*71/100-u->read_font->line_height/2,W-8,1,u->read_font,TH_WHITE);
   }
  }
  if(th.live)u->block[9]=th_value(u,x,y+H-22,W,1,&th_font_18,TH_GREY);

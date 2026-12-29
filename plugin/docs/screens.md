@@ -12,8 +12,8 @@ fields, after it, is the look of the night. Older builds and Live Monitor read b
 | 3 | glow | 0 to 100 percent |
 | 4 | ring | 5 to 34 percent of the radius |
 | 5 | needle | 0 wide tip with a shadow, 1 thin line |
-| 6 | car | 0 none, 1 touring, 2 saloon, drawn in the xDrive panel when it is at least 360 pixels wide |
-| 7 to 30 | colours | RGB of top, bottom, low, middle, high, accent, light and car body |
+| 6 | driveline | 0 none, 1 xDrive with six cylinders (2, the saloon of earlier versions, too), drawn in the xDrive panel when it is at least 360 pixels wide. Since 0.9.6 also 16 to 31: 16 + engine (0 four, 1 six in line, 2 V8) + 4 for sDrive + 8 without the front axle values |
+| 7 to 30 | colours | RGB of top, bottom, low, middle, high, accent, light and metal of the driveline |
 
 With a theme the `#CIC1` styles stay in the file but are not drawn; logos and panels are. **Settings > Night mode** appears when the file
 has a theme that is not already Nuit, or has a `#L3N` line. Without `#L3N` the night is amber. The choice is kept in `settings.ini`.

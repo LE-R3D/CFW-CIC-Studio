@@ -167,32 +167,35 @@ static void tp_badge(const N57Model *m,const N57Widget *w,int x,int y,int W,int 
   memcpy(open,now,sizeof open);opened=n;
  }
 }
-/* A car seen from above, of rounded boxes: x, y, w, h in thousandths of its length, from its axis; radius; light. */
-static void tp_car(int cx,int top,int ch,int W)
+/* The driveline of rounded boxes: x, y, w, h in thousandths of its length, from its axis; radius; light; when: 1 xDrive, 2 sDrive,
+ * 4, 8, 16 the engine, 32 a shaft that drives. */
+static void tp_drive(int cx,int top,int ch,int W)
 {
- static const short part[][6]={
-  {-224,60,448,870,150,20},{-218,8,436,984,140,34},{-206,16,412,966,130,52},    /* outline, sides */
-  {-262,268,60,34,16,46},{202,268,60,34,16,46},                                 /* mirrors */
-  {-150,40,300,230,70,62},{-92,48,184,215,50,70},                               /* bonnet */
-  {-206,40,62,54,26,96},{144,40,62,54,26,96},                                   /* headlights */
-  {-176,268,352,130,60,6},{-158,286,316,60,34,16},                              /* windscreen */
-  {-190,350,26,430,13,8},{164,350,26,430,13,8},                                 /* side windows */
-  {-154,372,308,420,46,58},{-118,404,236,250,30,9},{-104,414,208,90,22,16},     /* roof and its glass */
-  {-150,800,300,84,34,8},{-132,808,264,30,15,18},                               /* rear window */
-  {-150,892,300,82,36,64}};                                                     /* tailgate */
- px body=th.t->c[C_CAR],line=th_ink(th.t->c[C_HIGH]&0xffffffu);unsigned k;
- int i,j,cw=ch*2*TH_CAR_W/TH_CAR_H,half=ch*9/200;
+ static const short part[][7]={
+  {-255,9,65,186,18,11,0},{190,9,65,186,18,11,0},{-255,805,65,186,18,11,0},{190,805,65,186,18,11,0},          /* wheels */
+  {-96,25,192,9,4,22,0},{-98,25,10,150,4,20,0},{88,25,10,150,4,20,0},{-96,168,192,9,4,20,0},
+  {-96,818,192,9,4,22,0},{-98,818,10,160,4,20,0},{88,818,10,160,4,20,0},{-96,970,192,9,4,22,0},              /* frames */
+  {-190,95,96,12,4,15,2},{94,95,96,12,4,15,2},{-172,95,76,13,3,60,33},{70,95,102,13,3,60,33},
+  {-172,892,102,13,3,60,32},{70,892,102,13,3,60,32},{-68,130,16,335,4,60,33},                                /* shafts */
+  {-192,84,36,36,18,14,0},{156,84,36,36,18,14,0},{-192,881,36,36,18,14,0},{156,881,36,36,18,14,0},
+  {-11,540,22,295,4,60,33},{-11,480,22,355,4,60,34},{-34,668,68,10,4,22,0},{-12,680,24,14,3,88,0},
+  {-66,280,132,42,14,62,0},{-52,315,104,115,18,70,0},{-36,425,72,42,10,56,0},                                /* gearbox */
+  {-56,330,112,6,3,88,0},{-54,364,108,6,3,88,0},{-52,398,104,6,3,88,0},{-14,466,28,22,4,88,2},
+  {-90,467,130,46,8,62,1},{-26,512,52,18,6,80,1},{-84,72,56,60,26,76,1},{-10,95,80,13,4,66,1},               /* transfer case, front axle */
+  {-24,828,48,54,14,70,0},{-62,880,124,38,8,58,0},{-44,852,88,86,34,80,0},                                    /* rear axle */
+  {-104,78,22,186,8,60,8},{62,90,14,178,6,20,8},{66,196,40,24,10,66,8},{-55,66,112,214,8,74,8},{-44,72,86,202,8,9,8},
+  {-104,128,22,136,8,60,4},{62,140,14,128,6,20,4},{66,196,40,24,10,66,4},{-55,118,112,162,8,74,4},{-44,124,86,150,8,9,4},
+  {-122,148,18,116,6,20,16},{104,148,18,116,6,20,16},{-80,104,160,176,10,64,16},{-24,116,48,148,6,44,16},
+  {-104,108,54,166,8,9,16},{50,112,54,166,8,9,16},{-15,140,30,30,15,90,16},{-15,216,30,30,15,90,16}};
+ px accent=th.t->c[C_ACCENT];unsigned k,e=th_engine_of(th.t),is=(th_sdrive(th.t)?2u:1u)|4u<<e;int i,j;
  for(i=0;i<9;i++){int a=W*(10-i)/21,b=ch*(10-i)/19;if(a>b)a=b+(a-b)/2;tp_box(cx-a,top+ch/2-b,2*a,2*b,th_ink(th.t->c[C_MID]&0xffffffu),0.02f,a<b?a:b);} /* light on the ground */
  for(k=0;k<sizeof part/sizeof *part;k++){
-  const short *q=part[k];float l=(float)q[5]/100.0f;int x0=q[0]*ch/1000,x1=(q[0]+q[2])*ch/1000,y0=q[1]*ch/1000,y1=(q[1]+q[3])*ch/1000;
-  if(q[0]<-215 && k<2){x0=-cw*48/100;x1=-x0;}
-  tp_box(cx+x0,top+y0,x1-x0,y1-y0,th_ink((l<0.55f?th_mix(0x07090b,body,l/0.55f):th_mix(body,0xffffff,(l-0.55f)/0.45f))&0xffffffu),1,q[4]*ch/1000);
+  const short *q=part[k];unsigned when=(unsigned)q[6];int x0=q[0]*ch/1000,x1=(q[0]+q[2])*ch/1000,y0=q[1]*ch/1000,y1=(q[1]+q[3])*ch/1000;
+  if(((when&3u) && !(when&3u&is)) || ((when&28u) && !(when&28u&is)))continue;
+  tp_box(cx+x0,top+y0,x1-x0,y1-y0,th_ink(th_metal((float)q[5]/100.0f,when&32u?accent:th.t->c[C_CAR])&0xffffffu),1,q[4]*ch/1000);
  }
- for(i=0;i<2;i++)for(j=0;j<2;j++){
-  int ay=top+ch*(i?80:19)/100,wx=cx+(j?1:-1)*cw*52/100;
-  if(!j)tp_box(cx-cw*52/100+4,ay-1,cw*104/100-8,3,line,0.9f,1);
-  tp_box(wx-4,ay-half-4,9,2*half+8,th_ink(th.t->c[i?C_HIGH:C_MID]&0xffffffu),0.95f,4);
-  tp_box(cx+(j?cw*22/100:-cw*40/100),top+ch*94/100,cw*18/100,ch*22/1000,th_ink(0xd7231d),0.95f,3);
+ for(j=0;j<(e==2?2:1);j++)for(i=0;i<(e==1?6:4);i++){ /* the caps over the cylinders */
+  int d=ch*22/1000,x=cx+(e==2?(j?1:-1)*ch*78/1000:0),y=top+(e==1?ch*(94+31*i):e==2?ch*(135+37*i):ch*(148+34*i))/1000;
+  tp_box(x-d/2,y-d/2,d,d,th_ink(th_metal(0.88f,th.t->c[C_CAR])&0xffffffu),1,d/2);tp_box(x-d/4,y-d/4,d/2,d/2,0x101214,1,d/4);
  }
- tp_box(cx-1,top+ch*19/100,3,ch*61/100,line,0.9f,1);
 }

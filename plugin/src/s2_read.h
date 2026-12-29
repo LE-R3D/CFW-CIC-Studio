@@ -27,15 +27,15 @@ static int s2_assets(N57Screens *a,const char *s)
  }
  return 0;
 }
-/* #L3T and 7 bytes: style 0-2, weave 0-1, bezel 0-1, glow 0-100, ring 5-34, needle 0-1, car 0-2. Then 8 colours.
+/* #L3T and 7 bytes: style 0-2, weave 0-1, bezel 0-1, glow 0-100, ring 5-34, needle 0-1, driveline. Then 8 colours.
  * #L3N, after it: the same for the night. */
 static int s3_theme(N57Screens *a,struct N57Theme *t,const char *s)
 {
- static const unsigned char low[]={0,0,0,0,5,0,0},high[]={2,1,1,100,34,1,2};
+ static const unsigned char low[]={0,0,0,0,5,0,0},high[]={2,1,1,100,34,1,31};
  unsigned char *field=&t->style;unsigned i,v;
  if(a->pages || a->lists || t->active || (t!=&a->theme && !a->theme.active))return N57_SCREENS_ORDER;
  if(strlen(s)!=5u+14u+48u)return N57_SCREENS_RANGE;
- for(s+=5,i=0;i<7;i++,s+=2){if(s2_byte(s,&v) || v<low[i] || v>high[i])return N57_SCREENS_RANGE;field[i]=(unsigned char)v;}
+ for(s+=5,i=0;i<7;i++,s+=2){if(s2_byte(s,&v) || v<low[i] || v>high[i] || (i==6 && v>2 && (v<16 || (v&3u)==3u)))return N57_SCREENS_RANGE;field[i]=(unsigned char)v;}
  for(i=0;i<8;i++,s+=6){char b[7];memcpy(b,s,6);b[6]=0;if(color(b,&t->c[i]))return N57_SCREENS_RANGE;}
  t->active=1;return 0;
 }
