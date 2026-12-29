@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.3 · experimental
+
+- The app starts on hosts that offer only the widgets Live Monitor uses, such as the Virtual BMW CIC HIGH Emulator. The drawing calls are
+  optional imports (`include/n57/host.h`); without them the themes are made of meters, boxes and labels (`src/s2_plain.h`), with the same
+  layout. With CFW 0.12.0 nothing changes: the pages are painted as before, pixel by pixel.
+
 ## 0.9.2 · experimental
 
 - **The Carbone cockpit comes with the app** (`screens.txt` next to `app.so`) and is shown when no screens file was imported. "Back to the

@@ -51,6 +51,9 @@ for l in 0 1;do for w in 800 1280;do
  S2_LANGUAGE=$l out/host/studio "$w" tests/studio.txt "lang$l-styles" 0
 done;done
 echo '32 full and differential cockpit frames identical'
+# A host without the drawing calls of include/n57/host.h: the same pages, of widgets.
+gcc -std=gnu99 -Os -Wall -Wextra -Werror -DN57_PLAIN -DLV_CONF_INCLUDE_SIMPLE -Iinclude -isystem "$SDK/include" src/ui.c src/core.c src/screens.c src/profile.c tests/studio_test.c tests/fake_cfw.c "$SDK/lib/linux/libcicfw-lvgl8.so.1" -Wl,-rpath,"$SDK/lib/linux" -lm -lpthread -o out/host/studio_plain
+for w in 800 1280;do for k in s3-carbone-m theme-carbone theme-nuit s2-m studio;do out/host/studio_plain "$w" "tests/$k.txt" "plain-$k" 60;done;done
 
 python3 tools/s2_profile.py --check
 python3 tools/build_web.py --check
@@ -58,5 +61,11 @@ PYTHONPATH=tests python3 -m unittest test_host test_screens test_build test_web
 python3 tools/build.py --host-test
 if [[ "${1:-}" == "--sh4" ]]; then
   python3 tools/build.py
-  python3 tools/verify_package.py out/cic-studio-s2-0.9.2-cfw.zip
+  python3 tools/verify_package.py out/cic-studio-s2-0.9.3-cfw.zip
+  # Outside of the calls that Live Monitor also makes, only memory may be a strong import.
+  if command -v readelf >/dev/null;then
+    readelf --dyn-syms -W out/release/plugins/cic-studio-s2/app.so | awk '$7=="UND" && $5=="GLOBAL"{print $8}' | sort >out/host/imports.txt
+    extra=$(LC_ALL=C comm -13 <(LC_ALL=C sort tests/imports.txt) <(LC_ALL=C sort out/host/imports.txt));[ -z "$extra" ] || { echo "New strong imports: $extra";exit 1; }
+    echo "Imports: $(wc -l <out/host/imports.txt), all known to a host of widgets"
+  fi
 fi

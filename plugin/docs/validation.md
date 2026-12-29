@@ -1,5 +1,10 @@
 # Validation status
 
+## CIC Studio S2 0.9.3 · 2026-12-29
+
+Virtual BMW CIC HIGH Emulator, headless: 0.9.2 stops at `lv_font_get_glyph_dsc_fmt_txt`, which it does not offer; 0.9.3 starts, opens every
+page and stops cleanly at 1280 and 800. It shows the widget version of the themes. **Nothing here was checked on a real CIC or in a vehicle.**
+
 ## CIC Studio S2 0.9.2 · 2026-12-29
 
 Only the default screens file and the version changed since 0.9.1-s2.2. **Nothing here was checked on a real CIC or in a vehicle.**

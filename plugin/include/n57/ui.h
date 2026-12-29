@@ -2,6 +2,7 @@
 #define N57_UI_H
 #include "screens.h"
 #include "lvgl/lvgl.h"
+#include "host.h"
 /* What a widget of the user has on the screen (screens.h). */
 typedef struct {
  lv_obj_t *objects[8];unsigned roots;

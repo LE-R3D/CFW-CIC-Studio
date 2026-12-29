@@ -80,6 +80,8 @@ static void user_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *
  l=caps(label(u->screen,name,x+10,y+size*3/5+font->line_height,size-20,&lv_font_montserrat_14,MUTED));
  lv_obj_set_style_text_align(l,LV_TEXT_ALIGN_CENTER,0);
 }
+static unsigned th_curve(unsigned i);
+static int th_dressed(void);
 static void user_chart(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int width,int height)
 {
  static const unsigned colors[]={AMBER,0x6bbaff,0x6ed6b6};unsigned i;
@@ -97,7 +99,7 @@ static void user_chart(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int 
  for(i=0;i<w->count;i++){
   unsigned color=!i && w->colored?w->color:colors[i];
   label(p,n57_definition[w->signal[i]].name,10+(int)i*(width-20)/w->count,8,(width-20)/w->count-4,&lv_font_montserrat_14,color);
-  s->series[i]=lv_chart_add_series(c,lv_color_hex(color),LV_CHART_AXIS_PRIMARY_Y);
+  s->series[i]=lv_chart_add_series(c,lv_color_hex(th_dressed()?th_curve(i):color),LV_CHART_AXIS_PRIMARY_Y);
  }
  s->chart=c;s->drawn=0;
 }
@@ -120,6 +122,9 @@ void n57_ui_grid(const N57Ui *u,int out[4])
  out[1]=PAGE_TOP;out[2]=(u->width-48)/(int)N57_GRID_COLS;out[3]=(PAGE_BOTTOM(u->height)-PAGE_TOP)/(int)N57_GRID_ROWS;
  out[0]=(u->width-out[2]*(int)N57_GRID_COLS)/2;
 }
+/* How many children an object has. */
+static unsigned kids(lv_obj_t *o){unsigned n=0;while(lv_obj_get_child(o,(int)n))n++;return n;}
+static void th_logo(N57Ui *u,const N57Model *m,const N57Widget *w,int x,int y,int W,int H);
 static void user_build(N57Ui *u,const N57Model *m)
 {
  const N57UserPage *page=&m->screens->page[m->page-N57_PAGES];unsigned i;
@@ -129,15 +134,16 @@ static void user_build(N57Ui *u,const N57Model *m)
  for(i=0;i<page->count;i++){
   const N57Widget *w=page->widget+i;N57UserUi *s=u->widget+i;lv_obj_t *p;
   int x=left+w->x*cw+4,y=top+w->y*ch,width=w->w*cw-8,height=w->h*ch-8,bar_height=height>120?16:height>70?10:6,tight=w->kind==N57_W_BAR && height<=70;
-  unsigned before=lv_obj_get_child_cnt(u->screen),j;
+  unsigned before=kids(u->screen),j;
   if(s->roots){if(w->kind==N57_W_GAUGE && w->style.active)st_used++;continue;}
   if(w->kind!=N57_W_TEXT && w->kind!=N57_W_CHART){
    usual_range(m,w,&s->min,&s->max);
    s->min=(float)shown(m,w->signal[0],s->min);s->max=(float)shown(m,w->signal[0],s->max);
   }
-  if(w->badge)s2_badge(u,m,w,s,x,y,width,height);
+  if(w->badge && !n57_can_draw())th_logo(u,m,w,x,y,width,height);
+  else if(w->badge)s2_badge(u,m,w,s,x,y,width,height);
   else if(w->panel)s2_block(u,w,x,y,width,height);
-  else if(w->style.active){
+  else if(w->style.active && (w->kind!=N57_W_GAUGE || n57_can_draw())){
    if(w->kind==N57_W_GAUGE)st_gauge(u,m,w,s,x,y,width,height);
    else st_card(u,w,s,x,y,width,height);
   }
@@ -166,7 +172,7 @@ static void user_build(N57Ui *u,const N57Model *m)
     lv_bar_set_range(b,0,1000);
    }}
   }
-  s->roots=lv_obj_get_child_cnt(u->screen)-before;
+  s->roots=kids(u->screen)-before;
   for(j=0;j<s->roots && j<8;j++)s->objects[j]=lv_obj_get_child(u->screen,(int)(before+j));
  }
 }
@@ -230,7 +236,7 @@ static void user_update(N57Ui *u,const N57Model *m,uint32_t now)
    }
    s->lit=lit;
   }
-  if(w->style.active && s->gauge){st_move(u,s,&st_dials[styled++],valid,part);continue;}
+  if(w->style.active && s->gauge && !s->needle){st_move(u,s,&st_dials[styled++],valid,part);continue;}
   if(s->gauge){
    float target=(s->min+part*(s->max-s->min))*s->scale;int value,cached;
    if(s->cached==-1 || s->cached==-2 || !valid || !u->ease)s->needle_at=target;

@@ -389,7 +389,7 @@ static void draw(uint32_t now,uint32_t elapsed)
  if(s2_current(&bmw.m)==5)s2_results(&bmw.m,now);
  if(nav.pending){
   lv_disp_t *d=lv_disp_get_default();
-  if(d && d->refr_timer)lv_timer_ready(d->refr_timer);
+  if(lv_timer_ready && d && d->refr_timer)lv_timer_ready(d->refr_timer);
   if(ui.page==bmw.m.page){nav.pending=0;nav.merged++;}
  }
  if((uint32_t)(now-frame_ms)>=FRAME_MS){
