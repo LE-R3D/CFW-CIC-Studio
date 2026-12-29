@@ -1078,7 +1078,7 @@ static void th_update(N57Ui *u,const N57Model *m,uint32_t now)
    if(charge>0 && !s->zero)part=-charge;
    if(valid && !TH_NO(d->at) && u->ease){float step=(part-d->at)*glide;if(step>0.0012f || step<-0.0012f)part=d->at+step;}
    th_turn(d,valid?part:TH_NONE);
-  }else if(th.bar[i].on)th_level(th.bar+i,!valid?0:charge>0 && !s->zero?-charge:part);
+  }else if(th.bar[i].on)th_level(th.bar+i,!valid?0:charge>0 && !s->zero?-charge:blink(m,w,s,valid,part,0.86f,now));
  }
 }
 /* Called after every update: a page is painted ahead once the wheel has been still for a while. */

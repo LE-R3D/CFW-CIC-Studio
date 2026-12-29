@@ -27,6 +27,13 @@ static unsigned language; /* N57_ENGLISH... of text.h */
 #define RED 0xff5a5a
 #define SELECT 0x2a1416
 #include "face.h"
+/* The rev bar goes out and on, three times a second, from its red zone on. 1 = out now. A little below the zone it still
+ * blinks, so that it does not hesitate at the edge. */
+static int red_out(unsigned *red,float part,float from,uint32_t now)
+{
+ *red=part>=from || (*red && part>=from-0.02f);
+ return *red && (now/170u&1u);
+}
 static const char *pages[]={"Conduccion","Motor","DPF","Graficas","Ajustes"};
 /* Petrol engines have no particulate filter: the DPF slot shows mixture, ignition and boost control. */
 static const char *page_name(const N57Model *m,unsigned i)
@@ -291,7 +298,7 @@ static void build_page(N57Ui *u,const N57Model *m)
  lv_obj_clean(u->screen);memset(u->values,0,sizeof u->values);memset(u->gauge,0,sizeof u->gauge);
  memset(u->needle,0,sizeof u->needle);
  memset(u->value_fonts,0,sizeof u->value_fonts);memset(u->bars,0,sizeof u->bars);
- memset(u->seg,0,sizeof u->seg);u->seg_count=u->seg_lit=0;
+ memset(u->seg,0,sizeof u->seg);u->seg_count=u->seg_lit=u->seg_red=0;
  u->user=NULL;memset(u->widget,0,sizeof u->widget);
  memset(u->series,0,sizeof u->series);u->chart=NULL;u->fps=NULL;u->detail=NULL;u->page=m->page;u->detail_id=m->detail;
  /* No header: the whole screen above the tabs is data. The identity is in Settings. */
@@ -356,7 +363,7 @@ static void build_page(N57Ui *u,const N57Model *m)
  }else {
   const char *items[N57_SETTINGS_ITEMS];static const char *layouts[]={"Presentacion: relojes","Presentacion: digital","Presentacion: barras","Presentacion: minima"};char limits[3][96],import[128],ecu[160];items[0]=m->units_cv?"Potencia: CV":"Potencia: kW";
   snprintf(import,sizeof import,"%s%s%s","Importar pantallas del USB",m->screens_note[0]?": ":"",m->screens_note);
-  items[9]=import;items[10]="Volver a las pantallas de serie";items[11]=m->night?"Modo noche: activado":"Modo noche: desactivado";items[12]=m->eco?"Fluidez: 30 imagenes/s":"Fluidez: maxima";
+  items[9]=import;items[10]="Volver a las pantallas de serie";items[11]=m->night?"Modo noche: activado":"Modo noche: desactivado";items[13]=n57_set_name[m->set%3u];items[12]=m->eco?"Fluidez: 30 imagenes/s":"Fluidez: maxima";
   items[8]=layouts[m->layout%N57_LAYOUTS];
   static const char *const first[]={"Primary ECU (12)","Centralita principal (12)","ECU principal (12)"};
   static const char *const second[]={"Secondary ECU (13)","Centralita secundaria (13)","ECU secondaire (13)"};
@@ -371,15 +378,15 @@ static void build_page(N57Ui *u,const N57Model *m)
    else snprintf(limits[i],sizeof limits[i],"%s: desactivado",names[i]);
    items[4+i]=limits[i];
   }
-  tab=0;
+  {unsigned rows=0;tab=0;
+  for(i=0;i<N57_SETTINGS_ITEMS;i++)rows+=n57_setting_visible(m,i)!=0;
   for(i=0;i<N57_SETTINGS_ITEMS;i++)if(n57_setting_visible(m,i)){
-   /* twelve rows must fit between header and tabs, one more with a theme */
-   int row=(bottom-top)/(n57_setting_visible(m,11)?(int)N57_SETTINGS_ITEMS:12);
+   int row=(bottom-top)/(int)(rows>12u?rows:12u); /* all must fit between header and tabs */
    lv_obj_t *p=panel(u->screen,24,top+(int)tab++*row,w-48,row-3);
    u->settings[i]=p;lv_obj_set_style_bg_color(p,lv_color_hex(th_tone(m->selected==i?SELECT:PANEL)),0);
    if(th.front)lv_obj_set_style_border_color(p,lv_color_hex(th_tone(SELECT)),0);
    label(p,items[i],18,(row-3-24)/2,w-84,&lv_font_montserrat_20,th_tone(m->selected==i?HOT:TEXT));
-  }
+  }}
  }
  if(m->detail){
   lv_obj_t *p=panel(u->screen,24,top,w-48,bottom-top-8);u->detail=p;
@@ -426,7 +433,7 @@ static unsigned long build_key(const N57Model *m)
  if(m->detail)h=mix(h,&m->selected,sizeof m->selected);
  h=mix(h,&m->demo,sizeof m->demo);
  h=mix(h,m->favorites,sizeof m->favorites);h=mix(h,&m->favorite_slot,sizeof m->favorite_slot);
- h=mix(h,&m->units_cv,sizeof m->units_cv);h=mix(h,&m->layout,sizeof m->layout);h=mix(h,&m->night,sizeof m->night);h=mix(h,&m->eco,sizeof m->eco);h=mix(h,&m->logging,sizeof m->logging);
+ h=mix(h,&m->units_cv,sizeof m->units_cv);h=mix(h,&m->layout,sizeof m->layout);h=mix(h,&m->night,sizeof m->night);h=mix(h,&m->eco,sizeof m->eco);h=mix(h,&m->set,sizeof m->set);h=mix(h,&m->imported,sizeof m->imported);h=mix(h,&m->logging,sizeof m->logging);
  h=mix(h,m->limits,sizeof m->limits);h=mix(h,m->identity,strlen(m->identity));
  if(m->detail && m->selected<N57_SIGNALS){
   h=mix(h,&m->peak_valid[m->selected],sizeof(unsigned));h=mix(h,&m->peaks[m->selected],sizeof(double));
@@ -493,6 +500,7 @@ void n57_ui_update(N57Ui *u,const N57Model *m,uint32_t now)
   float v=n57_valid(m,N57_RPM,now)?(float)m->sample[N57_RPM].value:0.0f;
   float f=(v-u->bar_min[N57_RPM])/(u->bar_max[N57_RPM]-u->bar_min[N57_RPM]);
   unsigned lit=f<=0?0u:(f>=1?u->seg_count:(unsigned)(f*(float)u->seg_count+0.5f)),k;
+  if(red_out(&u->seg_red,f,0.85f,now))lit=0;
   if(lit!=u->seg_lit){
    for(k=0;k<u->seg_count;k++)if((k<lit)!=(k<u->seg_lit)){
     unsigned c=k<lit?(k*100u<u->seg_count*60u?GREEN:(k*100u<u->seg_count*85u?0xffd21f:HOT)):SEG_OFF;

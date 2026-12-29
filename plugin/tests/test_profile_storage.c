@@ -42,7 +42,16 @@ int main(void){
   strcpy(fake_folder[CFW_ASSET],"out/host/usb");assert(!n57_screens_load(&s,&line) && s.pages==1);
   assert(!cfw_file_write(CFW_DATA,"screens.txt","LIVESCREENS 1\npage \"Uno\"\ntext \"A\" 0 0 2 1\npage \"Dos\"\ntext \"B\" 0 0 2 1\n",70));
   assert(!n57_screens_load(&s,&line) && s.pages==2);assert(!n57_screens_reset());
-  assert(!n57_screens_load(&s,&line) && s.pages==1);assert(!cfw_file_remove(CFW_USB,"screens.txt"));}
+  assert(!n57_screens_load(&s,&line) && s.pages==1);
+  /* the choice: two files of the app, and the imported one while it is there */
+  {unsigned own=9;assert(!n57_screens_set(&own) && !own && !n57_screens_choose(1) && n57_screens_set(NULL)==1);
+   assert(!n57_screens_load(&s,&line) && s.pages==1); /* the second one is missing: the first */
+   assert(!cfw_file_write(CFW_USB,"screens-2.txt","LIVESCREENS 1\npage \"Dos\"\ntext \"A\" 0 0 2 1\n",42));assert(!n57_screens_load(&s,&line) && !strcmp(s.page[0].title,"Dos"));
+   assert(!n57_screens_import(&s,&line) && n57_screens_set(&own)==2 && own);assert(!n57_screens_load(&s,&line) && !strcmp(s.page[0].title,"Uno"));
+   assert(!n57_screens_choose(0) && !n57_screens_set(&own) && own);assert(!n57_screens_choose(2) && !n57_screens_reset() && !n57_screens_set(&own) && !own);
+   assert(n57_screens_choose(3)==-2 && !cfw_file_write(CFW_DATA,"screens-set.txt","7",1) && !n57_screens_set(NULL));
+   assert(!cfw_file_remove(CFW_DATA,"screens-set.txt") && !cfw_file_remove(CFW_USB,"screens-2.txt"));}
+  assert(!cfw_file_remove(CFW_USB,"screens.txt"));}
  assert(n57_settings_load(&m)<0);
  n57_init(&m,1);m.units_cv=0;m.favorites[0]=N57_RAIL;
  assert(n57_settings_save(&m)==0);

@@ -1,5 +1,16 @@
 # Validation status
 
+## CIC Studio S2 0.9.12 · 2026-12-29
+
+Host, build, browser and SH4 emulation (QEMU, simulated ECU). **Nothing here was checked on a real CIC or in a vehicle.**
+
+| Check | Result |
+|---|---|
+| `tests/verify_s2.sh`: M Sport blue and amber on every page, 1280 and 800, partial updates equal to a full repaint | pass |
+| Rev bar (`tests/test_blink.c`): blinks from the red zone on, steady below it, no hesitation at the edge, only its own box changes, stops without a value | pass |
+| Choice of screens (`tests/test_main.c`, `tests/test_profile_storage.c`): from the BMW list and the graphic view, kept after a restart, imported file and warnings untouched, second file missing | pass |
+| SH4 app: blue, amber and back from Settings; rev bar at 4500 rpm; clean stop | pass |
+
 ## CIC Studio S2 0.9.11 · 2026-12-29
 
 Host, build, browser and SH4 emulation (QEMU, simulated ECU). **Nothing here was checked on a real CIC or in a vehicle**, and no temperature was measured.

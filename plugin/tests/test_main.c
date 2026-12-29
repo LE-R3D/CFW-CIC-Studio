@@ -15,19 +15,23 @@ int cfw_job(CfwJobFn w,CfwJobFn d,void *a){(void)a;work=w;done=d;++jobs;return 0
 int cfw_job_cancelled(void){return 0;}
 void n57_collect(void *a){(void)a;}
 static char settings[256];static unsigned saves;
-static char file[2][512]; /* screens.txt: in the CIC, on the USB drive */
+static char file[2][512],choice; /* screens.txt: in the CIC, on the USB drive; screens-set.txt */
+static const char *const packed="LIVESCREENS 1\npage \"Second\"\nnumber oil 0 0 2 2\nlist \"Amber\"\nvalue oil\n";static int second; /* the other file of the app */
 static int screens_file(int w,const char *n){assert(w==CFW_DATA || w==CFW_USB);return !strcmp(n,"screens.txt");}
 /* No screens file comes with this app: see test_profile_storage.c for the one that does. */
 long cfw_file_size(int w,const char *n){return screens_file(w,n) && file[w==CFW_USB][0]?(long)strlen(file[w==CFW_USB]):-1;}
 long cfw_file_read(int w,const char *n,uint32_t o,void *b,uint32_t s)
 {
+ if(w==CFW_ASSET && !strcmp(n,"screens-2.txt")){if(!second)return -1;strcpy(b,packed);return (long)strlen(packed);}
  if(w==CFW_ASSET && !strcmp(n,"screens.txt"))return -1;
+ if(!strcmp(n,"screens-set.txt")){assert(w==CFW_DATA && s==1);if(!choice)return -1;*(char *)b=choice;return 1;}
  if(screens_file(w,n)){const char *f=file[w==CFW_USB];assert(!o && s==32768u);if(!*f)return -1;strcpy(b,f);return (long)strlen(f);}
  if(!settings[0])return -1;
  strncpy(b,settings,s);return (long)strlen(settings);}
 int cfw_file_write(int w,const char *n,const void *b,uint32_t s)
 {
  assert(w==CFW_DATA);
+ if(!strcmp(n,"screens-set.txt")){assert(s==1);choice=*(const char *)b;return 0;}
  if(screens_file(w,n)){memcpy(file[0],b,s);file[0][s]=0;return 0;}
  assert(!strcmp(n,"settings.ini"));memcpy(settings,b,s);settings[s]=0;++saves;return 0;}
 int cfw_file_append(int w,const char *n,const void *b,uint32_t s){(void)w;(void)n;(void)b;(void)s;return -1;}
@@ -240,6 +244,22 @@ int main(void)
   a->stop();end_job();assert(!a->start() && rows==4);
   a->select(2);assert(at("Identifying ECU")>=0);a->select(at(out));assert(!file[0][0] && at("   standard screens")>=0 && at(out)<0);
   a->hmi(CFW_HMI_LIST);assert(rows==6 && !strcmp(row[1],"Driving"));
+  /* The two files of the app and the imported one: chosen in Settings, kept for the next start; nothing is lost and no warning changes. */
+  {static const char *blue="Screens: M Sport blue",*amber="Screens: M Sport amber",*own="Screens: imported";char limits[256];
+   a->select(4);assert(!strcmp(title,"Settings") && at(blue)>0 && at(amber)==at(blue)+1 && at(own)<0);
+   second=1;strcpy(limits,settings);a->select(at(amber));assert(choice=='1' && !strcmp(limits,settings));a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Amber") && rows==4);
+   a->stop();if(work)n57_collect_run(0);end_job();assert(!a->start() && rows==4 && !strcmp(row[1],"Amber"));
+   a->select(2);n57_link_send(N57_TO_VIEW,"N57/1 CAP fffff 0 DDE / test");n57_link_send(N57_TO_VIEW,"N57/1 LOGSTATE 1 0");run(40);
+   strcpy(file[1],"LIVESCREENS 1\nalert oil 125\npage \"Track\"\ngauge rpm 0 0 4 5\nlist \"Mine\"\nvalue oil\n");
+   a->select(at(in));assert(choice=='2' && at(own)==at(amber)+1);a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Mine"));
+   a->select(2);strcpy(limits,settings);a->select(at(blue));assert(choice=='0' && file[0][0] && at(own)>0 && !strcmp(limits,settings));a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Driving"));
+   /* the same from the graphic view, with the wheel */
+   a->select(0);a->visible(1);run(40);while(seen.page!=N57_SETTINGS){press(13);run(40);}
+   while(seen.selected!=13){press(10);run(40);}
+   press(8);run(40);assert(seen.set==1 && seen.screens->pages==1 && seen.page==N57_SETTINGS && seen.selected==13);press(8);run(40);assert(seen.set==2 && !strcmp(seen.screens->list[0].title,"Mine"));
+   while(seen.selected!=10){press(10);run(40);}
+   press(8);run(40);assert(!seen.set && !seen.imported && seen.selected==13 && !file[0][0]);press(8);run(40);press(8);run(40);assert(!seen.set);
+   a->visible(0);a->hmi(CFW_HMI_LIST);second=0;choice=0;}
  }
  a->stop();assert(!n57_collect_wanted());
  end_job();test_performance();test_s2_cockpit();

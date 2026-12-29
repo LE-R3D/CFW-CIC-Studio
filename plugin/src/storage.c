@@ -44,27 +44,43 @@ int n57_settings_save(const N57Model *m)
  return n<=0 || (size_t)n>=sizeof text?-1:cfw_file_write(CFW_DATA,SETTINGS,text,(uint32_t)n);
 }
 #define SCREENS "screens.txt"
+#define SECOND "screens-2.txt" /* the other one that comes with the app */
+#define CHOICE "screens-set.txt"
 static char file[N57_SCREENS_BYTES+1u]; /* one byte more shows that the file is too large */
-static int screens_read(int where,N57Screens *s,unsigned *line,long *n)
+static int screens_read(int where,const char *name,N57Screens *s,unsigned *line,long *n)
 {
  long got;
  for(*n=0;;){ /* in parts, as the logs */
   uint32_t left=(uint32_t)(sizeof file-(size_t)*n),part=left<32768u?left:32768u;
-  got=part?cfw_file_read(where,SCREENS,(uint32_t)*n,file+*n,part):0;
+  got=part?cfw_file_read(where,name,(uint32_t)*n,file+*n,part):0;
   if(got<0 && !*n){memset(s,0,sizeof *s);return -1;}
   if(got<=0)break;
   *n+=got;if((uint32_t)got<part)break;
  }
  return n57_screens_parse(file,(size_t)*n,s,line);
 }
+/* Without a choice: the imported file if there is one, as always, else the first of the app. */
+unsigned n57_screens_set(unsigned *imported)
+{
+ char c=0;unsigned own=cfw_file_size(CFW_DATA,SCREENS)>=0;
+ if(imported)*imported=own;
+ if(cfw_file_read(CFW_DATA,CHOICE,0,&c,1)==1 && (c=='0' || c=='1' || (c=='2' && own)))return (unsigned)(c-'0');
+ return own?2u:0u;
+}
+int n57_screens_choose(unsigned set)
+{
+ char c=(char)('0'+set);
+ return set>2u || cfw_file_write(CFW_DATA,CHOICE,&c,1)?-2:0;
+}
 int n57_screens_load(N57Screens *s,unsigned *line)
 {
- long n;int rc=screens_read(CFW_DATA,s,line,&n);
- return rc==-1?screens_read(CFW_ASSET,s,line,&n):rc;
+ long n;unsigned set=n57_screens_set(NULL);
+ int rc=set==2u?screens_read(CFW_DATA,SCREENS,s,line,&n):set?screens_read(CFW_ASSET,SECOND,s,line,&n):-1;
+ return rc==-1?screens_read(CFW_ASSET,SCREENS,s,line,&n):rc;
 }
 int n57_screens_import(N57Screens *s,unsigned *line)
 {
- long n;int rc=screens_read(CFW_USB,s,line,&n);
+ long n;int rc=screens_read(CFW_USB,SCREENS,s,line,&n);
  if(rc)return rc;
  {uint32_t at=(uint32_t)(n<32768?n:32768);
   if(cfw_file_write(CFW_DATA,SCREENS,file,at))return -2;
@@ -73,7 +89,7 @@ int n57_screens_import(N57Screens *s,unsigned *line)
    if(cfw_file_append(CFW_DATA,SCREENS,file+at,part)){cfw_file_remove(CFW_DATA,SCREENS);return -2;} /* half a file is worse than the usual screens */
    at+=part;
   }}
- return 0;
+ return n57_screens_choose(2);
 }
 int n57_screens_reset(void)
 {

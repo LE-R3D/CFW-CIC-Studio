@@ -12,7 +12,7 @@ static const struct {unsigned signal;double min,max,step,start;const char *name;
 };
 /* French has its accents in text.h. The source texts have no accents (the LVGL fonts did not carry them). BMW's font does. */
 static const char *const accents[][2]={
- {"imagenes","im\xc3\xa1genes"},{"Admision","Admisi\xc3\xb3n"},{"Atmosferica","Atmosf\xc3\xa9rica"},{"Inyeccion","Inyecci\xc3\xb3n"},
+ {"imagenes","im\xc3\xa1genes"},{"Configuracion","Configuraci\xc3\xb3n"},{"ambar","\xc3\xa1mbar"},{"Admision","Admisi\xc3\xb3n"},{"Atmosferica","Atmosf\xc3\xa9rica"},{"Inyeccion","Inyecci\xc3\xb3n"},
  {"Hollin","Holl\xc3\xadn"},{"Correccion","Correcci\xc3\xb3n"},{"regeneracion","regeneraci\xc3\xb3n"},
  {"presion","presi\xc3\xb3n"},{"Presion","Presi\xc3\xb3n"},{"averias","aver\xc3\xad""as"},{"Averias","Aver\xc3\xad""as"},
  {"Conduccion","Conducci\xc3\xb3n"},{"conexion","conexi\xc3\xb3n"},{"Conexion","Conexi\xc3\xb3n"},
@@ -61,11 +61,11 @@ const char *n57_bmw_page_name(const N57Bmw *b,unsigned page)
 }
 void n57_bmw_reset(N57Bmw *b)
 {
- unsigned page=b->page,spanish=b->spanish,french=b->french,serial=b->m.screens_serial;const N57Screens *screens=b->m.screens;
+ unsigned page=b->page,spanish=b->spanish,french=b->french,serial=b->m.screens_serial,set=b->m.set,imported=b->m.imported;const N57Screens *screens=b->m.screens;
  char note[sizeof b->m.screens_note];
  strcpy(note,b->m.screens_note);
  memset(b,0,sizeof *b);n57_init(&b->m,0);
- b->m.screens=screens;b->m.screens_serial=serial;strcpy(b->m.screens_note,note);
+ b->m.set=set;b->m.imported=imported;b->m.screens=screens;b->m.screens_serial=serial;strcpy(b->m.screens_note,note);
  b->m.available=0;b->page=page;b->spanish=spanish;b->french=french;
 }
 void n57_bmw_open(N57Bmw *b,unsigned page)
@@ -134,6 +134,7 @@ static void settings(List *l)
   }
  }
  if(n57_setting_visible(m,11))put(l,1,m->night,N57_BMW_NIGHT,0,"Modo noche");
+ for(i=0;i<2u+!!m->imported;i++)put(l,2,m->set==i,N57_BMW_SET,i,n57_set_name[i]);
  put(l,1,m->eco,N57_BMW_ECO,0,"Limitar a 30 imagenes/s");
  put(l,1,m->secondary,N57_BMW_BANK,0,"Segunda centralita de motor");
  put(l,1,m->logging,N57_BMW_LOG,0,"Registro CSV");

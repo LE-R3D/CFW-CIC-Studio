@@ -112,7 +112,10 @@ The final 27 bytes are nine RGB triples in order of low, middle, high, pointer, 
 
 The file goes to `CFW_DATA/cic-studio-s2/screens.txt` on the USB drive. **Settings > Import screens from USB** checks it and keeps
 a copy in the CIC. A file with an error changes nothing: Settings shows the line and the reason. **Back to the standard
-screens** deletes the copy.
+screens** deletes the copy. **Settings > Screens** changes between the imported file and the two that come with the app, M Sport blue and
+M Sport amber, and deletes nothing.
+
+A `shift` or a `bar` of `rpm` blinks from its red zone on: `z2`, or 86 % of the scale with a theme and 85 % without one.
 
 ```text
 LIVESCREENS 1

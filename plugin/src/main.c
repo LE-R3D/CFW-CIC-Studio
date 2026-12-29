@@ -104,10 +104,14 @@ static void save(void)
 }
 
 /* The import and the way back to the usual screens. The file is checked before anything changes. */
-static void change_screens(int import)
+static void change_screens(int command,unsigned set)
 {
  N57Model *m=&bmw.m;static N57Screens fresh;unsigned line=0,i;int rc=0;
- if(!import){
+ if(command==N57_CMD_SET){
+  if(set==m->set)return;
+  rc=n57_screens_choose(set);if(!rc && n57_screens_load(&screens,&line))memset(&screens,0,sizeof screens);
+  strcpy(m->screens_note,rc?"no se pudo guardar":""); /* the personal warnings stay as they are */
+ }else if(command==N57_CMD_STOCK){
   rc=n57_screens_reset();if(!rc && n57_screens_load(&screens,&line))memset(&screens,0,sizeof screens);
   strcpy(m->screens_note,rc?"no se pudo guardar":"pantallas de serie");
  }else {
@@ -120,7 +124,9 @@ static void change_screens(int import)
    if(screens.alerts)save();
   }
  }
- cfw_log("screens: %s",m->screens_note);
+ m->set=n57_screens_set(&m->imported);
+ cfw_log("screens: set %u %s",m->set,m->screens_note);
+ if(!n57_setting_visible(m,m->selected) && m->page==N57_SETTINGS)m->selected=13;
  m->screens_serial++;
  if(m->page>=N57_PAGES)m->page=N57_SETTINGS;
 }
@@ -293,7 +299,9 @@ static void select_row(int row)
   unsigned action;
   if(row>=(int)N57_BMW_ROWS)return;
   action=painted[row].action;
-  if(action==N57_BMW_IMPORT || action==N57_BMW_STOCK)change_screens(action==N57_BMW_IMPORT);
+  if(action==N57_BMW_IMPORT)change_screens(N57_CMD_IMPORT,0);
+  else if(action==N57_BMW_STOCK)change_screens(N57_CMD_STOCK,0);
+  else if(action==N57_BMW_SET)change_screens(N57_CMD_SET,painted[row].arg);
   else if(n57_bmw_select(&bmw,action,painted[row].arg))save();
   if(action==N57_BMW_LOG)options(1);
   show_page(0);
@@ -392,7 +400,7 @@ static int key(const CicFwKeyEventV1 *k)
   }
  }
  if(command==N57_CMD_EXIT)cfw_hmi_fullscreen(0);
- else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK)change_screens(command==N57_CMD_IMPORT);
+ else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK || command==N57_CMD_SET)change_screens(command,(m->set+1u)%(2u+!!m->imported));
  else if(command!=N57_CMD_NONE)n57_client_command(m,&bmw.client,command);
  if(cv!=m->units_cv || night!=m->night || eco!=m->eco || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
     memcmp(limits,m->limits,sizeof limits))save();
@@ -447,7 +455,7 @@ static int start(void)
  unsigned line=0;int rc=n57_screens_load(&screens,&line);
  if(rc>0)cfw_log("screens: line %u, %s",line,n57_screens_error(rc));
  view=LIST;shown=0;perf_reset();memset(&nav,0,sizeof nav);
- bmw.m.screens=&screens;n57_bmw_reset(&bmw);show_list();
+ bmw.m.set=n57_screens_set(&bmw.m.imported);bmw.m.screens=&screens;n57_bmw_reset(&bmw);show_list();
  return 0;
 }
 static void stop(void){stop_reading();}

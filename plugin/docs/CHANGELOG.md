@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.12 · experimental
+
+- **Two sets of screens come with the app**, M Sport blue (`screens.txt`, the first one shown) and M Sport amber (`screens-2.txt`), instead of
+  the Carbone cockpit. **Settings > Screens** changes between them and the imported file, if there is one, at once and also from the
+  graphic view. The choice is kept in `screens-set.txt`; the imported file and the personal warnings stay as they are. After an
+  update, an imported file goes on being the one in use. "Back to the standard screens" is only offered while there is an imported file.
+- **The rev bar blinks in the red zone**, about three times a second: shift lights and bars of `rpm`, with a theme, a `#CIC1` style or
+  neither, and the bar of the Driving page. The red zone starts at `z2`; without zones, at 86 % of the scale with a theme and at 85 %
+  otherwise, where the red cells start. Only the bar is drawn again.
+
 ## 0.9.11 · experimental
 
 Less work for the CIC. The pages look the same, pixel by pixel. Instructions a second in the SH4 simulation, with moving needles:

@@ -10,6 +10,7 @@ typedef struct {
  lv_obj_t *value,*bar,*gauge,*chart,*seg[24];
  lv_meter_indicator_t *needle;lv_chart_series_t *series[3];const lv_font_t *font;
  float min,max,scale,needle_at;int cached,decimals; /* in the unit on screen; scale: integers of the dial per unit */
+ unsigned red; /* a rev bar in its red zone: it blinks */
  unsigned segments,lit,drawn,every,split; /* split: the unit has its own label */
  lv_obj_t *name;const lv_font_t *name_font[2];const char *names[2];float back_from;int back,zero,name_y; /* torque and power below zero (s2_theme.h) */
 } N57UserUi;
@@ -28,7 +29,7 @@ typedef struct {
  lv_obj_t *bars[N57_SIGNALS]; /* level bars of the Driving presentations */
  float bar_min[N57_SIGNALS],bar_max[N57_SIGNALS];
  lv_obj_t *seg[24]; /* RPM shift lights */
- unsigned seg_count,seg_lit;
+ unsigned seg_count,seg_lit,seg_red;
  unsigned page,detail_id;int width,height;
  unsigned long key,chart_key; /* rebuild / chart refresh only when these change */
  int needle_value[2];

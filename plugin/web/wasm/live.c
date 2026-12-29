@@ -23,7 +23,7 @@ int live_open(int width)
  lv_disp_drv_init(&driver);driver.hor_res=(lv_coord_t)width;driver.ver_res=480;
  driver.flush_cb=flush;driver.draw_buf=&buffer;driver.direct_mode=1;driver.monitor_cb=measure;
  display=lv_disp_drv_register(&driver);
- if(!built){n57_init(&model,1);strcpy(model.identity,"DDE / D73N57B0");built=1;}
+ if(!built){n57_init(&model,1);strcpy(model.identity,"DDE / D73N57B0");model.set=2;model.imported=1;built=1;}
  return display?n57_ui_init(&ui,width,480):-1;
 }
 char *live_text(void){return text;}
@@ -83,6 +83,8 @@ void live_drive(unsigned now)
 {
  unsigned i;double wave=0.5+0.35*sin((double)(now%20000u)/3183.1);
  model.demo=1;n57_demo(&model,now);
+ /* up to the red zone, where the rev bar blinks */
+ n57_sample(&model,N57_RPM,800+1.2*(model.sample[N57_RPM].value-800),model.sample[N57_RPM].stamp,model.sample[N57_RPM].source);
  if(coast)n57_sample(&model,N57_TORQUE,-0.2*coast,model.sample[N57_RPM].stamp,model.sample[N57_RPM].source);
  for(i=0;i<N57_BOOST;i++)if(!(model.available>>i&1u))model.sample[i].quality=N57_MISSING;
   else if(!n57_valid(&model,i,now))

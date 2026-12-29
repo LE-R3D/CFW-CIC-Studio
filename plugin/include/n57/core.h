@@ -2,11 +2,11 @@
 #define N57_CORE_H
 #include <stddef.h>
 #include <stdint.h>
-#define N57_VERSION "0.9.11"
+#define N57_VERSION "0.9.12"
 #define N57_HISTORY 301
 #define N57_PAGES 5
 #define N57_LAYOUTS 4 /* Driving page: gauges, digital, bars, minimal */
-#define N57_SETTINGS_ITEMS 13
+#define N57_SETTINGS_ITEMS 14
 #define N57_WIRE_MAX 192
 enum N57Signal {
  N57_RPM, N57_COOLANT, N57_OIL, N57_MAP, N57_BARO, N57_TORQUE,
@@ -38,7 +38,7 @@ enum N57Quality { N57_MISSING, N57_VALID, N57_REJECTED };
 enum N57Source { N57_DIAG=1, N57_CIC=2, N57_DEMO=3 };
 enum N57Page { N57_DRIVE, N57_ENGINE, N57_DPF, N57_CHARTS, N57_SETTINGS };
 enum N57Command { N57_CMD_NONE, N57_CMD_EXIT, N57_CMD_LOG, N57_CMD_EXPORT,
-                  N57_CMD_IMPORT, N57_CMD_STOCK }; /* screens file: take the one on the USB drive, back to the usual pages */
+                  N57_CMD_IMPORT, N57_CMD_STOCK, N57_CMD_SET }; /* screens file: take the one on the USB drive, back to the usual pages */
 struct N57Screens;
 typedef struct { const char *name, *unit; double min, max; uint32_t ttl; } N57Definition;
 typedef struct { double value; uint32_t stamp; unsigned source, quality; } N57Sample;
@@ -62,6 +62,7 @@ typedef struct {
  unsigned favorites[3], favorite_slot, units_cv, logging, log_error, layout;
  unsigned night; /* the night look of a theme, chosen in Settings */
  unsigned eco; /* at most 30 pictures a second, chosen in Settings */
+ unsigned set, imported; /* screens in use: 0 and 1 come with the app, 2 is the imported file; imported: there is one */
  double limits[3]; /* Personal upper limits: coolant C, oil C, relative boost bar. 0=off. */
  uint32_t history_stamp;
  double peaks[N57_SIGNALS];
@@ -81,6 +82,7 @@ void n57_tick(N57Model *m, uint32_t now);
 void n57_demo(N57Model *m, uint32_t now);
 int n57_key(N57Model *m, unsigned key, unsigned steps, unsigned pressed);
 void n57_available(N57Model *m,N57Mask mask);
+extern const char *const n57_set_name[3]; /* of N57Model.set */
 unsigned n57_setting_visible(const N57Model *m,unsigned index);
 unsigned n57_visible(const N57Model *m,unsigned page);
 /* Pages of the graphic view from left to right, visible or not. Returns how many. */

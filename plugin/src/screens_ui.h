@@ -14,6 +14,14 @@ static void usual_range(const N57Model *m,const N57Widget *w,float *min,float *m
  else if(id==N57_TORQUE)*max=800;
  else if(id==N57_LAMBDA1 || id==N57_LAMBDA2)*max=2;
 }
+/* What a bar shows: nothing for a moment when it is the one of the engine speed and in the red zone (usual: where that
+ * starts, as a part of the scale, in a file that gives no zones). */
+static float blink(const N57Model *m,const N57Widget *w,N57UserUi *s,int valid,float part,float usual,uint32_t now)
+{
+ float from=w->zoned?((float)shown(m,w->signal[0],w->zone[1])-s->min)/(s->max-s->min):usual;
+ if(w->signal[0]!=N57_RPM || (w->kind!=N57_W_SHIFT && w->kind!=N57_W_BAR))return part;
+ return red_out(&s->red,valid?part:-1.0f,from,now)?0:part;
+}
 static unsigned tint(const N57Widget *w){return w->colored?w->color:accent(w->signal[0]);}
 static lv_obj_t *raw_label(lv_obj_t *p,const char *s,int x,int y,int w,const lv_font_t *font,unsigned color)
 {
@@ -236,6 +244,7 @@ static void user_update(N57Ui *u,const N57Model *m,uint32_t now)
    set_color(s->value,!valid?MUTED:w->style.active?w->style.digits:w->colored?w->color:id==N57_POWER?HOT:TEXT);
    put_value(s->value,s->font,b);
   }
+  part=blink(m,w,s,valid,part,0.85f,now);
   if(st_tracks[i].o)st_track_move(st_tracks+i,valid,part);
   if(w->style.active && s->bar){
    int slot=(int)(part*32.0f);
