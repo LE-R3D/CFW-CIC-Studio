@@ -1,7 +1,7 @@
 /* Synthetic replies only. A test failure precedes any unrecognized read. */
 #include <assert.h>
 #include "../src/s2_vehicle.h"
-static unsigned counts,unknown,bad_quality,fault;
+static unsigned dsc=0xf1620,counts,unknown,bad_quality,fault;
 static uint32_t now;
 uint32_t cfw_time_ms(void){return now;}
 void cfw_log(const char *f,...){(void)f;}
@@ -11,12 +11,12 @@ int cfw_car_query(unsigned ecu,const CfwCarStep *steps,unsigned count,uint32_t a
 {
  const uint8_t *q=steps->bytes;unsigned id;
  ++counts;
- assert(count==1&&steps->size==3&&q[0]==0x22&&!age&&timeout==350);
+ assert(count==1&&steps->size==3&&q[0]==0x22&&!age&&timeout==(q[1]==0xf1?1000:350));
  assert(ecu==0x19||ecu==0x29);
  r->bytes[0]=0x62;r->bytes[1]=q[1];r->bytes[2]=q[2];r->cached=0;
  if(fault)return fault==1?-1:2;
  if(q[1]==0xf1&&q[2]==0x50){
-  id=unknown?0xaaaaaa:(ecu==0x29?0xf1620:0xf1480);
+  id=unknown?0xaaaaaa:(ecu==0x29?dsc:0xf1480);
   r->bytes[3]=id>>16;r->bytes[4]=id>>8;r->bytes[5]=id;r->size=6;return 0;
  }
  assert(!unknown);
@@ -39,6 +39,7 @@ int main(void)
  for(i=0;i<4;i++)step(&s,650,1);
  assert(s.d.mask==15&&s.d.mode==1&&s.d.target==92&&s.d.actual==92&&s.d.protection==1);
  s2_report(&s.d,packet);assert(!strncmp(packet,"N57/1 DRV 15 ",13));
+ {S2Reader f={0};dsc=0xf1060;step(&f,0,0);step(&f,400,1);step(&f,650,1);step(&f,650,1);assert(f.known[0] && (f.d.mask&1) && f.d.dsc==0xf1060);dsc=0xf1620;} /* F10, F11 */
  bad_quality=1;
  for(i=0;i<4;i++)step(&s,650,1);
  assert(s.d.mask==8);

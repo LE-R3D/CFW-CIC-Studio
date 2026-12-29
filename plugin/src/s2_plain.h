@@ -100,7 +100,9 @@ static void tp_gauge(int k,int cx,int cy,int r,int div,float z2)
 /* at: 0..1, or -1 without a value. */
 static void tp_turn(int k,float at)
 {
- TpDial *d=tp_dial+k;int v=at<0?0:(int)(at*1000.0f+0.5f),i;
+ TpDial *d=tp_dial+k;int v,i;
+ if(at<0)at=at<-1.5f?-1:0; /* below zero the needle rests; the word and the figure tell it */
+ v=at<0?0:(int)(at*1000.0f+0.5f);
  for(i=0;i<d->n;i++){
   int from=i*1000/d->n+1,to=(i+1)*1000/d->n-1,end=v<from?from:v<to?v:to;
   if(end==d->end[i])continue;

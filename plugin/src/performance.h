@@ -9,6 +9,8 @@
 #include <string.h>
 #define PERF_G 9.80665
 #define PERF_GAP 3000u
+#define PERF_HOLD_MS 250u    /* a steady speed is taken to have lasted until then */
+#define PERF_HELD 6.0        /* km/h: greatest first step after a silence */
 #define PERF_RANGES 8u
 #define PERF_HISTORY 64u
 static const unsigned perf_limits[PERF_RANGES][2]={
@@ -48,10 +50,11 @@ static PerfSample perf_back(unsigned back)
 {
  return drive_perf.samples[(drive_perf.head+PERF_HISTORY-1u-back)%PERF_HISTORY];
 }
+/* The CIC may report the speed only when it changes. Without news the last one is kept, but it no longer accelerates. */
 static void perf_expire(uint32_t now)
 {
  PerfSession *p=&drive_perf;
- if(p->count && (uint32_t)(now-perf_back(0).ms)>PERF_GAP)perf_pause();
+ if(p->count && (uint32_t)(now-perf_back(0).ms)>PERF_GAP)p->have_accel=0;
  if(p->confirm && (uint32_t)(now-p->confirm_ms)>5000u)p->confirm=0;
 }
 /* Compare the current speed with a linearly interpolated value 500 ms ago.
@@ -126,23 +129,35 @@ static void perf_attempt(unsigned index,PerfSample prev,PerfSample cur)
  if(!score->runs || score->last.sec<score->best.sec)score->best=score->last;
  if(score->runs<999999u)score->runs++;
 }
+static void perf_take(PerfSample cur)
+{
+ PerfSession *p=&drive_perf;
+ unsigned i;
+ if(p->count)for(i=0;i<PERF_RANGES;i++)perf_attempt(i,perf_back(0),cur);
+ p->samples[p->head]=cur;
+ p->head=(p->head+1u)%PERF_HISTORY;
+ if(p->count<PERF_HISTORY)p->count++;
+}
 static void perf_feed(uint32_t now,double speed)
 {
  PerfSession *p=&drive_perf;
- PerfSample cur,prev;
- unsigned i;
+ PerfSample cur;
  if(!(speed>=0.0 && speed<=400.0)){perf_pause();return;}
  perf_expire(now);
  if(speed>0)p->confirm=0;
  cur.ms=now;cur.speed=speed;
  if(p->count){
-  prev=perf_back(0);
-  if((uint32_t)(now-prev.ms)<10u)return; /* cap accepted reports at 100 Hz */
-  for(i=0;i<PERF_RANGES;i++)perf_attempt(i,prev,cur);
+  PerfSample held=perf_back(0);
+  uint32_t gap=now-held.ms;
+  if(gap<10u)return; /* cap accepted reports at 100 Hz */
+  if(gap>PERF_GAP){
+   /* A small step after a long silence: the speed was steady until shortly before. A greater one: reports were lost. */
+   double step=speed-held.speed;
+   if(step>PERF_HELD || step<-PERF_HELD)perf_pause();
+   else {held.ms=now-PERF_HOLD_MS;perf_take(held);}
+  }
  }
- p->samples[p->head]=cur;
- p->head=(p->head+1u)%PERF_HISTORY;
- if(p->count<PERF_HISTORY)p->count++;
+ perf_take(cur);
  perf_acceleration(cur);
 }
 #endif

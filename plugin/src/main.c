@@ -14,6 +14,8 @@
 #define KEEP_MS 20000u    /* back in the list, the engine stays connected for the next page */
 #define PAINT_MS 500u     /* BMW rows */
 #define FRAME_MS 33u      /* graphic view; needle easing runs at this rate */
+#define FAST_MS 19u       /* the same, while drawing takes little: every turn of CFW, which comes about each 20 ms */
+#define FAST_DRAW_MS 6u
 #define PAGE_MS 300u      /* what to read is repeated: the queue may have been full */
 #define EASE_OFF_MS 40u   /* average frame above this: needles jump to each value */
 #define EASE_ON_MS 25u
@@ -363,7 +365,6 @@ static int key(const CicFwKeyEventV1 *k)
   }
   command=N57_CMD_NONE;
  }else command=n57_key(m,k->key,k->steps,k->pressed);
- if(oldpanel==5 && s2_current(m)!=5)perf_pause();
  if(bank!=m->secondary){n57_client_bank(m);memset(&m->drive,0,sizeof m->drive);}
  if(k->pressed && command!=N57_CMD_EXIT){
   uint32_t now=cfw_time_ms();
@@ -382,8 +383,10 @@ static int key(const CicFwKeyEventV1 *k)
 }
 static void draw(uint32_t now,uint32_t elapsed)
 {
+ static unsigned baked,pace=FRAME_MS;
  uint32_t span=now-perf.since;
  /* CFW rests after a frame as long as it took, sending it to the screen included. */
+ if(perf.drew && baked)perf.drew=baked=0;
  if(perf.drew){unsigned ms=elapsed/2u;perf.ms+=ms;if(ms>perf.most)perf.most=ms;perf.drew=0;}
  n57_tick(&bmw.m,now);
  if(s2_current(&bmw.m)==5)s2_results(&bmw.m,now);
@@ -392,10 +395,15 @@ static void draw(uint32_t now,uint32_t elapsed)
   if(lv_timer_ready && d && d->refr_timer)lv_timer_ready(d->refr_timer);
   if(ui.page==bmw.m.page){nav.pending=0;nav.merged++;}
  }
- if((uint32_t)(now-frame_ms)>=FRAME_MS){
-  unsigned painted=ui.painted;
+ if((uint32_t)(now-frame_ms)>=pace){
+  static unsigned slow;unsigned painted=ui.painted,ms;
   n57_ui_update(&ui,&bmw.m,now);frame_ms=now;
-  if(painted!=ui.painted)cfw_log("theme: page=%u painted=%u ms=%u kB=%u",bmw.m.page,ui.painted,(unsigned)(cfw_time_ms()-now),ui.painted_kb);
+  ms=(unsigned)(cfw_time_ms()-now);if(ms>slow)slow=ms;
+  /* slowest: the longest step since the previous page was ready */
+  if(painted!=ui.painted){cfw_log("theme: page=%u painted=%u slowest=%u kB=%u",bmw.m.page,ui.painted,slow,ui.painted_kb);slow=0;}
+  /* Drawn now and not when the timer of LVGL comes round, up to a turn later. Nothing changed: nothing is drawn. */
+  {lv_disp_t *d=lv_disp_get_default();if(lv_timer_ready && d && d->refr_timer)lv_timer_ready(d->refr_timer);}
+  baked=ms>=EASE_ON_MS; /* painting a decoration says nothing about how fast the needles are drawn */
  }
  if(span>=5000u){
   unsigned mean=perf.frames?perf.ms/perf.frames:0,ease=ui.ease;
@@ -405,6 +413,7 @@ static void draw(uint32_t now,uint32_t elapsed)
   }
   n57_ui_fps(&ui,perf.frames*10000u/span);
   /* Gliding needles repaint the gauges every frame: drop them while frames are slow. */
+  if(perf.frames>10u)pace=mean<=FAST_DRAW_MS?FAST_MS:FRAME_MS;
   if(mean>EASE_OFF_MS)ui.ease=0;else if(mean<EASE_ON_MS)ui.ease=1;
   cfw_log("perf: fps=%u.%u draw=%u max=%u kpx=%u easing=%u",perf.frames*1000u/span,perf.frames*10000u/span%10u,
           mean,perf.most,perf.frames?perf.kpx/perf.frames:0,ui.ease);
@@ -439,16 +448,17 @@ static void tick(uint32_t elapsed)
 /* Position for CSV only. The optional performance page consumes speed events locally. */
 static void data(uint32_t id,const uint8_t *bytes,unsigned size)
 {
- static int told;char packet[N57_WIRE_MAX];int32_t lat,lon;double speed;
+ static int told;char packet[N57_WIRE_MAX],raw[36]="";int32_t lat,lon;double speed;unsigned i;
  if(id==230u){
   if(n57_place_position(bytes,size,&lat,&lon))return; /* also right after the start of the CIC */
   snprintf(packet,sizeof packet,"N57/1 POS %ld %ld",(long)lat,(long)lon);
  }else if(id==231u){
   int bad=n57_place_speed(bytes,size,&speed);
-  if(!told && size>=6u){ /* the format of the speed was never seen in a car */
-   told=1;cfw_log("speed: %u bytes %02X%02X%02X%02X%02X%02X %s",size,bytes[0],bytes[1],bytes[2],bytes[3],bytes[4],bytes[5],bad?"unknown":"ok");
+  if(!told && size>=4u){ /* to compare with the car */
+   told=1;for(i=0;i<size && i<16u;i++)sprintf(raw+i*2,"%02X",bytes[i]);
+   cfw_log("speed: %u bytes %s %s",size,raw,bad?"unknown":"ok");
   }
-  if(shown && (view==PERFORMANCE || (view==GRAPHIC && s2_current(&bmw.m)==5))){
+  if(shown && (view==PERFORMANCE || view==GRAPHIC)){ /* on any page: the run is there when the timing page is opened */
    if(bad)perf_pause();else perf_feed(cfw_time_ms(),speed);
   }
   if(bad)return;

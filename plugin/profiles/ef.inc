@@ -858,7 +858,11 @@ static const char ef_D70BX7A0[] =
  "job 24 STATUS_LESEN 225593 625593\n"
  "value 22 24 3 2 0 0 0.003052 -100\n"
  "job 25 STATUS_LESEN 225594 625594\n"
- "value 23 25 3 2 0 0 0.003052 -100\n";
+ "value 23 25 3 2 0 0 0.003052 -100\n"
+ "job 26 STATUS_LESEN 225595 625595\n"
+ "value 24 26 3 2 0 0 0.003052 -100\n"
+ "job 27 STATUS_LESEN 225596 625596\n"
+ "value 25 27 3 2 0 0 0.003052 -100\n";
 static const char ef_D70N47A0[] =
  "N57PROFILE 3\n"
  "name D70N47A0\n"
@@ -1305,7 +1309,11 @@ static const char ef_D72N47A0[] =
  "job 24 STATUS_LESEN 225593 625593\n"
  "value 22 24 3 2 0 0 0.003052 -100\n"
  "job 25 STATUS_LESEN 225594 625594\n"
- "value 23 25 3 2 0 0 0.003052 -100\n";
+ "value 23 25 3 2 0 0 0.003052 -100\n"
+ "job 26 STATUS_LESEN 225595 625595\n"
+ "value 24 26 3 2 0 0 0.003052 -100\n"
+ "job 27 STATUS_LESEN 225596 625596\n"
+ "value 25 27 3 2 0 0 0.003052 -100\n";
 static const char ef_D72N47B0[] =
  "N57PROFILE 3\n"
  "name D72N47B0\n"
@@ -1798,7 +1806,11 @@ static const char ef_D73N57E0[] =
  "job 24 STATUS_LESEN 225593 625593\n"
  "value 22 24 3 2 0 0 0.003052 -100\n"
  "job 25 STATUS_LESEN 225594 625594\n"
- "value 23 25 3 2 0 0 0.003052 -100\n";
+ "value 23 25 3 2 0 0 0.003052 -100\n"
+ "job 26 STATUS_LESEN 225595 625595\n"
+ "value 24 26 3 2 0 0 0.003052 -100\n"
+ "job 27 STATUS_LESEN 225596 625596\n"
+ "value 25 27 3 2 0 0 0.003052 -100\n";
 static const char ef_D75BX7A0[] =
  "N57PROFILE 2\n"
  "name D75BX7A0\n"
@@ -1883,7 +1895,11 @@ static const char ef_D75BX7A0[] =
  "job 24 STATUS_LESEN 225593 625593\n"
  "value 22 24 3 2 0 0 0.003052 -100\n"
  "job 25 STATUS_LESEN 225594 625594\n"
- "value 23 25 3 2 0 0 0.003052 -100\n";
+ "value 23 25 3 2 0 0 0.003052 -100\n"
+ "job 26 STATUS_LESEN 225595 625595\n"
+ "value 24 26 3 2 0 0 0.003052 -100\n"
+ "job 27 STATUS_LESEN 225596 625596\n"
+ "value 25 27 3 2 0 0 0.003052 -100\n";
 static const char ef_DDE50K47[] =
  "N57PROFILE 3\n"
  "name DDE50K47\n"

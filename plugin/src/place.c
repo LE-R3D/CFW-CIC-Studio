@@ -32,7 +32,10 @@ int n57_place_position(const unsigned char *b,unsigned size,int32_t *lat,int32_t
 int n57_place_speed(const unsigned char *b,unsigned size,double *kmh)
 {
  char text[40];double v;int used=0;
- if(!text_of(b,size,text)){if(sscanf(text,"%lf%n",&v,&used)!=1 || text[used])return -1;}
+ if(size==8 && !b[0] && !b[1] && !b[2] && b[3]==231){ /* the number of the model, 231, and the value: as josemalm32/cic-xdrive reads it on cars */
+  v=(double)((unsigned long)b[4]<<24|(unsigned long)b[5]<<16|(unsigned long)b[6]<<8|b[7]);
+ }else if(size==4)v=(double)((unsigned long)b[0]<<24|(unsigned long)b[1]<<16|(unsigned long)b[2]<<8|b[3]);
+ else if(!text_of(b,size,text)){if(sscanf(text,"%lf%n",&v,&used)!=1 || text[used])return -1;}
  else if(size==6)v=(double)((unsigned long)b[2]<<24|(unsigned long)b[3]<<16|(unsigned long)b[4]<<8|b[5]); /* as mmi.language */
  else return -1;
  if(!(v>=0 && v<=400))return -1;

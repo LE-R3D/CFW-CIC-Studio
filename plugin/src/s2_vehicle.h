@@ -11,7 +11,8 @@
 #include <string.h>
 #define S2_WATCH (1ULL<<62)
 #define S2_REPLY_MS 350u
-typedef struct {unsigned target;unsigned char ask[3],prefix[3];unsigned ids,id[5];} S2Unit;
+#define S2_IDENT_MS 1000u    /* the first answer of a unit may take longer, as for the engine */
+typedef struct {unsigned target;unsigned char ask[3],prefix[3];unsigned ids,id[6];} S2Unit;
 typedef struct {
  unsigned unit;unsigned char ask[3],prefix[3];
  unsigned size,offset,width,mask;int add;unsigned top; /* top: greatest accepted value, 0 = any */
@@ -21,6 +22,7 @@ typedef struct {
 typedef struct {
  S2Drive d; unsigned open,next,known[2],blocked[2],failed[2],slot;
  uint32_t first,last,identity[2],attempt[2],request;
+ unsigned told[2];         /* index + 1 in the log */
  N57Session link[2];
 } S2Reader;
 static int s2_id_allowed(unsigned k,unsigned x)
@@ -43,8 +45,8 @@ static int s2_query(S2Reader *s,unsigned k,const unsigned char ask[3],const unsi
  if(!link->opened){
   n57_session_init(link);
   if(n57_session_open_car(link,s2_unit[k].target))return 0;
-  link->response_ms=S2_REPLY_MS;
  }
+ link->response_ms=ask==s2_unit[k].ask?S2_IDENT_MS:S2_REPLY_MS;
  return !n57_session_query(link,ask,3,prefix,3,r);
 }
 /* The value of a complete reply. 0 = wrong size, quality or range. */
@@ -75,6 +77,10 @@ static int s2_read_one(S2Reader *s,uint32_t now)
   index=ok && r.size==6?
    (unsigned)r.bytes[3]*65536u+(unsigned)r.bytes[4]*256u+r.bytes[5]:0u;
   if(k)s->d.vtg=index;else s->d.dsc=index;
+  if(s->told[k]!=index+1u){
+   s->told[k]=index+1u;
+   cfw_log("xdrive: %s index=%06X %s",k?"VTG":"DSC",index,!index?ok?"not understood":"no answer":s2_id_allowed(k,index)?"known":"not in the list");
+  }
   if(s2_id_allowed(k,index)){
    s->identity[k]=s->last;s->known[k]=1;s->blocked[k]=s->failed[k]=0;
   }

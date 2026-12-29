@@ -37,7 +37,7 @@ def parse(text):
         elif word=='ecu':
             if int(a[0])!=len(ecus) or not re.fullmatch('[A-Z]{1,8}',a[2]):raise ValueError(line)
             ids=[int(x,16) for x in a[5:] if re.fullmatch('[0-9A-F]{6}',x)]
-            if not 0<len(ids)==len(a)-5<=5:raise ValueError(line)
+            if not 0<len(ids)==len(a)-5<=6:raise ValueError(line)
             ecus.append((octets(a[1],1)[0],a[2],*pair(a[3],a[4]),ids))
         elif word=='read':
             if int(a[0])!=len(reads) or not 0<=int(a[1])<len(ecus) or not 4<=int(a[5])<=64:raise ValueError(line)

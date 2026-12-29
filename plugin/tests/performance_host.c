@@ -36,7 +36,7 @@ int main(void)
  assert(p->scores[4].runs==2);
  CLOSE(p->scores[4].last.sec,5);CLOSE(p->scores[4].best.sec,4);
  CLOSE(p->scores[0].last.sec,6);CLOSE(p->scores[0].best.sec,5);
- perf_expire(32001);assert(!p->count && !p->have_accel && p->scores[4].runs==2);
+ perf_expire(32001);assert(p->count && !p->have_accel && p->scores[4].runs==2);
  perf_reset();
  perf_feed(0,115);perf_feed(1000,90);perf_feed(2000,65);perf_feed(3000,40);
  perf_feed(4000,15);perf_feed(4600,0);
@@ -60,6 +60,14 @@ int main(void)
  perf_reset();for(i=0;i<=2500;i++)perf_feed(10*i,0.04*i);
  /* At 100 Hz, 0 to 3 km/h is treated as rest for 0.75 s. */
  CLOSE(p->scores[0].last.sec,25.0-0.75);CLOSE(p->accel,4.0/3.6);
+ /* Speed reported only when it changes: a stop of a minute, then a launch; steady at 80, then to 120. */
+ perf_reset();perf_feed(0,0);
+ for(i=1;i<=50;i++)perf_feed(60000+i*100u,2.0*i);
+ assert(p->scores[0].runs==1 && fabs(p->scores[0].last.sec-5)<0.15);
+ perf_reset();perf_feed(0,80);
+ for(i=1;i<=40;i++)perf_feed(20000+i*100u,80+i);
+ assert(p->scores[2].runs==1 && fabs(p->scores[2].last.sec-4)<0.3);
+ perf_reset();perf_feed(0,0);perf_feed(5000,60);perf_feed(5500,110);assert(!p->scores[0].runs); /* reports were lost */
  puts("8 ranges, g, distance, interpolation, invalid reports, gaps, resets, rollover OK");
  return 0;
 }

@@ -59,6 +59,9 @@ void live_night(int on){model.night=on!=0;}
 /* 0..1000: every value of the page of the file at that part of its scale. -1: as the drive says. */
 static int level=-1;
 void live_level(int part){level=part;}
+/* 0..1000: the car drives the engine, up to -200 Nm. */
+static int coast;
+void live_coast(int part){coast=part;}
 static void even(void)
 {
  unsigned i,k;
@@ -66,7 +69,7 @@ static void even(void)
  for(i=0;i<ui.user->count;i++){
   const N57Widget *w=ui.user->widget+i;N57Sample *s;double unit,at;
   if(w->kind==N57_W_TEXT || w->kind==N57_W_CHART)continue;
-  k=w->signal[0];s=&model.sample[k];if(k==N57_REGEN || !(model.available>>k&1u))continue;
+  k=w->signal[0];s=&model.sample[k];if(k==N57_REGEN || (coast && (k==N57_TORQUE || k==N57_POWER)) || !(model.available>>k&1u))continue;
   at=(double)ui.widget[i].min+((double)ui.widget[i].max-(double)ui.widget[i].min)*level/1000.0;
   s->value=1;unit=n57_display_value(&model,k);s->value=unit>0?at/unit:at;
  }
@@ -77,6 +80,7 @@ void live_drive(unsigned now)
 {
  unsigned i;double wave=0.5+0.35*sin((double)(now%20000u)/3183.1);
  model.demo=1;n57_demo(&model,now);
+ if(coast)n57_sample(&model,N57_TORQUE,-0.2*coast,model.sample[N57_RPM].stamp,model.sample[N57_RPM].source);
  for(i=0;i<N57_BOOST;i++)if(!(model.available>>i&1u))model.sample[i].quality=N57_MISSING;
   else if(!n57_valid(&model,i,now))
    n57_sample(&model,i,n57_definition[i].min+(n57_definition[i].max-n57_definition[i].min)*wave,now,N57_DEMO);

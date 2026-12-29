@@ -8,6 +8,7 @@ static void demo(N57Model *m,uint32_t now)
 {
  unsigned i;
  n57_demo(m,now);
+ if(getenv("S2_BACK"))n57_sample(m,N57_TORQUE,atof(getenv("S2_BACK"))*(0.75+0.25*((now/100)%5)/4.0),m->sample[N57_RPM].stamp,m->sample[N57_RPM].source); /* the car drives the engine */
  if(!getenv("S2_DRIVE"))return;
  m->drive.mode=1;m->drive.target=182;m->drive.actual=176;m->drive.mask=15;for(i=0;i<4;i++)m->drive.when[i]=now;
  m->timing[0]=5.92f;m->timing[1]=15.84f;m->timing[2]=2.94f;m->brake_g=-1.02f;

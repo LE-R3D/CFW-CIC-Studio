@@ -39,7 +39,7 @@ Host, build and SH4 emulation. **Nothing here was checked on a real CIC or in a 
 | Web preview against the same pages drawn by the PC test, with the headers of S2 in its hash | pass | n/a |
 | Package under `cic-studio-s2`, 95 profiles and files checked against the receipt | n/a | pass |
 
-`bash tests/verify_s2.sh --sh4` runs all of it. The xDrive requests come from cic-xdrive v0.8.2 and were not asked of a car from here.
+`bash tests/verify_s2.sh --sh4` runs all of it. The xDrive requests come from cic-xdrive v0.8.3 and were not asked of a car from here.
 The number of the French language (6) comes from josemalm32/bmw-cic-androidauto; the app logs the number the CIC gives.
 
 ## Studio 0.9.1-s2 · 2026-12-27

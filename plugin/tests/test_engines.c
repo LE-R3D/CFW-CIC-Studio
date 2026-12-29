@@ -42,6 +42,18 @@ int main(void)
  r.size=6;memcpy(r.bytes,"\x62\xf1\x50\x0f\x10\xa0",6);
  e=engine_lookup(&r,0x12);assert(e && e->diesel && !strcmp(e->name,"D73N57A0"));
  r.size--;assert(!engine_lookup(&r,0x12));
+
+ /* One definition for six and for four cylinders: all the corrections of an N57, only four of an N47. */
+ {
+  static const unsigned char id[2]={0xb8,0xb4};unsigned k,i,seen;
+  for(k=0;k<2;k++){
+   memset(&r,0,sizeof r);r.size=6;memcpy(r.bytes,"\x62\xf1\x50\x0f\x17",5);r.bytes[5]=id[k];
+   e=engine_lookup(&r,0x12);assert(e && !strcmp(e->name,"D73N57E0") && !strcmp(e->family,k?"N47":"N57"));
+   engine_ident_profile(&p,0x12,0);assert(engine_select(&p,&r,e));
+   for(i=seen=0;i<p.count;i++)if(p.reads[i].signal>=N57_CORR1 && p.reads[i].signal<=N57_CORR6)seen++;
+   assert(seen==6 && ((engine_signals(&p,e)&N57_RANGE(N57_CORR5,N57_CORR6+1))!=0)==!k);
+  }
+ }
  /* MSD81 (N54) with a diagnosis index newer than the 0000 in the group table */
  memset(&r,0,sizeof r);r.size=16;r.bytes[0]=0x5a;r.bytes[1]=0x80;r.bytes[10]=0x00;r.bytes[11]=0x12;
  r.bytes[12]=0x41;r.bytes[13]=0x31;

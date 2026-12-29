@@ -39,13 +39,16 @@ static void boost_ticks(lv_event_t *event)
   snprintf(d->text,16,"%.1f",value);
  }
 }
-/* Translated, in the characters that the LVGL fonts have. */
+/* s2_theme.h: a dressed page has a font with accents. */
+static const lv_font_t *page_font(const lv_font_t *f);
+static int page_accents(void);
+/* Translated, in the characters that the font of the page has. */
 static const char *shown_text(const char *s,char *out,size_t cap)
 {
  static const char *const plain[][2]={{"\xc3\xa9","e"},{"\xc3\xa8","e"},{"\xc3\xaa","e"},{"\xc3\xa0","a"},{"\xc3\xb4","o"},{"\xc3\x89","E"},{"\xc3\x80","A"}};
  char *p,*to;unsigned i;
  s=display_text(s,language,out,cap);
- if(language!=N57_FRENCH || s!=out)return s;
+ if(language!=N57_FRENCH || s!=out || page_accents())return s;
  for(p=to=out;*p;){
   for(i=0;i<sizeof plain/sizeof *plain && strncmp(p,plain[i][0],2);i++){}
   if(i<sizeof plain/sizeof *plain){*to++=plain[i][1][0];p+=2;}else *to++=*p++;
@@ -54,7 +57,9 @@ static const char *shown_text(const char *s,char *out,size_t cap)
 }
 static lv_obj_t *label(lv_obj_t *p,const char *s,int x,int y,int w,const lv_font_t *font,unsigned color)
 {
- char text[192];lv_obj_t *o=lv_label_create(p);lv_label_set_text(o,shown_text(s,text,sizeof text));lv_obj_set_pos(o,x,y);
+ char text[192];lv_obj_t *o=lv_label_create(p);lv_label_set_text(o,shown_text(s,text,sizeof text));
+ {const lv_font_t *own=page_font(font);y+=(font->line_height-own->line_height)/2;font=own;}
+ lv_obj_set_pos(o,x,y);
  lv_obj_set_width(o,w);lv_label_set_long_mode(o,LV_LABEL_LONG_CLIP);
  lv_obj_set_style_text_font(o,font,0);lv_obj_set_style_text_color(o,lv_color_hex(color),0);return o;
 }
@@ -75,7 +80,7 @@ static lv_obj_t *bar(lv_obj_t *p,int x,int y,int w,int h,unsigned color)
 static lv_obj_t *caps(lv_obj_t *o)
 {
  char t[128];const char *s=lv_label_get_text(o);size_t i;
- for(i=0;s[i] && i<sizeof t-1;i++)t[i]=(char)(s[i]>='a' && s[i]<='z'?s[i]-32:s[i]);
+ for(i=0;s[i] && i<sizeof t-1;i++){unsigned char c=(unsigned char)s[i],before=i?(unsigned char)s[i-1]:0;t[i]=(char)((c>='a' && c<='z') || (before==0xc3 && c>=0xa0 && c!=0xb7 && c!=0xbf)?c-32:c);}
  t[i]=0;
  lv_label_set_text(o,t);lv_obj_set_style_text_letter_space(o,1,0);return o;
 }

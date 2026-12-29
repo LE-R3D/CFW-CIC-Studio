@@ -101,7 +101,7 @@ static void test_performance(void)
  a->select(4);assert(strstr(row[9],"4.00 s"));a->select(4);
  assert(strstr(row[9],"5.00 s"));
  n=sent;run(500);assert(sent==n);
- run(3000);assert(at("Vitesse CIC indisponible")==0 && strstr(row[9],"5.00 s"));
+ run(3500);assert(at("Vitesse CIC   0.0 km/h")==0 && strstr(row[9],"5.00 s")); /* it may be sent only when it changes */
  report_speed(0);run(500);a->select(13);a->select(13);
  assert(at("100-0   --")==9 && at("Pic freinage  --")==3);
  run(1000);report_speed(60);a->data(231,invalid,sizeof invalid);run(500);

@@ -85,6 +85,7 @@ static void s2_set(lv_obj_t *o,const char *s){if(strcmp(lv_label_get_text(o),s))
 /* s2_theme.h: with a theme its own fonts and shades, otherwise as before. */
 static void th_show(lv_obj_t *o,const lv_font_t *font,unsigned rgb,char text[128]);
 static const char *th_accents(const char *s);
+static int th_dressed(void),th_rear(void);
 static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
 {
  static const char *const names[3][8][5]={
@@ -116,7 +117,7 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
  };
  const S2Drive *d=&m->drive;unsigned i,ok=0;
  const char *tag="";
- char val[4][128]={"--","--","--","--"};
+ char units[40],val[4][128]={"--","--","--","--"};
  if(id==0||id>8)return;
  if(u->panel_id!=id){
   s2_set(u->block[0],names[language][id-1][0]);
@@ -135,7 +136,11 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
   if(ok&2)snprintf(val[1],128,"%d Nm",d->target);
   if(ok&4)snprintf(val[2],128,"%d Nm",d->actual);
   if(ok&8)strcpy(val[3],d->protection?S2T(S2_ACTIVE):S2T(S2_INACTIVE));
-  tag=ok?S2T(S2_READ_ONLY):m->secondary?S2T(S2_SECONDARY):S2T(S2_NO_SIGNAL);
+  /* What is missing and why: the numbers of the units that answered tell whether the list has them. */
+  if(!m->secondary && (d->dsc || d->vtg) && !((ok&1) && ((ok&6) || (th_dressed() && th_rear()))))
+   {char a[8]="--",b[8]="--";if(d->dsc)snprintf(a,8,"%06X",d->dsc&0xffffffu);if(d->vtg)snprintf(b,8,"%06X",d->vtg&0xffffffu);
+    snprintf(units,sizeof units,"DSC %s   VTG %s",a,b);tag=units;}
+  else tag=ok?S2T(S2_READ_ONLY):m->secondary?S2T(S2_SECONDARY):S2T(S2_NO_SIGNAL);
  }else if(id==7){
   static const unsigned keys[]={N57_REGEN,N57_SOOT,N57_DPF_DIFF,N57_REGEN_DISTANCE};
   for(i=0;i<4;i++)if(n57_valid(m,keys[i],now))value_text(m,keys[i],0,val[i]);

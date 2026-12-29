@@ -11,7 +11,7 @@ fields, after it, is the look of the night. Older builds and Live Monitor read b
 | 1, 2 | weave, bezel | 0 or 1: woven carbon backdrop, metal rim on the dials |
 | 3 | glow | 0 to 100 percent |
 | 4 | ring | 5 to 34 percent of the radius |
-| 5 | needle | 0 wide tip with a shadow, 1 thin line |
+| 5 | needle | 0 wide tip with a shadow, 1 thin line. Since 0.9.7 also, for torque and power below zero on a scale that starts at zero, + 2 x (0 charge zone, 1 whole dial, 2 minus sign, 3 stay at zero) + 8 x colour (0 blue, 1 green, 2 accent, 3 white) |
 | 6 | driveline | 0 none, 1 xDrive with six cylinders (2, the saloon of earlier versions, too), drawn in the xDrive panel when it is at least 360 pixels wide. Since 0.9.6 also 16 to 31: 16 + engine (0 four, 1 six in line, 2 V8) + 4 for sDrive + 8 without the front axle values |
 | 7 to 30 | colours | RGB of top, bottom, low, middle, high, accent, light and metal of the driveline |
 

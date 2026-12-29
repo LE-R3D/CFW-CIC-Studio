@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.9.7 · experimental
+
+First version after a try on a car (F11, DDE 7.31).
+
+- **Cylinders 5 and 6** of the injector corrections are read on D73N57E0, D70BX7A0, D72N47A0 and D75BX7A0. Those definitions serve engines
+  of four and of six cylinders, and the generator had left them out for all. The requests (22 5595, 22 5596) and the scale are those of
+  D73N57A0, whose first four are the same. The N47 engines still show four.
+- **Timing page**: the speed that a CIC sends has eight bytes, the number of the model and the value, as in josemalm32/cic-xdrive. It was
+  read as text or refused, so nothing was ever timed. A speed that is reported only when it changes is taken as steady in between. The
+  timing goes on while any graphic page is in front.
+- **xDrive panel**: DSC 0F1060, the one of the F10 and F11, is read (cic-xdrive 0.8.3). When a unit is not in the list or does not answer,
+  the foot of the panel shows the diagnosis index of both, and the log says why.
+- **Torque and power below zero**, when the car drives the engine: a charge zone before zero, the whole dial in the colour of the charge,
+  the minus sign, or zero. Two bits more for the colour. All in the needle byte of the theme; 0 is the charge zone.
+- **Smoother**: the pages are painted ahead one element, or one band of it, per frame. In the SH4 simulation the longest wait goes from
+  107-247 ms per page to 11-21 ms, with the same pixels. Needles move by time and not by frame, only the rows near them are looked at,
+  and a picture is drawn in the same turn as its values.
+- Accents and the font of the theme in Settings and in the usual pages. Tyres and frames of the driveline are lighter.
+
 ## 0.9.6 · experimental
 
 - **The xDrive panel shows the driveline** instead of a car: chassis, engine, gearbox and axles from above, from a 3D model

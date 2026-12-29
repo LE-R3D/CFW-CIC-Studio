@@ -27,11 +27,13 @@ static int s2_assets(N57Screens *a,const char *s)
  }
  return 0;
 }
-/* #L3T and 7 bytes: style 0-2, weave 0-1, bezel 0-1, glow 0-100, ring 5-34, needle 0-1, driveline. Then 8 colours.
+/* #L3T and 7 bytes: style 0-2, weave 0-1, bezel 0-1, glow 0-100, ring 5-34, needle, driveline. Then 8 colours.
+ * needle: 0-1, plus 2 x what torque and power do below zero (0 a charge zone, 1 the whole dial, 2 the minus sign, 3 stay at zero),
+ * plus 8 x its colour (0 blue, 1 green, 2 the accent, 3 white).
  * #L3N, after it: the same for the night. */
 static int s3_theme(N57Screens *a,struct N57Theme *t,const char *s)
 {
- static const unsigned char low[]={0,0,0,0,5,0,0},high[]={2,1,1,100,34,1,31};
+ static const unsigned char low[]={0,0,0,0,5,0,0},high[]={2,1,1,100,34,31,31};
  unsigned char *field=&t->style;unsigned i,v;
  if(a->pages || a->lists || t->active || (t!=&a->theme && !a->theme.active))return N57_SCREENS_ORDER;
  if(strlen(s)!=5u+14u+48u)return N57_SCREENS_RANGE;

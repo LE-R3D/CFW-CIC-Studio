@@ -94,7 +94,9 @@ static unsigned engine_signals(const N57Profile *p,const EngineDef *e)
  unsigned i;N57Mask mask=0;
  for(i=0;i<p->count;i++)mask|=N57_BIT(p->reads[i].signal);
  /* Require filter-specific measurements, never just exhaust temperature. */
-mask&=~N57_EXPORT_MASK;
+ mask&=~N57_EXPORT_MASK;
+ /* One definition can serve engines of four and of six cylinders. */
+ if(e && !strcmp(e->family,"N47"))mask&=~N57_RANGE(N57_CORR5,N57_CORR6+1);
  if(p->no_dpf || !e || !e->diesel || !(mask & N57_FILTER_MASK))
   mask&=~N57_RANGE(N57_EGT,N57_PEDAL);
  return mask;
