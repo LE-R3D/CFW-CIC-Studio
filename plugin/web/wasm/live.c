@@ -56,6 +56,21 @@ void live_language(int language){model.spanish=language==1;model.french=language
 void live_page(unsigned page){model.page=page;}
 /* 1 = the night look of a file with a theme. */
 void live_night(int on){model.night=on!=0;}
+/* 0..1000: every value of the page of the file at that part of its scale. -1: as the drive says. */
+static int level=-1;
+void live_level(int part){level=part;}
+static void even(void)
+{
+ unsigned i,k;
+ if(level<0 || model.page<N57_PAGES || !ui.user)return;
+ for(i=0;i<ui.user->count;i++){
+  const N57Widget *w=ui.user->widget+i;N57Sample *s;double unit,at;
+  if(w->kind==N57_W_TEXT || w->kind==N57_W_CHART)continue;
+  k=w->signal[0];s=&model.sample[k];if(k==N57_REGEN || !(model.available>>k&1u))continue;
+  at=(double)ui.widget[i].min+((double)ui.widget[i].max-(double)ui.widget[i].min)*level/1000.0;
+  s->value=1;unit=n57_display_value(&model,k);s->value=unit>0?at/unit:at;
+ }
+}
 unsigned live_shown(void){return model.page;}
 /* Made-up values of a drive at the given time. */
 void live_drive(unsigned now)
@@ -73,7 +88,9 @@ void live_drive(unsigned now)
 /* Paints what changed. 1 = there is a new picture. */
 int live_draw(unsigned now)
 {
- painted=0;ui.ease=0;n57_ui_update(&ui,&model,now);lv_refr_now(display);return (int)painted;
+ painted=0;ui.ease=0;n57_ui_update(&ui,&model,now);
+ if(level>=0){even();n57_ui_update(&ui,&model,now);}
+ lv_refr_now(display);return (int)painted;
 }
 /* Pixels painted since the last question, and what the theme holds in memory (kB). */
 unsigned live_area(void){unsigned n=area;area=0;return n;}

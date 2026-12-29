@@ -24,7 +24,7 @@ HEADERS=['src/screens_ui.h','src/text.h','include/n57/ui.h','include/n57/core.h'
          'src/s2_draw.h','src/s2_nav.h','src/s2_read.h','src/studio_decode.h','src/studio_draw.h','src/studio_font.h','src/studio_ui.h',
          'src/s2_theme.h','src/s2_plain.h','include/n57/host.h','src/s2_theme_font.h','src/s2_theme_car.h']
 EXPORTS=['open','text','text_size','load','line','reason','signals','key','unit','min','max','engine','language','page',
-         'shown','drive','draw','pixels','grid','night','area','memory']
+         'shown','drive','draw','pixels','grid','night','area','memory','level']
 
 def digest():
     """Hash of everything that decides the result. Line endings do not count."""

@@ -51,9 +51,31 @@ static void theme(void)
  }
  puts("themes: three files, night line and rejection tests OK");
 }
+/* What an element has of its own: after it or after its style, once, within range. */
+static void own(void)
+{
+#define G "page \"A\"\ngauge rpm 0 0 4 4\n"
+#define TAIL "ff0000" "000000" "0000ff" "000000" "ffffff" "000000" "000000"
+ static const char *const wrong[]={
+  "#L3E 00000000020065020015" TAIL "\n" G, G "text \"A\" 4 0 2 2\n\n#L3E 00000000020065020015" TAIL "\n",
+  G "#L3E 03000000020065020015" TAIL "\n",G "#L3E 00000000030065020015" TAIL "\n",G "#L3E 00000000020465020015" TAIL "\n",
+  G "#L3E 00000000020066020015" TAIL "\n",G "#L3E 00000000020065020080" TAIL "\n",G "#L3E 00000000020065020015" TAIL "0\n",
+  G "#L3E 00000000020065020015" TAIL "\n#L3E 00000000020065020015" TAIL "\n",G "text \"A\" 4 0 4 4\n#L2V 01\n#L3E 00000000020065020015" TAIL "\n"};
+ char s[600];unsigned i;FILE *f;size_t n;
+ assert(!parse("LIVESCREENS 1\n" G "#L3E 01020101000a00010255" TAIL "\n"));
+ {const struct N57Own *k=&pages.page[0].widget[0].own;
+  assert(k->active && k->size==1 && k->name==2 && k->unit && k->scale && !k->bezel && k->ring==10 && !k->glow && k->needle==1 && k->frame==2 && k->has==0x55 && k->c[0]==0xff0000 && k->c[2]==0xff && k->c[4]==0xffffff);}
+ for(i=0;i<sizeof wrong/sizeof *wrong;i++){
+  snprintf(s,sizeof s,"LIVESCREENS 1\n%s",wrong[i]);
+  if(parse(s)<=0 || pages.pages){fprintf(stderr,"accepted: %s",s);assert(0);}
+ }
+ f=fopen("tests/theme-elements.txt","rb");assert(f);n=fread(text,1,sizeof text,f);fclose(f);
+ assert(!n57_screens_parse(text,n,&pages,&line) && pages.page[0].widget[0].own.active);
+ puts("elements under a theme: fields, order and rejection tests OK");
+}
 int main(void)
 {
- theme();
+ theme();own();
  {
   FILE *f=fopen("tests/s2-sport.txt","rb");
   size_t n;assert(f);n=fread(text,1,sizeof text,f);fclose(f);assert(n<sizeof text);

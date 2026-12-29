@@ -33,6 +33,11 @@ static lv_obj_t *tp_box(int x,int y,int w,int h,px c,float a,int radius)
  if(radius)lv_obj_set_style_radius(o,(lv_coord_t)radius,0);
  lv_obj_clear_flag(o,LV_OBJ_FLAG_SCROLLABLE|LV_OBJ_FLAG_CLICKABLE);return o;
 }
+static void tp_frame(int x,int y,int w,int h,px c,int fill)
+{
+ if(fill)tp_box(x,y,w,h,c,0.20f,9);
+ {lv_obj_t *o=tp_box(x,y,w,h,c,0.004f,9);if(o){lv_obj_set_style_border_width(o,1,0);lv_obj_set_style_border_color(o,lv_color_hex(c&0xffffffu),0);}}
+}
 /* A hairline that fades at both ends. */
 static void tp_hline(int x0,int x1,int y,px c,float a)
 {int q=(x1-x0)/8;tp_box(x0,y,q,1,c,a*0.45f,0);tp_box(x0+q,y,x1-x0-2*q,1,c,a,0);tp_box(x1-q,y,q,1,c,a*0.45f,0);}

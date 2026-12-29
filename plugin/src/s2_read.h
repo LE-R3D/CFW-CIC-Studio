@@ -39,6 +39,17 @@ static int s3_theme(N57Screens *a,struct N57Theme *t,const char *s)
  for(i=0;i<8;i++,s+=6){char b[7];memcpy(b,s,6);b[6]=0;if(color(b,&t->c[i]))return N57_SCREENS_RANGE;}
  t->active=1;return 0;
 }
+/* #L3E, after an element or its #CIC1: size, name, unit, scale, bezel, ring, glow, needle, frame, colours given. Then 7 colours. */
+static int s3_own(N57Widget *w,const char *s)
+{
+ static const unsigned char high[]={2,2,1,1,2,34,101,2,2,127};unsigned char *field;unsigned i,v;
+ if(!w || w->own.active || w->badge || w->panel)return N57_SCREENS_ORDER;
+ if(strlen(s)!=5u+20u+42u)return N57_SCREENS_RANGE;
+ field=&w->own.size;
+ for(s+=5,i=0;i<10;i++,s+=2){if(s2_byte(s,&v) || v>high[i] || (i==5 && v && v<5))return N57_SCREENS_RANGE;field[i]=(unsigned char)v;}
+ for(i=0;i<7;i++,s+=6){char b[7];memcpy(b,s,6);b[6]=0;if(color(b,&w->own.c[i]))return N57_SCREENS_RANGE;}
+ w->own.active=1;return 0;
+}
 static int s2_target(N57Screens *a,N57Widget *w,const char *s)
 {
  unsigned id,f,k;size_t n=strlen(s);

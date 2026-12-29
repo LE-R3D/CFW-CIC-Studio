@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.5 · experimental
+
+- **An element can depart from the theme**: one `#L3E` line after it gives its own colours, rim, ring, glow, needle, sizes, capitals and
+  frame. Elements without the line look as before, pixel by pixel. Earlier versions and Live Monitor read the line as a comment.
+- Web preview: `live_level` puts every value of a page at one part of its scale.
+
 ## 0.9.4 · experimental
 
 - The app is now called **CIC Studio**, without S2 or a version, in the menus of the CIC and in the first row of its list. The id and the

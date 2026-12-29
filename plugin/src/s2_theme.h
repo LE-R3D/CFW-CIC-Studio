@@ -17,7 +17,7 @@ enum {C_TOP,C_BOTTOM,C_LOW,C_MID,C_HIGH,C_ACCENT,C_HOT,C_CAR};
 /* dim: as painted on the page, alpha at the rim. lit: opaque. turn: position on the scale, 65535 = not on it. */
 typedef struct {unsigned long key;int r,size,done;px *dim,*lit;uint16_t *turn;unsigned used;} ThRing;
 typedef struct {unsigned long key;uint32_t *row;px *data;px *strip[N57_USER_WIDGETS];size_t bytes,strip_bytes[N57_USER_WIDGETS];} ThPage;
-typedef struct {int on,cx,cy;float at;ThRing *ring;} ThDial;
+typedef struct {int on,cx,cy;float at;ThRing *ring;Theme look;} ThDial;
 typedef struct {int on,x,y,w,h,steps;float at;const px *lit;} ThBar;
 static struct {
  unsigned long base_key;int w,h,bake,live,scout; /* scout: only start the dials */
@@ -27,6 +27,7 @@ static struct {
  ThPage page[TH_PAGES];const ThPage *front;ThPage *making;
  ThDial dial[N57_USER_GAUGES];ThBar bar[N57_USER_WIDGETS];
  const Theme *t;unsigned failed;
+ const N57Widget *item;          /* element being laid out: its own colours */
  int plain;lv_obj_t *root;       /* s2_plain.h: widgets instead of painting, and where they go */
 } th;
 /* ---- small maths: apps have no float library ---- */
@@ -91,6 +92,36 @@ static const Theme *th_look(const N57Model *m)
  const N57Screens *s=m->screens;
  return !m->night || !n57_theme_night(s)?&s->theme:s->night.active?&s->night:&amber;
 }
+/* ---- what an element has of its own ---- */
+enum {OWN_LOW,OWN_MID,OWN_HIGH,OWN_HOT,OWN_VALUE,OWN_NAME,OWN_FRAME};
+/* Its colour, or the usual one. At night there is a single hue, so its colours wait for the day. */
+static px th_own(const N57Widget *w,unsigned k,px usual)
+{return w && w->own.active && th.t->style!=2 && (w->own.has>>k&1u)?w->own.c[k]:usual;}
+/* The theme as this element sees it. */
+static const Theme *th_mine(const N57Widget *w,Theme *o)
+{
+ const struct N57Own *k=&w->own;
+ if(!k->active)return th.t;
+ *o=*th.t;
+ if(k->bezel<2)o->bezel=k->bezel;
+ if(k->ring)o->ring=k->ring;
+ if(k->glow<=100)o->glow=k->glow;
+ if(k->needle<2)o->needle=k->needle;
+ o->c[C_LOW]=th_own(w,OWN_LOW,o->c[C_LOW]);o->c[C_MID]=th_own(w,OWN_MID,o->c[C_MID]);
+ o->c[C_HIGH]=th_own(w,OWN_HIGH,o->c[C_HIGH]);o->c[C_HOT]=th_own(w,OWN_HOT,o->c[C_HOT]);return o;
+}
+/* The words of an element: as they are, none, or in capitals. */
+static const char *th_words(const N57Widget *w,const char *s,char out[64])
+{
+ size_t i;
+ if(!w->own.active || !w->own.name)return s;
+ if(w->own.name==1)return "";
+ for(i=0;s[i] && i<63;i++){
+  unsigned char c=(unsigned char)s[i],before=i?(unsigned char)s[i-1]:0;
+  out[i]=(char)((c>='a' && c<='z') || (before==0xc3 && c>=0xa0 && c!=0xb7 && c!=0xbf)?c-32:c);
+ }
+ out[i]=0;return out;
+}
 #include "s2_plain.h"
 /* ---- painting the decoration ---- */
 static void th_put(int x,int y,px c,float a)
@@ -120,6 +151,21 @@ static void th_text(int x,int y,int align,const lv_font_t *f,px c,const char *s)
  if(!th.bake || !*s)return;
  lv_draw_label_dsc_init(&d);d.font=f;d.color=lv_color_hex(c&0xffffffu);w=th_width(f,s);
  lv_canvas_draw_text(th.canvas,(lv_coord_t)(x-(align==1?w/2:align==2?w:0)),(lv_coord_t)y,(lv_coord_t)(w+4),&d,s);
+}
+/* A thin box around an element, or a filled one. */
+static void th_frame(const N57Widget *w,int x,int y,int W,int H)
+{
+ px c=th_own(w,OWN_FRAME,0x59646e);int i,j,fill=w->own.frame==2;const float r=9;
+ if(!w->own.active || !w->own.frame)return;
+ if(th.plain){tp_frame(x,y,W,H,c,fill);return;}
+ if(!th.bake)return;
+ for(j=0;j<H;j++)for(i=0;i<W;i++){
+  float dx=(float)(i<W-1-i?i:W-1-i)+0.5f,dy=(float)(j<H-1-j?j:H-1-j)+0.5f,d=dx<dy?dx:dy;
+  if(dx<r && dy<r)d=r-th_sqrt((r-dx)*(r-dx)+(r-dy)*(r-dy));
+  if(d<=0){if(d>-0.5f)th_put(x+i,y+j,c,0.4f*(d+0.5f));continue;}
+  if(fill)th_put(x+i,y+j,c,0.20f*th_cl(d));
+  th_put(x+i,y+j,c,0.85f*th_cl(d+0.5f)*th_cl(2.0f-d));
+ }
 }
 static void th_base(void)
 {
@@ -226,7 +272,7 @@ static void th_copy(const lv_draw_ctx_t *c,int x0,int y0,int x1,int y1)
 }
 static void th_needle(const lv_draw_ctx_t *c,const ThDial *d)
 {
- const Theme *t=th.t;float s=(float)d->ring->r/174.0f,a=TH_START+TH_SWEEP*d->at,ca=th_cos(a),sa=th_sin(a),R=(float)d->ring->r;
+ const Theme *t=&d->look;float s=(float)d->ring->r/174.0f,a=TH_START+TH_SWEEP*d->at,ca=th_cos(a),sa=th_sin(a),R=(float)d->ring->r;
  float from=R-24*s-R*(float)t->ring/100.0f-9*s,to=R-13*s,len=to-from;const lv_area_t *k=c->clip_area;
  float ax=(float)d->cx+ca*from,ay=(float)d->cy+sa*from,bx=(float)d->cx+ca*to,by=(float)d->cy+sa*to;
  int x,y,bw=lv_area_get_width(c->buf_area),x0=(int)(ax<bx?ax:bx)-9,x1=(int)(ax<bx?bx:ax)+9,y0=(int)(ay<by?ay:by)-9,y1=(int)(ay<by?by:ay)+9;
@@ -285,7 +331,7 @@ static void th_turn(ThDial *d,float to)
  for(i=0;i<=8;i++){
   float q=TH_START+TH_SWEEP*(a+(b-a)*(float)i/8),c=th_cos(q),s=th_sin(q);
   for(j=0;j<2;j++){
-   float r=(float)d->ring->r*(j?0.94f:0.80f-(float)th.t->ring/100.0f);int x=d->cx+(int)(c*r),y=d->cy+(int)(s*r);
+   float r=(float)d->ring->r*(j?0.94f:0.80f-(float)d->look.ring/100.0f);int x=d->cx+(int)(c*r),y=d->cy+(int)(s*r);
    if(x<x0)x0=x;
    if(x>x1)x1=x;
    if(y<y0)y0=y;
@@ -382,20 +428,22 @@ static void th_sample(const N57Model *m,unsigned id,const N57UserUi *s,char out[
 static const lv_font_t *const th_digits[]={&th_font_124,&th_font_78,&th_font_46,&th_font_30,&th_font_22,&th_font_18};
 static void th_cell(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,int slot,int x,int y,int W,int H)
 {
- unsigned id=w->signal[0];const char *unit=th_unit(m,id),*name=th_name(id);char sample[24];
- int isbar=w->kind==N57_W_BAR,flat=H<76,i,vw,uw,room,tot,left,vy,uy;const lv_font_t *f,*nf,*uf;
+ unsigned id=w->signal[0];char sample[24],words[64];const char *unit=w->own.active && w->own.unit?"":th_unit(m,id),*name=th_words(w,th_name(id),words);px ink=th_own(w,OWN_NAME,TH_GREY),digits=th_own(w,OWN_VALUE,TH_WHITE);
+ int isbar=w->kind==N57_W_BAR,flat=H<76,full=W,i,vw,uw,room,tot,left,vy,uy;const lv_font_t *f,*nf,*uf;
  float z2=1.1f;
  if(id==N57_REGEN){strcpy(sample,"Inactive");i=3;unit="";}else{th_sample(m,id,s,sample);i=0;}
  if(flat){ /* one line: name on the left, value on the right */
   int track=isbar?6:0,line=H-(track?track+8:0);nf=th_fit(&th_font_22,name,W/2-12);
   uf=&th_font_18;uw=*unit?th_width(uf,unit)+6:0;
   for(i=i<2?2:i;i<5;i++)if(th_digits[i]->line_height<=line+4 && th_width(th_digits[i],sample)+uw+th_width(nf,name)+24<=W)break;
+  if(w->own.active && (i+=w->own.size)>5)i=5;
   f=th_digits[i];vw=th_width(f,sample)+4;if(nf->line_height>f->line_height)nf=th_fit(f,name,W/2-12);
-  th_text(x+8,y+(line-nf->line_height)/2,0,nf,TH_GREY,name);
+  if(!*name){W=vw+uw+16<W?W-(W-vw-uw-16)/2:W;} /* alone: in the middle */
+  th_text(x+8,y+(line-nf->line_height)/2,0,nf,ink,name);
   vy=y+(line-f->line_height)/2;uy=vy+th_foot(f)-th_foot(uf);
-  if(uw)th_text(x+W-8,uy,2,uf,TH_GREY,unit);
-  if(th.live){s->font=f;s->value=th_value(u,x+W-8-uw-vw,vy,vw,2,f,TH_WHITE);}
-  if(track)th_track(slot,x+8,y+H-track-4,W-16,track,(W-16)/2,z2,0);
+  if(uw)th_text(x+W-8,uy,2,uf,ink,unit);
+  if(th.live){s->font=f;s->value=th_value(u,x+W-8-uw-vw,vy,vw,2,f,digits);}
+  if(track)th_track(slot,x+8,y+H-track-4,full-16,track,(full-16)/2,z2,0);
   return;
  }
  room=H-30-(isbar?22:4);nf=th_fit(H>150?&th_font_30:&th_font_22,name,W-12);
@@ -403,20 +451,21 @@ static void th_cell(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,i
   uf=i<2?&th_font_30:i==2?&th_font_22:&th_font_18;uw=*unit?th_width(uf,unit)+8:0;
   if(th_digits[i]->line_height<=room && th_width(th_digits[i],sample)+uw+14<=W)break;
  }
+ if(w->own.active && (i+=w->own.size)>5)i=5;
  f=th_digits[i];uf=i<2?&th_font_30:i==2?&th_font_22:&th_font_18;uw=*unit?th_width(uf,unit)+8:0;
  vw=th_width(f,sample)+4;tot=vw+uw;left=x+(W-tot)/2;
- {int block=nf->line_height+8+f->line_height+(isbar?20:0),top=y+(H-block)/2;
+ {int over=*name?nf->line_height+8:0,block=over+f->line_height+(isbar?20:0),top=y+(H-block)/2;
   if(top<y)top=y;
-  th_text(x+W/2,top,1,nf,TH_GREY,name);
-  vy=top+nf->line_height+8;uy=vy+th_foot(f)-th_foot(uf);
-  if(uw)th_text(left+vw+8,uy,0,uf,TH_GREY,unit);
-  if(th.live){s->font=f;s->value=th_value(u,left,vy,vw,uw?2:1,f,TH_WHITE);}
+  th_text(x+W/2,top,1,nf,ink,name);
+  vy=top+over;uy=vy+th_foot(f)-th_foot(uf);
+  if(uw)th_text(left+vw+8,uy,0,uf,ink,unit);
+  if(th.live){s->font=f;s->value=th_value(u,left,vy,vw,uw?2:1,f,digits);}
   if(isbar)th_track(slot,x+W/8,vy+f->line_height+10,W*3/4,H>150?10:6,W*3/8,z2,0);
  }
 }
 static void th_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,int k,int x,int y,int W,int H)
 {
- unsigned id=w->signal[0];int size=W<H?W:H,r=size/2-4,cx=x+W/2,cy=y+H/2,div,decimals=0,i,small=r<120;char text[24];
+ unsigned id=w->signal[0];int size=W<H?W:H,r=size/2-4,cx=x+W/2,cy=y+H/2,div,decimals=0,i,small=r<120;char text[24],words[64];const char *name=th_words(w,th_name(id),words);
  float z2=w->zoned?(((float)shown(m,id,w->zone[1])-s->min)/(s->max-s->min)):1.1f,inner;ThRing *g;ThDial *d=th.dial+k;const lv_font_t *f;
  div=divisions(s->max-s->min,small?4:5,&decimals);
  if(th.live)d->on=0;
@@ -432,7 +481,7 @@ static void th_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,
  }
  inner=(float)r*(1-24.0f/174.0f-(float)th.t->ring/100.0f);
  f=&th_font_18;
- for(i=0;i<=div;i++){
+ for(i=0;i<=div && !(w->own.active && w->own.scale);i++){
   float a=TH_START+TH_SWEEP*(float)i/(float)div;int tw,R;
   snprintf(text,sizeof text,"%.*f",decimals,(double)(s->min+(s->max-s->min)*(float)i/(float)div));tw=th_width(f,text);
   R=(int)(inner-6-(th_abs(th_cos(a))*(float)tw+th_abs(th_sin(a))*(float)f->line_height)*0.5f);
@@ -440,16 +489,17 @@ static void th_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,
  }
  th_sample(m,id,s,text);
  for(i=1;i<5;i++)if((float)th_width(th_digits[i],text)<=inner*(small?0.80f:0.95f) && (float)th_digits[i]->line_height<inner*0.62f)break;
+ if(w->own.active && (i+=w->own.size)>5)i=5;
  s->font=th_digits[i];
- {int top=cy-s->font->line_height/2-(small?2:6);const lv_font_t *uf=small?&th_font_18:&th_font_22,*nf=th_fit(small?&th_font_22:&th_font_30,th_name(id),r*7/6);
-  if(th.live){{int vw=th_width(s->font,text)+8;s->value=th_value(u,cx-vw/2,top,vw,1,s->font,TH_WHITE);}d->cx=cx;d->cy=cy;d->at=-1;d->ring=g;d->on=1;}
-  th_text(cx,top+s->font->line_height+(small?0:4),1,uf,TH_GREY,th_unit(m,id));
-  th_text(cx,cy+(int)((float)r*0.64f),1,nf,TH_WHITE,th_name(id));
+ {int top=cy-s->font->line_height/2-(small?2:6);const lv_font_t *uf=small?&th_font_18:&th_font_22,*nf=th_fit(small?&th_font_22:&th_font_30,name,r*7/6);
+  if(th.live){{int vw=th_width(s->font,text)+8;s->value=th_value(u,cx-vw/2,top,vw,1,s->font,th_own(w,OWN_VALUE,TH_WHITE));}d->look=*th.t;d->cx=cx;d->cy=cy;d->at=-1;d->ring=g;d->on=1;}
+  if(!(w->own.active && w->own.unit))th_text(cx,top+s->font->line_height+(small?0:4),1,uf,th_own(w,OWN_NAME,TH_GREY),th_unit(m,id));
+  th_text(cx,cy+(int)((float)r*0.64f),1,nf,th_own(w,OWN_NAME,TH_WHITE),name);
  }
 }
 static void th_shift(const N57Model *m,const N57Widget *w,N57UserUi *s,int slot,int x,int y,int W,int H)
 {
- int scale=H>=52,bh=scale?H-26:H-8,n=W/10,i,dec=0,div;float top=s->max;char text[16];
+ int scale=H>=52 && !(w->own.active && w->own.scale),bh=scale?H-26:H-8,n=W/10,i,dec=0,div;float top=s->max;char text[16];
  float z2=w->zoned?((float)shown(m,w->signal[0],w->zone[1])-s->min)/(s->max-s->min):0.86f;
  if(n>68)n=68;
  th_track(slot,x+8,y+2,W-16,bh,n,z2,1);
@@ -458,7 +508,7 @@ static void th_shift(const N57Model *m,const N57Widget *w,N57UserUi *s,int slot,
  for(i=0;i<=div;i++){
   float v=s->min+(top-s->min)*(float)i/(float)div,at=(float)i/(float)div;
   if(top>=2000)snprintf(text,sizeof text,(int)v%1000?"%.1f":"%.0f",(double)v/1000);else snprintf(text,sizeof text,"%.*f",dec,(double)v);
-  th_text(x+8+(int)(at*(float)(W-16)),y+bh+6,1,&th_font_18,at>z2?0xff5a3c:0xaab4bd,text);
+  th_text(x+8+(int)(at*(float)(W-16)),y+bh+6,1,&th_font_18,at>z2?0xff5a3c:th_own(w,OWN_NAME,0xaab4bd),text);
  }
 }
 /* The mask of a logo is coarse: its edges are interpolated, so no stairs remain. */
@@ -586,18 +636,20 @@ static void th_block(N57Ui *u,const N57Widget *w,int x,int y,int W,int H)
  if(th.live)u->block[9]=th_value(u,x,y+H-22,W,1,&th_font_18,TH_GREY);
 }
 /* Three curves that can be told apart, whatever the accent; by night by their lightness alone. */
+/* The curves of a chart: its own three colours, or those that go with the theme. */
 static unsigned th_curve(unsigned i)
 {
  static const unsigned day[]={0,0x6bbaff,0x6ed6b6},night[]={0xffffff,0xb0b0b0,0x767676};unsigned a=th.t->c[C_ACCENT];
  if(th.t->style==2)return th_ink(night[i]);
+ if(th.item && th.item->own.active && (th.item->own.has>>i&1u))return th.item->own.c[i];
  return i==0?a:i==1 && (a&255u)>(a>>16)?0xffb547:day[i];
 }
 static void th_chart(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int W,int H)
 {
  unsigned i;lv_obj_t *c;
  for(i=0;i<w->count;i++){
-  unsigned color=th_curve(i);
-  th_text(x+10+(int)i*(W-20)/w->count,y+4,0,th_fit(&th_font_22,th_name(w->signal[i]),(W-20)/w->count-6),color,th_name(w->signal[i]));
+  unsigned color=th_curve(i);char words[64];const char *name=th_words(w,th_name(w->signal[i]),words);
+  th_text(x+10+(int)i*(W-20)/w->count,y+4,0,th_fit(&th_font_22,name,(W-20)/w->count-6),color,name);
  }
  for(i=0;i<5;i++)th_hline(x+8,x+W-10,y+34+(int)i*(H-44)/4,0xffffff,0.14f);
  if(!th.live)return;
@@ -637,19 +689,23 @@ static void th_layout(N57Ui *u,const N57Model *m,const N57UserPage *p)
  int g[4];unsigned i,j,dials=0;
  n57_ui_grid(u,g);
  for(i=0;i<p->count;i++){
-  const N57Widget *w=p->widget+i;N57UserUi spare,*s=th.live?u->widget+i:&spare;
+  const N57Widget *w=p->widget+i;N57UserUi spare,*s=th.live?u->widget+i:&spare;const Theme *shared=th.t;Theme own;
   int x=g[0]+w->x*g[2]+4,y=g[1]+w->y*g[3],W=w->w*g[2]-8,H=w->h*g[3]-8;
   if(!th.live)memset(&spare,0,sizeof spare);
   if(w->kind!=N57_W_TEXT && w->kind!=N57_W_CHART){
    usual_range(m,w,&s->min,&s->max);s->min=(float)shown(m,w->signal[0],s->min);s->max=(float)shown(m,w->signal[0],s->max);
   }
+  th.item=w;th.t=th_mine(w,&own);th_frame(w,x,y,W,H);
   if(w->badge)th_badge(m,w,x,y,W,H);
   else if(w->panel)th_block(u,w,x,y,W,H);
   else switch(w->kind){
    case N57_W_GAUGE:th_gauge(u,m,w,s,(int)dials++,x,y,W,H);break;
    case N57_W_CHART:th_chart(u,w,s,x,y,W,H);break;
    case N57_W_SHIFT:th_shift(m,w,s,(int)i,x,y,W,H);break;
-   case N57_W_TEXT:{const lv_font_t *f=th_fit(&th_font_30,w->text,W);th_text(x+W/2,y+(H-f->line_height)/2,1,f,TH_WHITE,w->text);break;}
+   case N57_W_TEXT:{
+    static const lv_font_t *const size[]={&th_font_30,&th_font_22,&th_font_18};char words[64];
+    const char *text=th_words(w,w->text,words);const lv_font_t *f=th_fit(size[w->own.active?w->own.size:0],text,W);
+    th_text(x+W/2,y+(H-f->line_height)/2,1,f,th_own(w,OWN_VALUE,TH_WHITE),text);break;}
    default:th_cell(u,m,w,s,(int)i,x,y,W,H);
     /* a hairline between two neighbours */
     for(j=0;j<p->count;j++){
@@ -658,6 +714,7 @@ static void th_layout(N57Ui *u,const N57Model *m,const N57UserPage *p)
      if((o->kind==N57_W_NUMBER || o->kind==N57_W_BAR) && o->x==w->x && o->w==w->w && o->y==w->y+w->h)th_hline(x,x+W,y+H+3,0xffffff,0.18f);
     }
   }
+  th.t=shared;th.item=NULL;
  }
 }
 /* Only what differs from the shared backdrop is kept. */
@@ -821,10 +878,10 @@ static int th_dials(N57Ui *u,const N57Model *m,unsigned page)
  p=m->screens->page+(page-N57_PAGES);if(p->stock)return 0;
  n57_ui_grid(u,g);
  for(i=0;i<p->count && !more;i++)if(p->widget[i].kind==N57_W_GAUGE && !p->widget[i].badge && !p->widget[i].panel){
-  const N57Widget *w=p->widget+i;N57UserUi s;memset(&s,0,sizeof s);
+  const N57Widget *w=p->widget+i;N57UserUi s;const Theme *shared=th.t;Theme own;memset(&s,0,sizeof s);
   usual_range(m,w,&s.min,&s.max);s.min=(float)shown(m,w->signal[0],s.min);s.max=(float)shown(m,w->signal[0],s.max);
-  th.scout=1;th.failed=0;th_gauge(u,m,w,&s,(int)k++,g[0]+w->x*g[2]+4,g[1]+w->y*g[3],w->w*g[2]-8,w->h*g[3]-8);
-  more=th.scout==2;th.scout=0;
+  th.scout=1;th.failed=0;th.t=th_mine(w,&own);th_gauge(u,m,w,&s,(int)k++,g[0]+w->x*g[2]+4,g[1]+w->y*g[3],w->w*g[2]-8,w->h*g[3]-8);
+  more=th.scout==2;th.scout=0;th.t=shared;
  }
  return more;
 }
@@ -855,7 +912,7 @@ static void th_update(N57Ui *u,const N57Model *m,uint32_t now)
   valid=n57_valid(m,id,now);v=valid?(float)n57_display_value(m,id):s->min;part=th_cl((v-s->min)/(s->max-s->min));
   if(s->value){
    if(valid)value_text(m,id,1,b);else strcpy(b,"--");
-   set_color(s->value,th_ink(valid?TH_WHITE:TH_GREY));
+   set_color(s->value,th_ink(valid?th_own(w,OWN_VALUE,TH_WHITE):TH_GREY));
    if(strcmp(lv_label_get_text(s->value),b))lv_label_set_text(s->value,b);
   }
   if(w->kind==N57_W_GAUGE){

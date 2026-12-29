@@ -216,7 +216,7 @@ static int command(Line *l,N57Screens *s,int *where)
 #include "s2_read.h"
 int n57_screens_parse(const char *text,size_t size,N57Screens *out,unsigned *line)
 {
- size_t at=0;unsigned n=0;int rc=0,where=OUTSIDE,header=0;N57Widget *last=NULL;
+ size_t at=0;unsigned n=0;int rc=0,where=OUTSIDE,header=0;N57Widget *last=NULL,*styled=NULL;
  memset(out,0,sizeof *out);*line=1;
  if(size>N57_SCREENS_BYTES)return N57_SCREENS_BIG;
  if(size>=3 && !memcmp(text,"\xef\xbb\xbf",3))at=3;
@@ -236,12 +236,15 @@ int n57_screens_parse(const char *text,size_t size,N57Screens *out,unsigned *lin
    rc=header?s3_theme(out,row[3]=='N'?&out->night:&out->theme,row):N57_SCREENS_HEADER;last=NULL;continue;
   }
   if(!strncmp(row,"#L2I ",5)||!strncmp(row,"#L2V ",5)){
-   rc=s2_target(out,last,row);last=NULL;continue;
+   rc=s2_target(out,last,row);last=styled=NULL;continue;
   }
   if(!strncmp(row,"#CIC1 ",6)){
-   rc=last?studio_read(row+6,last):N57_SCREENS_ORDER;last=NULL;continue;
+   rc=last?studio_read(row+6,last):N57_SCREENS_ORDER;styled=last;last=NULL;continue;
   }
-  last=NULL;
+  if(!strncmp(row,"#L3E ",5)){
+   rc=s3_own(last?last:styled,row);last=styled=NULL;continue;
+  }
+  last=styled=NULL;
   if((rc=split(row,&l))!=0){if(!header)rc=N57_SCREENS_HEADER;break;}
   if(!l.count)continue;
   if(!header){

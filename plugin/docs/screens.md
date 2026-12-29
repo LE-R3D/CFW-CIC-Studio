@@ -21,6 +21,27 @@ The first row of the BMW menu shows Carbone, Horizon or Nuit; other files show S
 
 A malformed line rejects the file, like the other extensions. `tools/theme_models.py` writes the three example files of `tests/`.
 
+### One element of its own (since 0.9.5)
+
+`#L3E ` and 62 hexadecimal characters, on the line after an element (or after its `#CIC1` line), change that element inside the theme.
+One line per element, not on logos or panels. Without a theme the line is checked and not used.
+
+| Byte | Setting | Values |
+|---|---|---|
+| 0 | size of the value | 0 automatic, 1 smaller, 2 smallest |
+| 1 | name | 0 as usual, 1 hidden, 2 capitals |
+| 2 | unit | 0 shown, 1 hidden |
+| 3 | numbers of the scale | 0 shown, 1 hidden |
+| 4 | rim | 0 none, 1 metal, 2 as the theme |
+| 5 | ring width, % | 5 to 34, 0 as the theme |
+| 6 | glow | 0 to 100, 101 as the theme |
+| 7 | needle | 0 wide, 1 thin, 2 as the theme |
+| 8 | frame | 0 none, 1 outline, 2 filled |
+| 9 | colours given | one bit each, lowest first |
+| 10-30 | colours, RRGGBB | low, middle, high, light, value, name, frame |
+
+On charts the first three colours are the three curves. Nuit has one hue only and ignores the colours.
+
 ## S2 compact data format
 
 The header and legacy widgets are unchanged. CIC Studio accepts every S1 style. The 0.9.1 stock parser treats the extension lines as comments. The Live Monitor editor drops them all when it saves, so keep the file of CIC Studio.

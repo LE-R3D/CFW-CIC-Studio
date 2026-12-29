@@ -96,6 +96,7 @@ checks). Neither proves behaviour in a vehicle.
 | Menu, BMW pages, covered page, session kept and restarted, settings, graphic view | pass | n/a |
 | Screens file: parser with limits, errors and random input (ASan and UBSan), import, refusal and return to the standard screens | pass | n/a |
 | Pages of the screens file at 800 and 1280; standard pages identical, pixel by pixel, to 0.8.0 except Settings | pass | n/a |
+| `#L3E` lines: limits, refusals, painted and with widgets, 800 and 1280; pages without them identical to 0.9.4 | pass | n/a |
 | Web editor preview against the same pages drawn by the PC test, pixel by pixel | pass | n/a |
 | Position and speed in the CSV log, from synthetic Parcels | pass | n/a |
 | Shared diagnosis service of CFW in front of a simulated car: identification, reads, reconnection | pass | n/a |

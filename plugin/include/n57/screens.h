@@ -22,6 +22,9 @@ enum N57ScreensError {
 typedef struct {
  struct N57Style {unsigned char active,shape,sweep,weight,div,sub,light,ramp,pivot,needle,thick,reach,heel,center,face,size,label,ticks,frame,radius,border,align,rim;unsigned low,middle,high,pointer,digits,tick,legend,base,edge;} style;
  unsigned char badge,magnify,panel;unsigned ink[4];
+ /* What this element has of its own under a theme (#L3E). bezel, needle: 2, ring: 0, glow: 101 = as the theme.
+  * has: a bit per colour given: low, middle, high, light, value, name, frame. */
+ struct N57Own {unsigned char active,size,name,unit,scale,bezel,ring,glow,needle,frame,has;unsigned c[7];} own;
  unsigned char kind,x,y,w,h;           /* cells */
  unsigned char count,signal[3];        /* a chart has up to three */
  unsigned char ranged,zoned,colored;   /* 0 = the usual one for the signal */
