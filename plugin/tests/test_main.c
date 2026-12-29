@@ -17,9 +17,11 @@ void n57_collect(void *a){(void)a;}
 static char settings[256];static unsigned saves;
 static char file[2][512]; /* screens.txt: in the CIC, on the USB drive */
 static int screens_file(int w,const char *n){assert(w==CFW_DATA || w==CFW_USB);return !strcmp(n,"screens.txt");}
+/* No screens file comes with this app: see test_profile_storage.c for the one that does. */
 long cfw_file_size(int w,const char *n){return screens_file(w,n) && file[w==CFW_USB][0]?(long)strlen(file[w==CFW_USB]):-1;}
 long cfw_file_read(int w,const char *n,uint32_t o,void *b,uint32_t s)
 {
+ if(w==CFW_ASSET && !strcmp(n,"screens.txt"))return -1;
  if(screens_file(w,n)){const char *f=file[w==CFW_USB];assert(!o && s>N57_SCREENS_BYTES);if(!*f)return -1;strcpy(b,f);return (long)strlen(f);}
  if(!settings[0])return -1;
  strncpy(b,settings,s);return (long)strlen(settings);}

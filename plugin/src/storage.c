@@ -47,7 +47,11 @@ static int screens_read(int where,N57Screens *s,unsigned *line,long *n)
  if(*n<0){memset(s,0,sizeof *s);return -1;}
  return n57_screens_parse(file,(size_t)*n,s,line);
 }
-int n57_screens_load(N57Screens *s,unsigned *line){long n;return screens_read(CFW_DATA,s,line,&n);}
+int n57_screens_load(N57Screens *s,unsigned *line)
+{
+ long n;int rc=screens_read(CFW_DATA,s,line,&n);
+ return rc==-1?screens_read(CFW_ASSET,s,line,&n):rc;
+}
 int n57_screens_import(N57Screens *s,unsigned *line)
 {
  long n;int rc=screens_read(CFW_USB,s,line,&n);

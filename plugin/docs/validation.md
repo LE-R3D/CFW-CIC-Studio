@@ -1,5 +1,9 @@
 # Validation status
 
+## CIC Studio S2 0.9.2 · 2026-12-29
+
+Only the default screens file and the version changed since 0.9.1-s2.2. **Nothing here was checked on a real CIC or in a vehicle.**
+
 ## CIC Studio S2 0.9.1-s2.2 · 2026-12-28
 
 Host, build, browser and SH4 emulation (QEMU, simulated ECUs). **Nothing here was checked on a real CIC or in a vehicle.**

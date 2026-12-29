@@ -35,6 +35,14 @@ int main(void){
  put("N57PROFILE 1\nname fixture\ntarget 12\ntarget 13\ntester f4\nverified 0\n");
  assert(n57_profile_load("out/host/test.profile",&p,err,sizeof err)<0);
  strcpy(fake_folder[CFW_DATA],"out/host/data");strcpy(fake_folder[CFW_USB],"out/host/usb");
+ {static N57Screens s;unsigned line=0; /* the screens of the app until others are imported, and again after a reset */
+  strcpy(fake_folder[CFW_ASSET],"out/host/data");n57_screens_reset();assert(n57_screens_load(&s,&line)==-1 && !s.pages);
+  strcpy(fake_folder[CFW_ASSET],"out/release/none");assert(n57_screens_load(&s,&line)==-1);
+  assert(!cfw_file_write(CFW_USB,"screens.txt","LIVESCREENS 1\npage \"Uno\"\ntext \"A\" 0 0 2 1\n",42));
+  strcpy(fake_folder[CFW_ASSET],"out/host/usb");assert(!n57_screens_load(&s,&line) && s.pages==1);
+  assert(!cfw_file_write(CFW_DATA,"screens.txt","LIVESCREENS 1\npage \"Uno\"\ntext \"A\" 0 0 2 1\npage \"Dos\"\ntext \"B\" 0 0 2 1\n",70));
+  assert(!n57_screens_load(&s,&line) && s.pages==2);assert(!n57_screens_reset());
+  assert(!n57_screens_load(&s,&line) && s.pages==1);assert(!cfw_file_remove(CFW_USB,"screens.txt"));}
  assert(n57_settings_load(&m)<0);
  n57_init(&m,1);m.units_cv=0;m.favorites[0]=N57_RAIL;
  assert(n57_settings_save(&m)==0);

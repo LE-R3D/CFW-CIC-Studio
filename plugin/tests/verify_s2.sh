@@ -58,5 +58,5 @@ PYTHONPATH=tests python3 -m unittest test_host test_screens test_build test_web
 python3 tools/build.py --host-test
 if [[ "${1:-}" == "--sh4" ]]; then
   python3 tools/build.py
-  python3 tools/verify_package.py out/cic-studio-s2-0.9.1-s2.2-cfw.zip
+  python3 tools/verify_package.py out/cic-studio-s2-0.9.2-cfw.zip
 fi

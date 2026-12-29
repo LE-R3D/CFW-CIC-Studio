@@ -101,7 +101,7 @@ static void change_screens(int import)
 {
  N57Model *m=&bmw.m;static N57Screens fresh;unsigned line=0,i;int rc=0;
  if(!import){
-  rc=n57_screens_reset();if(!rc)memset(&screens,0,sizeof screens);
+  rc=n57_screens_reset();if(!rc && n57_screens_load(&screens,&line))memset(&screens,0,sizeof screens);
   strcpy(m->screens_note,rc?"no se pudo guardar":"pantallas de serie");
  }else {
   rc=n57_screens_import(&fresh,&line);

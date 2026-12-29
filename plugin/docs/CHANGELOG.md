@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.2 · experimental
+
+- **The Carbone cockpit comes with the app** (`screens.txt` next to `app.so`) and is shown when no screens file was imported. "Back to the
+  standard screens" returns to it. An imported file still wins and is kept on update.
+- The version is numbers only: the CFW 0.12.0 USB installer never updates between versions with letters, such as 0.9.1-s2.1 and 0.9.1-s2.2.
+  From one of those the update is asked for once in Settings > CFW > Manage; later ones are taken by the installer.
+
 ## 0.9.1-s2.2 · experimental
 
 - **Three themes**, Carbone, Horizon and Nuit, chosen by one line of the screens file (`#L3T`): backdrop, dials, bars, curves, panels,
