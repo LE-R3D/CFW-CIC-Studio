@@ -71,6 +71,9 @@ static void own(void)
   snprintf(s,sizeof s,"LIVESCREENS 1\n%s",wrong[i]);
   if(parse(s)<=0 || pages.pages){fprintf(stderr,"accepted: %s",s);assert(0);}
  }
+ assert(!parse("LIVESCREENS 1\n" G "#L3D 07\n") && pages.page[0].widget[0].shape==7);
+ {static const char *const wrong[]={G "#L3D 08\n",G "#L3D 00\n",G "#L3D 1\n",G "#L3D 01\n#L3D 02\n","page \"P\"\nnumber oil 0 0 3 3\n#L3D 01\n","page \"P\"\n#L3D 01\n","#L3D 01\n" G};unsigned j;char s[400];
+ for(j=0;j<sizeof wrong/sizeof *wrong;j++){snprintf(s,sizeof s,"LIVESCREENS 1\n%s",wrong[j]);if(parse(s)<=0 || pages.pages){fprintf(stderr,"accepted: %s",s);assert(0);}}}
  f=fopen("tests/theme-elements.txt","rb");assert(f);n=fread(text,1,sizeof text,f);fclose(f);
  assert(!n57_screens_parse(text,n,&pages,&line) && pages.page[0].widget[0].own.active);
  puts("elements under a theme: fields, order and rejection tests OK");

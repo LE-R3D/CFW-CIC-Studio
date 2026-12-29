@@ -52,6 +52,14 @@ static int s3_own(N57Widget *w,const char *s)
  for(i=0;i<7;i++,s+=6){char b[7];memcpy(b,s,6);b[6]=0;if(color(b,&w->own.c[i]))return N57_SCREENS_RANGE;}
  w->own.active=1;return 0;
 }
+/* #L3D, after a dial, a bar or shift lights: how they are drawn. */
+static int s3_shape(N57Widget *w,const char *s)
+{
+ unsigned v;
+ if(!w || w->shape || (w->kind!=N57_W_GAUGE && w->kind!=N57_W_BAR && w->kind!=N57_W_SHIFT))return N57_SCREENS_ORDER;
+ if(strlen(s)!=7u || s2_byte(s+5,&v) || !v || v>=(unsigned)SHAPES)return N57_SCREENS_RANGE;
+ w->shape=(unsigned char)v;return 0;
+}
 static int s2_target(N57Screens *a,N57Widget *w,const char *s)
 {
  unsigned id,f,k;size_t n=strlen(s);

@@ -58,6 +58,12 @@ Three lines that earlier versions and Live Monitor read as comments. They work w
   The names of the other lists are painted by BMW and kept as typed.
 - `#L3S vvnnuu` after an element: percent of the value, the name and the unit in hexadecimal, 28 to FA, 00 as usual.
 
+### Shape of a dial or a bar (since 0.9.10)
+
+`#L3D ss` after a gauge, a bar or a shift widget: 01 blocks, 02 ribbon, 03 twin lines, 04 thin lines, 05 beads, 06 crescent, 07 slanted.
+One line per element; without it the usual drawing. With a theme the seven apply to all three. Without a theme the element needs a `#CIC1`
+line; its dial then has 05 to 07 only, because the shapes of `#CIC1` cover the others. Earlier versions and Live Monitor read a comment.
+
 ## S2 compact data format
 
 The header and legacy widgets are unchanged. CIC Studio accepts every S1 style. The 0.9.1 stock parser treats the extension lines as comments. The Live Monitor editor drops them all when it saves, so keep the file of CIC Studio.

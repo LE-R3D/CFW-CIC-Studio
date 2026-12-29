@@ -29,7 +29,7 @@ typedef struct {unsigned long key;int r,size,done;px *dim,*lit;uint16_t *turn;sh
 typedef struct {unsigned long key;uint32_t *row;px *data;px *strip[N57_USER_WIDGETS];size_t bytes,strip_bytes[N57_USER_WIDGETS];} ThPage;
 /* at: 0..1 on the scale; -1..0 below zero, in parts of the charge. */
 typedef struct {int on,cx,cy;float at;ThRing *ring;Theme look;int whole;} ThDial;
-typedef struct {int on,x,y,w,h,steps;float at;const px *lit;px back;} ThBar;
+typedef struct {int on,x,y,w,h,steps,lean;float at;const px *lit;px back;} ThBar;
 static struct {
  unsigned long base_key;int w,h,bake,live,scout; /* scout: only start the dials */
  px *base,*ink;                  /* shared backdrop; page being painted */
@@ -100,7 +100,7 @@ static unsigned th_tone(unsigned rgb)
 /* The look of the moment. A file without its own night gets the amber one, on the same pages. */
 static const Theme *th_look(const N57Model *m)
 {
- static Theme amber={1,2,0,0,0,20,1,1,{0,0,0x5a2408,0xb84e12,0xff8a3c,0xff8a3c,0xffb070,0xb06a3a}};
+ static Theme amber={1,2,0,0,0,20,1,1,{0,0,0x5a2408,0xb84e12,0xff8a3c,0xff8a3c,0xffb070,0xb06a3a},0};
  const N57Screens *s=m->screens;
  if(s->theme.car)amber.car=s->theme.car; /* the same car, and the same way below zero */
  amber.needle=(unsigned char)((s->theme.needle&~1u)|1u);
@@ -115,8 +115,9 @@ static px th_own(const N57Widget *w,unsigned k,px usual)
 static const Theme *th_mine(const N57Widget *w,Theme *o)
 {
  const struct N57Own *k=&w->own;
- if(!k->active)return th.t;
- *o=*th.t;
+ if(!k->active && !w->shape)return th.t;
+ *o=*th.t;o->shape=w->shape;
+ if(!k->active)return o;
  if(k->bezel<2)o->bezel=k->bezel;
  if(k->ring)o->ring=k->ring;
  if(k->glow<=100)o->glow=k->glow;
@@ -215,6 +216,7 @@ static void th_base(void)
  }
  free(across);
 }
+#include "s2_shapes.h"
 static void th_ring_paint(ThRing *g,int div,float z2,int back,int rows)
 {
  const Theme *t=th.t;int x,y,i,n=g->size,r1=g->r;float R=(float)r1,s=R/174.0f,edge=R-24*s;
@@ -250,7 +252,9 @@ static void th_ring_paint(ThRing *g,int div,float z2,int back,int rows)
    }
    if(turn<=1){
     float per=TH_SWEEP*0.0174533f*r,k=th_cl(r-inner)*th_cl(edge-r+1),e,f;int hot=turn>z2;
-    if(k>0){
+    if(k>0 && t->shape){
+     px L=0,D=0;k*=th_dial_shape(t,turn,(r-inner)/(edge-inner),per,inner,edge-inner,div,hot,&L,&D);c=th_mix(c,D,k);l=th_mix(l,L,k);
+    }else if(k>0){
      float q=(r-inner)/(edge-inner),in=(1-q)*(1-q),sep,major;px L,D;
      e=turn*minor;e-=(float)(int)(e+0.5f);sep=th_cl(th_abs(e)/minor*per-0.6f);
      f=turn*(float)div;f-=(float)(int)(f+0.5f);major=th_cl(th_abs(f)/(float)div*per-1.1f);
@@ -366,11 +370,12 @@ static void th_draw(lv_event_t *e)
  for(i=0;i<N57_USER_WIDGETS;i++){
   const ThBar *b=th.bar+i;int x0,x1;
   if(!b->on || b->at==0 || !b->lit)continue;
-  x0=b->x>cx0?b->x:cx0;x1=b->x+(int)(th_abs(b->at)*(float)b->w)-1;if(x1>cx1)x1=cx1;
-  if(x1<x0)continue;
-  for(y=b->y>cy0?b->y:cy0;y<b->y+b->h && y<=cy1;y++)
+  for(y=b->y>cy0?b->y:cy0;y<b->y+b->h && y<=cy1;y++){
+   x0=b->x>cx0?b->x:cx0;x1=b->x+(int)(th_abs(b->at)*(float)(b->w-b->lean))-1+b->lean*(b->h-1-(y-b->y))/b->h;if(x1>cx1)x1=cx1;
+   if(x1<x0)continue;
    if(b->at<0){const px *from=b->lit+(y-b->y)*b->w-b->x;for(x=x0;x<=x1;x++)out[y*bw+x]=th_ink(th_tint(from[x],b->back)&0xffffffu)|0xff000000u;}
    else memcpy(out+y*bw+x0,b->lit+(y-b->y)*b->w+x0-b->x,(size_t)(x1-x0+1)*4);
+  }
  }
  }
 }
@@ -401,7 +406,7 @@ static void th_level(ThBar *b,float to)
  if(to==b->at)return;
  if(th.plain){tp_level((int)(b-th.bar),(int)(th_cl(b->at)*(float)b->steps+0.5f),(int)(th_cl(to)*(float)b->steps+0.5f));b->at=to;return;}
  if(to<0 || b->at<0){b->at=to;th_dirty(b->x,b->y,b->x+b->w,b->y+b->h-1);return;}
- a=b->x+(int)((to<b->at?to:b->at)*(float)b->w)-1;z=b->x+(int)((to<b->at?b->at:to)*(float)b->w)+1;
+ a=b->x+(int)((to<b->at?to:b->at)*(float)(b->w-b->lean))-1;z=b->x+(int)((to<b->at?b->at:to)*(float)(b->w-b->lean))+1+b->lean;
  b->at=to;th_dirty(a,b->y,z,b->y+b->h-1);
 }
 /* ---- pieces of a page: decoration when th.bake, objects when th.live ---- */
@@ -434,12 +439,18 @@ static lv_obj_t *th_value(N57Ui *u,int x,int y,int w,int align,const lv_font_t *
 /* A track of w x h whose lit version is revealed from the left. */
 static void th_track(int slot,int x,int y,int w,int h,int steps,float z2,int blocks)
 {
- ThBar *b=th.bar+slot;px *s;int i,j;const Theme *t=th.t;
+ ThBar *b=th.bar+slot;px *s;int i,j,lean;const Theme *t=th.t;
+ steps=th_bar_steps(t,w,h,steps);lean=th_bar_slant(t,h);
  if(th.plain){b->steps=tp_cells(slot,x,y,w,h,steps,z2,blocks);b->at=0;b->on=1;return;}
  s=th.making->strip[slot];
  if(th.bake && !s && (s=malloc((size_t)w*(size_t)h*4))!=NULL){
   th.making->strip[slot]=s;th.making->strip_bytes[slot]=(size_t)w*(size_t)h*4;
-  for(j=0;j<h;j++)for(i=0;i<w;i++){
+  for(j=0;j<h && t->shape;j++)for(i=0;i<w;i++){
+   px L=0,D=0;float k=th_bar_shape(t,(float)i+0.5f-(float)(lean*(h-1-j))/(float)h,(float)j+0.5f,(float)(w-lean),(float)h,steps,z2,&L,&D);
+   if(t->style==2){L=th_mono(L);D=th_mono(D);}
+   s[j*w+i]=th_mix(th.ink[(y+j)*th.w+x+i],L,k);th_put(x+i,y+j,D,k);
+  }
+  for(j=0;j<h && !t->shape;j++)for(i=0;i<w;i++){
    float at=blocks?((float)(i*steps/w)+0.5f)/(float)steps:(float)i/(float)w,v=h>1?(float)j/(float)h:0,cover=1;px c;
    if(blocks){float f=(float)(i*steps%w)/(float)steps,cell=(float)w/(float)steps;cover=th_cl(f-0.5f)*th_cl(cell-1-f);}
    c=at>z2?0xff3b22:th_ramp(t,0.2f+0.8f*at);c=th_mix(c,0,0.38f*v);
@@ -449,7 +460,7 @@ static void th_track(int slot,int x,int y,int w,int h,int steps,float z2,int blo
    th_put(x+i,y+j,th_mix(t->style==2?0:0x20262b,c,at>z2?0.30f:0.12f),cover);
   }
  }
- if(th.live){b->x=x;b->y=y;b->w=w;b->h=h;b->steps=steps;b->at=0;b->lit=s;b->back=th_back_colour(t);b->on=s!=NULL;}
+ if(th.live){b->x=x;b->y=y;b->w=w;b->h=h;b->steps=steps;b->lean=lean;b->at=0;b->lit=s;b->back=th_back_colour(t);b->on=s!=NULL;}
 }
 /* The texts of files and panels are ASCII, for the fonts of LVGL. This font can write the usual ones properly. */
 static const char *th_accents(const char *s)
@@ -516,11 +527,11 @@ static const lv_font_t *const th_digits[]={&th_font_124,&th_font_78,&th_font_46,
 static void th_cell(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,int slot,int x,int y,int W,int H)
 {
  unsigned id=w->signal[0];char sample[24],words[N57_NAME];const char *unit=w->own.active && w->own.unit?"":th_unit(m,id),*name=th_words(w,tx_name(w,0,th_name(id)),words);px ink=th_own(w,OWN_NAME,TH_GREY),digits=th_own(w,OWN_VALUE,TH_WHITE);
- int isbar=w->kind==N57_W_BAR,flat=H<76,full=W,i,vw,uw,room,tot,left,vy,uy;const lv_font_t *f,*nf,*uf;
+ int isbar=w->kind==N57_W_BAR,flat=H<76,full=W,i,vw,uw,room,tot,left,vy,uy,thick=0;const lv_font_t *f,*nf,*uf;
  float z2=1.1f;
  if(id==N57_REGEN){strcpy(sample,"Inactive");i=3;unit="";}else{th_sample(m,id,s,sample);i=0;}
  if(flat){ /* one line: name on the left, value on the right */
-  int track=isbar?6:0,line=H-(track?track+8:0);nf=th_sized(&th_font_22,w->zoom[1],name,W/2-12);if(w->zoom[1])nf=tx_fit(nf,name,0,line+4);
+  int track=isbar?(th.t->shape && H>=44?10:6):0,line=H-(track?track+8:0);nf=th_sized(&th_font_22,w->zoom[1],name,W/2-12);if(w->zoom[1])nf=tx_fit(nf,name,0,line+4);
   uf=th_sized(&th_font_18,w->zoom[2],unit,W/3);uw=*unit?th_width(uf,unit)+6:0;
   for(i=i<2?2:i;i<5;i++)if(th_digits[i]->line_height<=line+4 && th_width(th_digits[i],sample)+uw+th_width(nf,name)+24<=W)break;
   if(w->own.active && (i+=w->own.size)>5)i=5;
@@ -534,7 +545,8 @@ static void th_cell(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,i
   if(track)th_track(slot,x+8,y+H-track-4,full-16,track,(full-16)/2,z2,0);
   return;
  }
- room=H-30-(isbar?22:4);nf=th_sized(H>150?&th_font_30:&th_font_22,w->zoom[1],name,W-12);if(w->zoom[1])nf=tx_fit(nf,name,0,H/2);
+ if(isbar)thick=th_bar_height(th.t,6,H); /* as before for the bar of the theme, tall or not */
+ room=H-30-(isbar?thick+16:4);nf=th_sized(H>150?&th_font_30:&th_font_22,w->zoom[1],name,W-12);if(w->zoom[1])nf=tx_fit(nf,name,0,H/2);
  if(w->zoom[1]>100)room-=nf->line_height-(H>150?34:25);
  for(;i<5;i++){
   uf=i<2?&th_font_30:i==2?&th_font_22:&th_font_18;uw=*unit?th_width(uf,unit)+8:0;
@@ -542,15 +554,15 @@ static void th_cell(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,i
  }
  if(w->own.active && (i+=w->own.size)>5)i=5;
  f=th_digits[i];uf=th_sized(i<2?&th_font_30:i==2?&th_font_22:&th_font_18,w->zoom[2],unit,W/2);uw=*unit?th_width(uf,unit)+8:0;
- if(w->zoom[0] || w->zoom[2])f=tx_fit(tx(f,w->zoom[0],sample),sample,W-uw-10,H-(*name?nf->line_height+4:0)-(isbar?20:0));
+ if(w->zoom[0] || w->zoom[2])f=tx_fit(tx(f,w->zoom[0],sample),sample,W-uw-10,H-(*name?nf->line_height+4:0)-(isbar?thick+14:0));
  vw=th_width(f,sample)+4;tot=vw+uw;left=x+(W-tot)/2;
- {int over=*name?nf->line_height+8:0,block=over+f->line_height+(isbar?20:0),top=y+(H-block)/2;
+ {int over=*name?nf->line_height+8:0,block=over+f->line_height+(isbar?thick+14:0),top=y+(H-block)/2;
   if(top<y)top=y;
   th_label(u,w,s,x+W/2,top,1,nf,ink,name,W-12);
   vy=top+over;uy=vy+th_foot(f)-th_foot(uf);
   if(uw)th_text(left+vw+8,uy,0,uf,ink,unit);
   if(th.live){s->font=f;s->value=th_value(u,left,vy,vw,uw?2:1,f,digits);}
-  if(isbar)th_track(slot,x+W/8,vy+f->line_height+10,W*3/4,H>150?10:6,W*3/8,z2,0);
+  if(isbar)th_track(slot,x+W/8,vy+f->line_height+10,W*3/4,H>150?th_bar_height(th.t,10,H):thick,W*3/8,z2,0);
  }
 }
 static void th_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,int k,int x,int y,int W,int H)

@@ -246,6 +246,7 @@ int n57_screens_parse(const char *text,size_t size,N57Screens *out,unsigned *lin
    rc=s3_own(last?last:styled,row);last=styled=NULL;continue;
   }
   if(!strncmp(row,"#L3L ",5)){rc=open?s3_name(out,item,row,open):N57_SCREENS_ORDER;continue;}
+  if(!strncmp(row,"#L3D ",5)){rc=open==IN_PAGE?s3_shape(item,row):N57_SCREENS_ORDER;continue;}
   if(!strncmp(row,"#L3S ",5)){rc=open==IN_PAGE?s3_sizes(item,row):N57_SCREENS_ORDER;continue;}
   last=styled=item=NULL;open=0;
   if((rc=split(row,&l))!=0){if(!header)rc=N57_SCREENS_HEADER;break;}

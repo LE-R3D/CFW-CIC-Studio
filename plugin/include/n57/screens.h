@@ -38,6 +38,7 @@ typedef struct {
  float min,max,zone[2];                /* in the unit on screen; power always in kW */
  char text[N57_TITLE];
  unsigned short label[5];              /* names of the user, in N57Screens.names; 0 = the usual one. Of a panel: its title and rows */
+ unsigned char shape;                  /* drawing of the ring of a dial or of a bar, (#L3D); 0 = the usual one */
  unsigned char zoom[3];                /* value, name and unit, in hundredths of their usual size; 0 = as usual */
 } N57Widget;
 typedef struct {
@@ -52,7 +53,7 @@ typedef struct {unsigned width,height,offset,size,colors,col,row,complete;} N57A
 typedef struct {unsigned code,at;unsigned char adv,w,h;signed char x,y;} N57Glyph;
 typedef struct N57Screens {
  /* Optional look of all the pages (#L3T). c: top, bottom, low, middle, high, accent, light, metal. */
- struct N57Theme {unsigned char active,style,weave,bezel,glow,ring,needle,car;unsigned c[8];} theme,night; /* night: optional (#L3N) */
+ struct N57Theme {unsigned char active,style,weave,bezel,glow,ring,needle,car;unsigned c[8];unsigned char shape;} theme,night; /* night: optional (#L3N) */
  unsigned signature,logos,pool;N57Art art[8];unsigned char runs[7800];
  unsigned pages,lists;                 /* 0 = keep the ones of the app */
  N57UserPage page[N57_USER_PAGES];
@@ -72,5 +73,7 @@ int n57_screens_parse(const char *text,size_t size,N57Screens *out,unsigned *lin
 /* Spanish source text of a reason, translated like every other text of the app. */
 const char *n57_screens_error(int code);
 /* 1: the file has a day look, so a night one can be chosen. */
+/* The values of N57Widget.shape. */
+enum {SHAPE_USUAL,SHAPE_BLOCKS,SHAPE_RIBBON,SHAPE_TWIN,SHAPE_LINES,SHAPE_BEADS,SHAPE_GROW,SHAPE_SLANT,SHAPES};
 static inline int n57_theme_night(const N57Screens *s){return s && s->theme.active && (s->theme.style!=2 || s->night.active);}
 #endif

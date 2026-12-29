@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.10 · experimental
+
+- **Seven more drawings** for the ring of a dial and for a bar or the shift lights: blocks, ribbon, twin lines, thin lines, beads, crescent
+  and slanted. Each element has its own (`#L3D`), with a theme or with a `#CIC1` style. Without that line everything is drawn as before.
+
 ## 0.9.9 · experimental
 
 - **Lists in any alphabet**: a list with a title or a name that BMW's font may lack (anything beyond the Latin letters of Europe) opens on

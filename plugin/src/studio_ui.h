@@ -11,8 +11,8 @@ static void st_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,
  lv_obj_t *o,*l;
  const char *unit=unit_text(m,w->signal[0]);
  StudioDial *g=&st_dials[st_used++];
- memset(g,0,sizeof *g);g->d=d;g->r=r;g->cx=cx;g->cy=cy;g->span=span[d->sweep];g->start=270-g->span/2;
- if(d->shape==2)inner=r-16;
+ memset(g,0,sizeof *g);g->d=d;g->r=r;g->cx=cx;g->cy=cy;g->span=span[d->sweep];g->look=w->shape>=SHAPE_BEADS?w->shape:0;g->start=270-g->span/2;
+ if(d->shape==2 && !g->look)inner=r-16;
  if(r-inner<4)inner=r-4;
  /* Let small dials keep the end numbers clear of the main readout. */
  if(d->ticks){
@@ -130,6 +130,7 @@ static void st_card(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int wid
  int edge=d->frame==1 || d->frame==2?d->border:0;
  int iw=width-2*edge,ih=height-2*edge;
  int pad=iw<140?8:13;
+ if(w->kind==N57_W_SHIFT && w->shape && n57_can_draw()){st_track((int)(s-u->widget),p,w,9,9,iw-18,ih-18);return;}
  if(w->kind==N57_W_SHIFT){user_shift(p,s,9,9,iw-18,ih-18);return;}
  if(w->kind==N57_W_TEXT){
   int idx=st_size(d->size,ih>74?4:3);
@@ -147,7 +148,7 @@ static void st_card(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int wid
   l=raw_label(p,w->text,3,(ih-font->line_height)/2,iw-6,font,d->digits);
   lv_obj_set_style_text_align(l,st_align(d),0);return;
  }
- {int bh=w->kind==N57_W_BAR?(height>120?12:5):0;
+ {int bh=w->kind==N57_W_BAR?(w->shape && n57_can_draw()?height>120?20:10:height>120?12:5):0;
   int top=d->label?(height>80?25:20)*(w->zoom[1]>100?w->zoom[1]:100)/100:3;
   int room=ih-top-(bh?bh+6:2),max=room>=52?4:room>=44?3:room>=30?2:room>=22?1:0;
   int idx=st_size(d->size,max);
@@ -164,7 +165,8 @@ static void st_card(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int wid
   }else{
   s->value=raw_label(p,"--",pad,top+(room-s->font->line_height)/2,iw-pad*2,s->font,d->digits);
   lv_obj_set_style_text_align(s->value,st_align(d),0);}
-  if(bh){
+  if(bh && w->shape && n57_can_draw())st_track((int)(s-u->widget),p,w,pad,ih-bh-5,iw-pad*2,bh);
+  else if(bh){
    lv_obj_t *b=s->bar=lv_bar_create(p);
    lv_obj_set_pos(b,pad,ih-bh-5);lv_obj_set_size(b,iw-pad*2,bh);
    lv_obj_set_style_bg_color(b,lv_color_hex(SEG_OFF),LV_PART_MAIN);lv_obj_set_style_bg_opa(b,LV_OPA_COVER,LV_PART_MAIN);

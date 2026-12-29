@@ -74,7 +74,7 @@ static lv_obj_t *st_caption(lv_obj_t *p,const N57Widget *w,int x,int y,int width
 /* Cache segment bounds and colours once and clip draws to the damaged area. */
 typedef struct {int a,b;unsigned rgb,dim;lv_area_t box;} StudioArc;
 typedef struct {
- lv_obj_t *availability;const char *unit;int known;const Skin *d;int r,cx,cy,inner,span,start,n,nt,angle,lit,heel;
+ lv_obj_t *availability;const char *unit;int known;const Skin *d;int r,cx,cy,inner,span,start,n,nt,angle,lit,heel,look;
  StudioArc arc[40],shoe[26];
  struct {lv_area_t box;char text[16];} mark[9];
  const lv_font_t *tickfont;
@@ -161,7 +161,12 @@ static void st_draw(lv_event_t *ev)
   int start=t->a,stop=t->b,major=k%d->sub==0;
   if(!st_hits(c,st_abs(t->box,o)))continue;
   color=d->light && k>=g->lit?t->dim:t->rgb;
-  if(d->shape==0){
+  if(g->look){ /* the three that #CIC1 does not have */
+   lv_point_t q=st_point(p.x,p.y,r-h/2,(start+stop)/2);int size=(stop-start)*(r-h/2)*42/5730;
+   if(g->look==SHAPE_BEADS){if(size>h/2)size=h/2;if(size<2)size=2;st_arc(c,q,size,size,0,359,color);}
+   else if(g->look==SHAPE_GROW)st_arc(c,p,r,3+(h-3)*(k+1)/g->n,start,stop,color);
+   else st_line(c,st_point(p.x,p.y,r-h+1,start+(stop-start)/4),st_point(p.x,p.y,r-1,stop-(stop-start)/4),size>1?size*3/2:2,color);
+  }else if(d->shape==0){
    st_arc(c,p,r,h,start,stop-1,color);
    if(h>=12)st_arc(c,p,r-h/2,h-h/2,start,stop-1,st_mix(color,d->base,13));
    st_arc(c,p,r,2,start,stop-1,st_mix(color,0xffffff,24));
@@ -172,7 +177,7 @@ static void st_draw(lv_event_t *ev)
   }else if(d->shape==3)st_arc(c,p,r,major?h:h*8/10,start,stop-2,color);
   else{st_arc(c,p,r,3,start,stop,color);st_arc(c,p,r-6,h>9?h-6:3,start,stop-1,color);}
  }
- if(d->shape==2)st_line(c,st_point(p.x,p.y,r-3,g->start+g->span),st_point(p.x,p.y,r-16,g->start+g->span),3,d->tick);
+ if(d->shape==2 && !g->look)st_line(c,st_point(p.x,p.y,r-3,g->start+g->span),st_point(p.x,p.y,r-16,g->start+g->span),3,d->tick);
  for(k=0;k<g->nt;k++){
   lv_area_t a=st_abs(g->mark[k].box,o);
   if(st_hits(c,a)){
@@ -181,4 +186,62 @@ static void st_draw(lv_event_t *ev)
   }
  }
  if(g->angle>=0)st_pointer(g,o,c,g->angle);
+}
+/* A bar or shift lights of a #CIC1 style with a shape of #L3D: cells drawn where the picture changes. */
+typedef struct {lv_obj_t *o;const N57Widget *of;int w,h,n,lit,lean;} StudioTrack;
+static StudioTrack st_tracks[N57_USER_WIDGETS];
+static void st_block(lv_draw_ctx_t *c,int x0,int y0,int x1,int y1,int radius,unsigned color)
+{
+ lv_draw_rect_dsc_t d;lv_area_t a;
+ if(x1<x0 || y1<y0)return;
+ a.x1=(lv_coord_t)x0;a.y1=(lv_coord_t)y0;a.x2=(lv_coord_t)x1;a.y2=(lv_coord_t)y1;
+ lv_draw_rect_dsc_init(&d);d.bg_color=lv_color_hex(color);d.bg_opa=LV_OPA_COVER;d.radius=(lv_coord_t)radius;lv_draw_rect(c,&d,&a);
+}
+static void st_track_draw(lv_event_t *ev)
+{
+ const StudioTrack *t=lv_event_get_user_data(ev);lv_draw_ctx_t *c=lv_event_get_draw_ctx(ev);
+ const lv_area_t *clip=c->clip_area;lv_area_t o;int k,w=t->w-t->lean,h=t->h;
+ lv_obj_get_coords(lv_event_get_target(ev),&o);
+ for(k=0;k<t->n;k++){
+  int x0=o.x1+w*k/t->n,x1=o.x1+w*(k+1)/t->n-1,y=o.y1,b=o.y1+h-1;unsigned color=st_ramp(t->of,(2*k+1)*50/t->n);
+  if(x0>clip->x2 || x1+t->lean<clip->x1)continue;
+  if(k>=t->lit)color=st_mix(t->of->style.base,color,24);
+  switch(t->of->shape){
+  case SHAPE_RIBBON:{ /* rounded at the ends of the whole bar */
+   lv_area_t part=*clip;
+   if(part.x1<x0)part.x1=(lv_coord_t)x0;
+   if(part.x2>x1)part.x2=(lv_coord_t)x1;
+   if(part.x1>part.x2)break;
+   c->clip_area=&part;st_block(c,o.x1,y,o.x1+w-1,b,h/2,color);
+   if(k<t->lit && h>=8)st_block(c,o.x1+h/2,y+h/5,o.x1+w-1-h/2,y+h/5+h/8,0,st_mix(color,0xffffff,40));
+   c->clip_area=clip;break;}
+  case SHAPE_TWIN:{int q=h/4>1?h/4:2;st_block(c,x0,y,x1,y+q-1,0,color);st_block(c,x0,b-q+1,x1,b,0,color);break;}
+  case SHAPE_LINES:st_block(c,x0,k%5?y+h*2/5:y,x0+1,b,0,color);break;
+  case SHAPE_BEADS:{int s=x1-x0<h?x1-x0:h;st_block(c,(x0+x1-s)/2+1,y+(h-s)/2,(x0+x1-s)/2+s,y+(h-s)/2+s-1,LV_RADIUS_CIRCLE,color);break;}
+  case SHAPE_GROW:{int s=2+(h-2)*(k+1)/t->n;st_block(c,x0,b-s+1,x1,b,0,color);break;}
+  case SHAPE_SLANT:{
+   lv_draw_rect_dsc_t d;lv_point_t a[3];
+   lv_draw_rect_dsc_init(&d);d.bg_color=lv_color_hex(color);d.bg_opa=LV_OPA_COVER;
+   a[0].x=(lv_coord_t)x0;a[0].y=(lv_coord_t)b;a[1].x=(lv_coord_t)(x0+t->lean);a[1].y=(lv_coord_t)y;a[2].x=(lv_coord_t)(x1-2);a[2].y=(lv_coord_t)b;lv_draw_triangle(c,&d,a);
+   a[0].x=(lv_coord_t)(x1-2+t->lean);a[0].y=(lv_coord_t)y;lv_draw_triangle(c,&d,a);break;}
+  default:st_block(c,x0,y,x1-2,b,1,color);
+  }
+ }
+}
+static void st_track(int slot,lv_obj_t *p,const N57Widget *w,int x,int y,int width,int height)
+{
+ StudioTrack *t=st_tracks+slot;int cell=height<14?9:height<33?height*2/3:22;lv_obj_t *o=t->o=lv_obj_create(p);
+ if(w->shape==SHAPE_RIBBON || w->shape==SHAPE_TWIN || w->shape==SHAPE_GROW)cell=4;
+ if(w->shape==SHAPE_LINES)cell=6;
+ if(w->shape==SHAPE_BEADS)cell=height<34?height+3:37;
+ t->of=w;t->w=width;t->h=height;t->n=width/cell<4?4:width/cell;t->lit=0;t->lean=w->shape==SHAPE_SLANT?height*3/5:0;
+ lv_obj_remove_style_all(o);lv_obj_set_pos(o,(lv_coord_t)x,(lv_coord_t)y);lv_obj_set_size(o,(lv_coord_t)width,(lv_coord_t)height);
+ lv_obj_clear_flag(o,LV_OBJ_FLAG_SCROLLABLE|LV_OBJ_FLAG_CLICKABLE);lv_obj_add_event_cb(o,st_track_draw,LV_EVENT_DRAW_MAIN,t);
+}
+static void st_track_move(StudioTrack *t,int valid,float part)
+{
+ int lit=valid?(int)(part*(float)t->n+0.5f):0,lo=lit<t->lit?lit:t->lit,hi=lit<t->lit?t->lit:lit,w=t->w-t->lean;lv_area_t a;
+ if(lo==hi)return;
+ lv_obj_get_coords(t->o,&a);a.x2=(lv_coord_t)(a.x1+w*hi/t->n+t->lean+1);a.x1=(lv_coord_t)(a.x1+w*lo/t->n-1);
+ t->lit=lit;lv_obj_invalidate_area(t->o,&a);
 }

@@ -2,7 +2,7 @@
  * the CIC paints the same pages with s2_theme.h. Included by s2_theme.h, whose layout it shares. */
 #define TP_CELLS 40
 /* What a dial shows: cells of the ring, inner rim, needle. */
-typedef struct {lv_obj_t *meter,*hand;lv_meter_indicator_t *cell[2][TP_CELLS],*rim,*needle[3];short end[TP_CELLS];int n;} TpDial;
+typedef struct {lv_obj_t *meter,*hand;lv_meter_indicator_t *cell[2][TP_CELLS],*rim,*needle[3];short from[TP_CELLS],to[TP_CELLS],end[TP_CELLS];int n;} TpDial;
 static TpDial tp_dial[N57_USER_GAUGES];
 static lv_obj_t *tp_track[N57_USER_WIDGETS];
 /* The nearest font of LVGL: th_font_* needs calls that this host may not have. */
@@ -63,8 +63,10 @@ static lv_obj_t *tp_meter(int cx,int cy,int r)
 static void tp_gauge(int k,int cx,int cy,int r,int div,float z2)
 {
  const Theme *t=th.t;TpDial *d=tp_dial+k;float R=(float)r,s=R/174.0f,edge=R-24*s,inner=edge-R*(float)t->ring/100.0f,band=edge-inner;
- lv_obj_t *o;lv_meter_scale_t *q;int i,fine=R>=120?10:5,n=div*5;
- memset(d,0,sizeof *d);if(n>TP_CELLS)n=TP_CELLS;d->n=n;
+ lv_obj_t *o;lv_meter_scale_t *q;int i,fine=R>=120?10:5,n=div*(t->shape==SHAPE_BEADS?3:5),row=t->shape==SHAPE_LINES;
+ memset(d,0,sizeof *d);if(row)n=30;else if(t->shape && n>20)n=20; /* that host draws about a hundred arcs of a meter */
+ if(n>TP_CELLS)n=TP_CELLS;
+ d->n=n;
  tp_box(cx-r,cy-r,2*r,2*r,th_ink(0x090b0d),1,r);
  o=d->meter=tp_meter(cx,cy,r);
  if(t->bezel){ /* metal rim: brighter towards the top */
@@ -75,12 +77,26 @@ static void tp_gauge(int k,int cx,int cy,int r,int div,float z2)
  tp_arc(o,q,2,inner,r,0x39424a,0,1000);d->rim=tp_arc(o,q,2,inner,r,t->c[C_HIGH],0,0);
  tp_arc(o,q,band,edge,r,0x050607,0,1000);
  for(i=0;i<n;i++){
-  int from=i*1000/n+1,to=(i+1)*1000/n-1,hot=((float)i+0.5f)/(float)n>z2;float at=((float)i+0.5f)/(float)n;
+  int smooth=t->shape==SHAPE_RIBBON || t->shape==SHAPE_TWIN || t->shape==SHAPE_GROW,gap=smooth?0:t->shape==SHAPE_BEADS?160/n:t->shape==SHAPE_LINES?380/n:t->shape?110/n:1;
+  int from=i*1000/n+gap,to=(i+1)*1000/n-gap,hot=((float)i+0.5f)/(float)n>z2;float at=((float)i+0.5f)/(float)n;
   px in=hot?0xff3b22:th_ramp(t,th_cl(at*0.72f+0.24f)),out=hot?0xff3b22:th_ramp(t,th_cl(at*0.72f+0.09f));
   in=th_mix(in,t->c[C_HOT],0.16f*(float)t->glow/100.0f);out=th_mix(out,0,0.22f);
-  tp_arc(o,q,band,edge,r,th_mix(0x0c0e10,out,hot?0.30f:0.17f),from,to);
-  d->cell[0][i]=tp_arc(o,q,band*0.5f,edge,r,out,from,from);d->cell[1][i]=tp_arc(o,q,band*0.5f+1,inner+band*0.5f+0.5f,r,in,from,from);
-  d->end[i]=(short)from;
+  {/* two rows: width of each, and where its outer side is */
+   float w0=band*0.5f,o0=edge,w1=band*0.5f+1,o1=inner+band*0.5f+0.5f;px dark=th_mix(0x0c0e10,out,hot?0.30f:0.17f);
+   switch(t->shape){
+   case SHAPE_RIBBON:o0-=band*0.19f;w0=w1=band*0.31f+1;o1=inner+band*0.5f+0.5f;break;
+   case SHAPE_TWIN:w0=band*0.30f;w1=band*0.17f;o1=inner+w1;break;
+   case SHAPE_BEADS:o0-=band*0.1f;w0=w1=band*0.4f+1;o1=inner+band*0.5f+0.5f;break;
+   case SHAPE_GROW:w0=w1=band*(0.07f+0.43f*at)+1;o1=o0-w0+1;break;
+   case SHAPE_LINES:w0=band*0.66f;break;
+   default:break;
+   }
+   if(t->shape==SHAPE_TWIN){if(!i){tp_arc(o,q,w0,o0,r,dark,0,1000);tp_arc(o,q,w1,o1,r,dark,0,1000);}}
+   else if(t->shape)tp_arc(o,q,row?band*0.66f:o0-o1+w1,o0,r,dark,from,to);
+   else tp_arc(o,q,band,edge,r,dark,from,to);
+   d->cell[0][i]=tp_arc(o,q,w0,o0,r,out,from,from);d->cell[1][i]=row?NULL:tp_arc(o,q,w1,o1,r,in,from,from);
+  }
+  d->from[i]=(short)from;d->to[i]=(short)to;d->end[i]=(short)from;
  }
  {int R2=(int)(edge+12*s);lv_obj_t *m=tp_meter(cx,cy,R2);
   q=lv_meter_add_scale(m);lv_meter_set_scale_range(m,q,0,1000,(uint32_t)TH_SWEEP,(uint32_t)TH_START);
@@ -106,9 +122,9 @@ static void tp_turn(int k,float at)
  if(at<0)at=at<-1.5f?-1:0; /* below zero the needle rests; the word and the figure tell it */
  v=at<0?0:(int)(at*1000.0f+0.5f);
  for(i=0;i<d->n;i++){
-  int from=i*1000/d->n+1,to=(i+1)*1000/d->n-1,end=v<from?from:v<to?v:to;
+  int from=d->from[i],to=d->to[i],end=v<from?from:v<to?v:to;
   if(end==d->end[i])continue;
-  d->end[i]=(short)end;lv_meter_set_indicator_end_value(d->meter,d->cell[0][i],end);lv_meter_set_indicator_end_value(d->meter,d->cell[1][i],end);
+  d->end[i]=(short)end;lv_meter_set_indicator_end_value(d->meter,d->cell[0][i],end);if(d->cell[1][i])lv_meter_set_indicator_end_value(d->meter,d->cell[1][i],end);
  }
  lv_meter_set_indicator_end_value(d->meter,d->rim,v);
  for(i=0;i<3 && at>=0;i++)lv_meter_set_indicator_value(d->hand,d->needle[i],v);
@@ -117,17 +133,34 @@ static void tp_turn(int k,float at)
  }
 }
 /* Bars and shift lights: the unlit cells are one row of boxes, the lit ones appear over them. */
+/* Cell i of n of a shape of #L3D. */
+static lv_obj_t *tp_part(int x,int y,int w,int h,int i,int n,px c)
+{
+ int a=x+w*i/n,b=x+w*(i+1)/n,k;
+ switch(th.t->shape){
+ case SHAPE_RIBBON:return tp_box(a,y,b-a,h,c,1,0);
+ case SHAPE_TWIN:{lv_obj_t *o=tp_box(a,y,b-a,h,0,0.004f,0),*r=th.root;if(o){th.root=o;k=h/4>1?h/4:2;tp_box(0,0,b-a,k,c,1,0);tp_box(0,h-k,b-a,k,c,1,0);th.root=r;}return o;}
+ case SHAPE_LINES:return tp_box(a,i%5?y+h*2/5:y,2,i%5?h-h*2/5:h,c,1,0);
+ case SHAPE_BEADS:k=b-a-1<h?b-a-1:h;return tp_box((a+b-k)/2,y+(h-k)/2,k,k,c,1,k/2);
+ case SHAPE_GROW:k=2+(h-2)*(i+1)/n;return tp_box(a,y+h-k,b-a,k,c,1,0);
+ default:return tp_box(a+1,y,b-a-2,h,c,1,0);
+ }
+}
 static int tp_cells(int slot,int x,int y,int w,int h,int steps,float z2,int blocks)
 {
  int i,n=blocks?steps:24;lv_obj_t *all,*root=th.root;
  if(n>68)n=68;
- for(i=0;i<n && blocks;i++)tp_box(x+w*i/n+1,y,w*(i+1)/n-w*i/n-2,h,th_mix(0x20262b,((float)i+0.5f)/(float)n>z2?0xff3b22:th.t->c[C_MID],0.12f),1,0);
- if(!blocks)tp_box(x,y,w,h,th_ink(0x20262b),1,h/2);
+ if(th.t->shape){
+  n=steps>68?68:steps;
+  for(i=0;i<n;i++)tp_part(x,y,w,h,i,n,th_ink(th_mix(0x20262b,((float)i+0.5f)/(float)n>z2?0xff3b22:th.t->c[C_MID],0.14f)&0xffffffu));
+ }
+ for(i=0;i<n && blocks && !th.t->shape;i++)tp_box(x+w*i/n+1,y,w*(i+1)/n-w*i/n-2,h,th_mix(0x20262b,((float)i+0.5f)/(float)n>z2?0xff3b22:th.t->c[C_MID],0.12f),1,0);
+ if(!blocks && !th.t->shape)tp_box(x,y,w,h,th_ink(0x20262b),1,h/2);
  all=tp_box(x,y,w,h,0,0.004f,0);tp_track[slot]=all;if(!all)return 1;
  th.root=all;
  for(i=0;i<n;i++){
   float at=((float)i+0.5f)/(float)n;px c=at>z2?0xff3b22:th_ramp(th.t,0.2f+0.8f*at);
-  lv_obj_t *o=tp_box(w*i/n+blocks,0,w*(i+1)/n-w*i/n-2*blocks,h,th_ink(th_mix(c,0,0.12f)&0xffffffu),1,0);
+  lv_obj_t *o=th.t->shape?tp_part(0,0,w,h,i,n,th_ink(th_mix(c,0,0.12f)&0xffffffu)):tp_box(w*i/n+blocks,0,w*(i+1)/n-w*i/n-2*blocks,h,th_ink(th_mix(c,0,0.12f)&0xffffffu),1,0);
   if(o)lv_obj_add_flag(o,LV_OBJ_FLAG_HIDDEN);
  }
  th.root=root;return n;

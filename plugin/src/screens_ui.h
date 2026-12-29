@@ -150,6 +150,7 @@ static void user_build(N57Ui *u,const N57Model *m)
   int x=left+w->x*cw+4,y=top+w->y*ch,width=w->w*cw-8,height=w->h*ch-8,bar_height=height>120?16:height>70?10:6,tight=w->kind==N57_W_BAR && height<=70;
   unsigned before=kids(u->screen),j;
   if(s->roots){if(w->kind==N57_W_GAUGE && w->style.active)st_used++;continue;}
+  st_tracks[i].o=NULL;
   if(w->kind!=N57_W_TEXT && w->kind!=N57_W_CHART){
    usual_range(m,w,&s->min,&s->max);
    s->min=(float)shown(m,w->signal[0],s->min);s->max=(float)shown(m,w->signal[0],s->max);
@@ -234,6 +235,7 @@ static void user_update(N57Ui *u,const N57Model *m,uint32_t now)
    set_color(s->value,!valid?MUTED:w->style.active?w->style.digits:w->colored?w->color:id==N57_POWER?HOT:TEXT);
    put_value(s->value,s->font,b);
   }
+  if(st_tracks[i].o)st_track_move(st_tracks+i,valid,part);
   if(w->style.active && s->bar){
    int slot=(int)(part*32.0f);
    if(s->cached!=slot){

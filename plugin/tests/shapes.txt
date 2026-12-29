@@ -1,0 +1,36 @@
+LIVESCREENS 1
+#L3T 0000013c1900012c31360b0d0f8f1d0ce8420fffa23cff6a2bffe2b87f8c98
+page "D0"
+gauge power 0 0 4 6 min=0 max=400
+bar map 4 0 4 2 min=0 max=4000
+gauge torque 8 0 4 6 min=0 max=800
+#L3D 01
+bar rpm 4 2 4 2 min=0 max=5500
+#L3D 01
+page "D2"
+gauge power 0 0 4 6 min=0 max=400
+#L3D 02
+bar map 4 0 4 2 min=0 max=4000
+#L3D 02
+gauge torque 8 0 4 6 min=0 max=800
+#L3D 03
+bar rpm 4 2 4 2 min=0 max=5500
+#L3D 03
+page "D4"
+gauge power 0 0 4 6 min=0 max=400
+#L3D 04
+bar map 4 0 4 2 min=0 max=4000
+#L3D 04
+gauge torque 8 0 4 6 min=0 max=800
+#L3D 05
+bar rpm 4 2 4 2 min=0 max=5500
+#L3D 05
+page "D6"
+gauge power 0 0 4 6 min=0 max=400
+#L3D 06
+bar map 4 0 4 2 min=0 max=4000
+#L3D 06
+gauge torque 8 0 4 6 min=0 max=800
+#L3D 07
+bar rpm 4 2 4 2 min=0 max=5500
+#L3D 07
