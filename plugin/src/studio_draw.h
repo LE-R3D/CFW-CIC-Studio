@@ -1,5 +1,4 @@
 /* CIC Studio, optional custom pages only. UI thread. No assets, I/O, threads or new timers. */
-#include "studio_font.h"
 typedef struct N57Style Skin;
 static const lv_font_t *st_font(int face,int index)
 {
@@ -61,6 +60,12 @@ static lv_obj_t *st_caption(lv_obj_t *p,const N57Widget *w,int x,int y,int width
  const Skin *d=&w->style;
  const char *name=st_name(w->signal[0]);lv_point_t a;lv_obj_t *t;
  if(!d->label)return NULL;
+ if(w->label[0] || w->zoom[1]){
+  const lv_font_t *own;name=tx_name(w,0,name);own=tx_fit(tx(st_font(0,size),w->zoom[1],name),name,width-6,0);
+  t=raw_label(p,name,x,y,width,own,d->legend);if(d->label==2)caps(t);
+  lv_obj_set_style_text_align(t,centered?LV_TEXT_ALIGN_CENTER:st_align(d),0);
+  return t;
+ }
  while(size>0){lv_txt_get_size(&a,name,st_font(0,size),0,0,LV_COORD_MAX,LV_TEXT_FLAG_NONE);if(a.x<=width-6)break;size--;}
  t=raw_label(p,name,x,y,width,st_font(0,size),d->legend);if(d->label==2)caps(t);
  lv_obj_set_style_text_align(t,centered?LV_TEXT_ALIGN_CENTER:st_align(d),0);

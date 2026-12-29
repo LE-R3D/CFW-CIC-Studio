@@ -21,10 +21,10 @@ int cfw_car_query(unsigned ecu,const CfwCarStep *steps,unsigned count,uint32_t a
  }
  assert(!unknown);
  if(ecu==0x29){assert(q[1]==0xdb&&q[2]==0xe1);r->size=4;r->bytes[3]=bad_quality?2:1;return 0;}
- assert(q[1]==0x40&&q[2]>=2&&q[2]<=4);
+ assert(q[1]==0x40&&(q[2]==2||q[2]==4));
  r->bytes[3]=10;r->bytes[4]=0x20;
  if(q[2]==4){r->size=5;return 0;}
- r->size=q[2]==2?7:6;r->bytes[5]=bad_quality?0:(q[2]==2?0x20:1);r->bytes[6]=0;
+ r->size=7;r->bytes[5]=bad_quality?0:0x20;r->bytes[6]=0;
  return 0;
 }
 static void step(S2Reader *s,unsigned delta,int expected)
@@ -35,14 +35,14 @@ int main(void)
 {
  S2Reader s={0};char packet[N57_WIRE_MAX];unsigned i,n;
  assert(!s2_read_one(&s,now));
- step(&s,0,0);step(&s,399,0);step(&s,1,1);step(&s,649,0);step(&s,1,1);
- for(i=0;i<4;i++)step(&s,650,1);
- assert(s.d.mask==15&&s.d.mode==1&&s.d.target==92&&s.d.actual==92&&s.d.protection==1);
- s2_report(&s.d,packet);assert(!strncmp(packet,"N57/1 DRV 15 ",13));
+ step(&s,0,0);step(&s,399,0);step(&s,1,1);step(&s,299,0);step(&s,1,1);
+ for(i=0;i<3;i++)step(&s,300,1);
+ assert(s.d.mask==7&&s.d.mode==1&&s.d.target==92&&s.d.protection==1);
+ s2_report(&s.d,packet);assert(!strncmp(packet,"N57/1 DRV 7 ",12));
  {S2Reader f={0};dsc=0xf1060;step(&f,0,0);step(&f,400,1);step(&f,650,1);step(&f,650,1);assert(f.known[0] && (f.d.mask&1) && f.d.dsc==0xf1060);dsc=0xf1620;} /* F10, F11 */
  bad_quality=1;
  for(i=0;i<4;i++)step(&s,650,1);
- assert(s.d.mask==8);
+ assert(s.d.mask==4);
  bad_quality=0;fault=2;
  for(i=0;i<4;i++)step(&s,650,1);
  assert(!s.d.mask&&s.blocked[0]&&s.blocked[1]);
@@ -59,7 +59,7 @@ int main(void)
  {
   static const unsigned char write[]={0x2e,0xdb,0xe1},prefix[]={0x6e,0xdb,0xe1};N57Response r;
   memset(&s,0,sizeof s);n=counts;assert(!s2_query(&s,0,write,prefix,&r)&&counts==n);
-  for(i=0;i<4;i++)assert(n57_request_allowed(s2_read[i].ask,3,s2_read[i].prefix,3));
+  for(i=0;i<S2_READS;i++)assert(n57_request_allowed(s2_read[i].ask,3,s2_read[i].prefix,3));
   for(i=0;i<2;i++)assert(n57_request_allowed(s2_unit[i].ask,3,s2_unit[i].prefix,3));
  }
  memset(&s,0,sizeof s);step(&s,100,0);now+=2000;assert(!s2_read_one(&s,now)&&!s.open);

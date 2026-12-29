@@ -22,7 +22,7 @@ long cfw_file_size(int w,const char *n){return screens_file(w,n) && file[w==CFW_
 long cfw_file_read(int w,const char *n,uint32_t o,void *b,uint32_t s)
 {
  if(w==CFW_ASSET && !strcmp(n,"screens.txt"))return -1;
- if(screens_file(w,n)){const char *f=file[w==CFW_USB];assert(!o && s>N57_SCREENS_BYTES);if(!*f)return -1;strcpy(b,f);return (long)strlen(f);}
+ if(screens_file(w,n)){const char *f=file[w==CFW_USB];assert(!o && s==32768u);if(!*f)return -1;strcpy(b,f);return (long)strlen(f);}
  if(!settings[0])return -1;
  strncpy(b,settings,s);return (long)strlen(settings);}
 int cfw_file_write(int w,const char *n,const void *b,uint32_t s)
@@ -134,7 +134,7 @@ static void test_s2_cockpit(void)
  asked[0]=0;press(12);run(20);
  assert(seen.page==N57_PAGES+1&&sscanf(asked,"N57/1 PAGE %u %llx %u",&page,&mask,&bank)==3);
  assert((mask&(1ULL<<62))&&page==N57_ENGINE&&!bank);
- n57_link_send(N57_TO_VIEW,"N57/1 DRV 1 988704 0 1 0 0 0 5 0 0 0");run(40);
+ n57_link_send(N57_TO_VIEW,"N57/1 DRV 1 988704 0 1 0 0 5 0 0");run(40);
  assert(seen.drive.mask==1&&seen.drive.mode);
  /* X is the message of a lost sample. S2 used the letter for the xDrive panel, and the old value stayed. */
  {char p[80];snprintf(p,sizeof p,"N57/1 S %u 31 %lu 1",N57_SOOT,(unsigned long)now);n57_link_send(N57_TO_VIEW,p);}

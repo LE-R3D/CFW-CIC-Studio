@@ -44,17 +44,18 @@ static lv_obj_t *s2_line(lv_obj_t *p,int y,int width,const lv_font_t *font,unsig
 static void s2_block(N57Ui *u,const N57Widget *w,int x,int y,int W,int H)
 {
  unsigned i,accent=w->colored?w->color:0xff973c;
- int gap=(H-76)/4;
+ int rows=w->panel==2?3:4,gap=(H-76)/rows;
  lv_obj_t *p=panel(u->screen,x,y,W,H);
  lv_obj_set_style_border_width(p,0,0);lv_obj_set_style_bg_color(p,lv_color_hex(0x10141c),0);
  bar(p,0,0,W,2,accent);
  u->block[0]=s2_line(p,12,W,st_font(0,1),accent);
  u->read_font=st_font(0,gap>62?2:1);
  for(i=0;i<4;i++){
-  int at=46+i*gap;
-  bar(p,12,at,W-24,1,0x262e39);
+  int at=46+(int)i*gap;
+  if((int)i<rows)bar(p,12,at,W-24,1,0x262e39);else at=0;
   u->block[1+i*2]=s2_line(p,at+gap*28/100-8,W,st_font(0,0),0xa5b5c8);
   u->block[2+i*2]=s2_line(p,at+gap*70/100-u->read_font->line_height/2,W,u->read_font,0xfff6ec);
+  if((int)i>=rows){lv_obj_add_flag(u->block[1+i*2],LV_OBJ_FLAG_HIDDEN);lv_obj_add_flag(u->block[2+i*2],LV_OBJ_FLAG_HIDDEN);}
  }
  u->block[9]=s2_line(p,H-23,W,st_font(0,0),0xacbacb);
  u->panel_id=0;
@@ -85,13 +86,13 @@ static void s2_set(lv_obj_t *o,const char *s){if(strcmp(lv_label_get_text(o),s))
 /* s2_theme.h: with a theme its own fonts and shades, otherwise as before. */
 static void th_show(lv_obj_t *o,const lv_font_t *font,unsigned rgb,char text[128]);
 static const char *th_accents(const char *s);
-static int th_dressed(void),th_rear(void);
+static int th_dressed(void),th_rear(void);static const lv_font_t *th_front_font(const N57Ui *u);
 static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
 {
  static const char *const names[3][8][5]={
   {
    {"Sport","Boost","Oil","Coolant","RPM"},
-   {"xDrive","DSC state","Front target","Front torque","Protection"},
+   {"xDrive","DSC state","Front target","Protection",""},
    {"Temperatures","Oil","Coolant","Intake air","DPF inlet"},
    {"Turbo","Boost","Absolute pressure","Absolute target","Air flow"},
    {"Timing","0-100","100-200","100-0","Peak braking"},
@@ -100,7 +101,7 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
    {"Injection","Rail pressure","Cylinders 1 / 2","Cylinders 3 / 4","Cylinders 5 / 6"}
   },{
    {"Sport","Turbo","Aceite","Refrigerante","RPM"},
-   {"xDrive","Estado DSC","Objetivo del.","Par delantero","Proteccion"},
+   {"xDrive","Estado DSC","Objetivo del.","Proteccion",""},
    {"Temperaturas","Aceite","Refrigerante","Aire admision","Entrada DPF"},
    {"Turbo","Sobrepresion","Presion absoluta","Objetivo absoluto","Caudal aire"},
    {"Tiempos","0-100","100-200","100-0","Pico frenada"},
@@ -108,7 +109,7 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
    {"DPF","Regeneracion","Hollin","Presion diferencial","Desde regeneracion"},
    {"Inyeccion","Presion rail","Cilindros 1 / 2","Cilindros 3 / 4","Cilindros 5 / 6"}
   },{
-   {"Sport","Turbo","Huile","Eau","Regime"},{"xDrive","Etat DSC","Consigne AV","Couple AV","Protection"},
+   {"Sport","Turbo","Huile","Eau","Regime"},{"xDrive","Etat DSC","Consigne AV","Protection",""},
    {"Temperatures","Huile","Eau","Air admis","Entree FAP"},{"Turbo","Suralimentation","Pression absolue","Cible absolue","Debit air"},
    {"Chronos","0-100","100-200","100-0","Pic frein"},{"Acces","Haut","Bas","Appui iDrive","Android Auto"},
    {"FAP","Regeneration","Suies","Pression differentielle","Depuis regeneration"},
@@ -122,6 +123,15 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
  if(u->panel_id!=id){
   s2_set(u->block[0],names[language][id-1][0]);
   for(i=0;i<4;i++)s2_set(u->block[1+i*2],names[language][id-1][i+1]);
+  if(!th_dressed() && u->user)for(i=0;i<u->user->count;i++)if(u->user->widget[i].panel==id){
+   const N57Widget *w=u->user->widget+i;unsigned k;
+   if(w->zoom[0])u->read_font=tx_fit(tx(u->read_font,w->zoom[0],"0"),"0",0,(u->height-170)/6);
+   for(k=0;k<5;k++)if(w->label[k] || (k && w->zoom[1])){
+    lv_obj_t *o=u->block[k?2*k-1:0];const char *s=tx_name(w,k,lv_label_get_text(o));
+    const lv_font_t *f=tx_fit(tx(st_font(0,k?0:1),k?w->zoom[1]:0,s),s,lv_obj_get_width(o),0);
+    s2_set(o,s);lv_obj_set_style_text_font(o,f,0);
+   }
+  }
   u->panel_id=id;
  }
  if(id==1||id==3||id==4){
@@ -131,13 +141,13 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
   for(i=0;i<4;i++)if(n57_valid(m,keys[i],now))value_text(m,keys[i],0,val[i]);
   tag=id==4?S2T(S2_INTAKE):S2T(S2_ENGINE);
  }else if(id==2){
-  for(i=0;i<4;i++)if((d->mask&(1u<<i)) && now-d->when[i]<=8000u)ok|=1u<<i;
+  val[3][0]=0;
+  for(i=0;i<3;i++)if((d->mask&(1u<<i)) && now-d->when[i]<=8000u)ok|=1u<<i;
   if(ok&1)strcpy(val[0],d->mode?"ON":"OFF");
   if(ok&2)snprintf(val[1],128,"%d Nm",d->target);
-  if(ok&4)snprintf(val[2],128,"%d Nm",d->actual);
-  if(ok&8)strcpy(val[3],d->protection?S2T(S2_ACTIVE):S2T(S2_INACTIVE));
+  if(ok&4)strcpy(val[2],d->protection?S2T(S2_ACTIVE):S2T(S2_INACTIVE));
   /* What is missing and why: the numbers of the units that answered tell whether the list has them. */
-  if(!m->secondary && (d->dsc || d->vtg) && !((ok&1) && ((ok&6) || (th_dressed() && th_rear()))))
+  if(!m->secondary && (d->dsc || d->vtg) && !((ok&1) && ((ok&6)==6 || (th_dressed() && th_rear()))))
    {char a[8]="--",b[8]="--";if(d->dsc)snprintf(a,8,"%06X",d->dsc&0xffffffu);if(d->vtg)snprintf(b,8,"%06X",d->vtg&0xffffffu);
     snprintf(units,sizeof units,"DSC %s   VTG %s",a,b);tag=units;}
   else tag=ok?S2T(S2_READ_ONLY):m->secondary?S2T(S2_SECONDARY):S2T(S2_NO_SIGNAL);
@@ -172,7 +182,7 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
   lv_obj_t *o=u->block[2+i*2];unsigned rgb=0xfff6ec;
   if(!strcmp(val[i],"--")||!strcmp(val[i],"--  /  --"))rgb=MUTED;
   if(id==2 && !i && (ok&1))rgb=d->mode?0x5ce1ab:0xffaa47;
-  th_show(o,u->read_font,rgb,val[i]);
+  th_show(o,id==2 && i==1 && th_dressed()?th_front_font(u):u->read_font,rgb,val[i]);
  }
  s2_set(u->block[9],th_accents(tag));
 }

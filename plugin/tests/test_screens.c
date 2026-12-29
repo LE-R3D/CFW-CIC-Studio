@@ -80,5 +80,24 @@ int main(void)
    }
   }
  }
+ { /* names, sizes and characters of the user */
+  static const char base[]="LIVESCREENS 1\n";
+#define GL "#L3G 0004100a02020100//8\n" /* 2 x 2 */
+#define PG "page \"A\"\n#L3L 0 \"\xd0\x90\"\ngauge power 0 0 4 6 max=400\n#L3L 0 \"\xd0\x9f\" \"raw\"\n#L3L 1 \"Rec\"\n#L3S 648200\nnumber oil 4 0 2 1\n#L3L 0 \"\xd0\x9f\"\nchart map,maf 6 0 4 2\n#L3L 1 \"Two\"\nlist \"L\"\nvalue oil\n#L3L 0 \"Oel\"\n"
+  static const char *const wrong[]={
+   PG "#L3G 0004100a02020100//8\n",                                   /* after the pages */
+   "#L3G 0004100a0202010\n","#L3G 0004100a02020100//\n","#L3G 0004100a02020100//88\n","#L3G 0004100a02020100//!\n","#L3G 0000410a02020100//8\n","#L3G 0004100a50020100//8\n",
+   "#L3G 0004110a02020100//8\n#L3G 0004100a02020100//8\n",              /* order */
+   "#L3L 0 \"a\"\n","page \"A\"\nnumber oil 0 0 2 1\n#L3L 1 \"a\"\n","page \"A\"\nnumber oil 0 0 2 1\n#L3L 0 a\n","page \"A\"\nnumber oil 0 0 2 1\n#L3L 0 \"\xc3\"\n",
+   "page \"A\"\nnumber oil 0 0 2 1\n#L3L 0 \"a\"\n#L3L 0 \"b\"\n","page \"A\"\nnumber oil 0 0 2 1\n#L3S 270000\n","page \"A\"\nnumber oil 0 0 2 1\n#L3S fb0000\n","page \"A\"\nnumber oil 0 0 2 1\n#L3S 64\n","list \"L\"\nvalue oil\n#L3S 640000\n",
+   "page \"A\"\nchart map,maf 0 0 4 2\n#L3L 2 \"x\"\n","stock engine\n#L3L 0 \"x\"\n"};
+  char all[1024];unsigned line,k;
+  snprintf(all,sizeof all,"%s%s%s",base,GL,PG);assert(!n57_screens_parse(all,strlen(all),&s,&line));
+  assert(s.glyphs==1 && s.glyph[0].code==0x410 && s.glyph[0].adv==10 && s.glyph[0].x==1 && s.ink_used==2 && s.ink[0]==0xff);
+  assert(!strcmp(s.names+s.page[0].label,"\xd0\x90") && !strcmp(s.names+s.page[0].widget[0].label[1],"Rec") && s.page[0].widget[0].zoom[1]==130);
+  assert(s.page[0].widget[0].label[0]==s.page[0].widget[1].label[0] && s.page[0].widget[0].label[0]); /* the same words once */
+  assert(!s.page[0].widget[2].label[0] && !strcmp(s.names+s.page[0].widget[2].label[1],"Two") && !strcmp(s.names+s.list[0].label[0],"Oel"));
+  for(k=0;k<sizeof wrong/sizeof *wrong;k++){snprintf(all,sizeof all,"%s%s",base,wrong[k]);if(!n57_screens_parse(all,strlen(all),&s,&line)){printf("accepted: %s",wrong[k]);assert(0);}assert(!s.pages && !s.glyphs);}
+ }
  puts("screens file ok");return 0;
 }

@@ -37,7 +37,7 @@ for w in 800 1280;do
 done
 # Themes: every page by day and by night. nav also compares each partial switch with a full repaint, pixel by pixel.
 for w in 800 1280;do
- for k in theme-carbone theme-horizon theme-nuit s3-carbone-m s3-horizon-m s3-nuit-m;do
+ for k in theme-carbone theme-horizon theme-nuit s3-carbone-m s3-horizon-m s3-nuit-m names;do
   out/host/studio "$w" "tests/$k.txt" "$k" 60
   out/host/studio "$w" "tests/$k.txt" "$k" nav
  done
@@ -67,7 +67,7 @@ PYTHONPATH=tests python3 -m unittest test_host test_screens test_build test_web
 python3 tools/build.py --host-test
 if [[ "${1:-}" == "--sh4" ]]; then
   python3 tools/build.py
-  python3 tools/verify_package.py out/cic-studio-s2-0.9.7-cfw.zip
+  python3 tools/verify_package.py out/cic-studio-s2-0.9.8-cfw.zip
   # Outside of the calls that Live Monitor also makes, only memory may be a strong import.
   if command -v readelf >/dev/null;then
     readelf --dyn-syms -W out/release/plugins/cic-studio-s2/app.so | awk '$7=="UND" && $5=="GLOBAL"{print $8}' | sort >out/host/imports.txt

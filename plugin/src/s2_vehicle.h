@@ -19,6 +19,9 @@ typedef struct {
  unsigned quality,expected;                            /* offset 0 = the reply has none */
 } S2Read;
 #include "../profiles/s2/xdrive.inc"
+#define S2_READS 3u
+#define S2_PACE_MS 650u    /* between two questions */
+#define S2_FILL_MS 300u    /* the same, while the page still waits for its first values and the unit answers */
 typedef struct {
  S2Drive d; unsigned open,next,known[2],blocked[2],failed[2],slot;
  uint32_t first,last,identity[2],attempt[2],request;
@@ -63,17 +66,17 @@ static int s2_value(const S2Read *q,const N57Response *r,int *out)
 static int s2_read_one(S2Reader *s,uint32_t now)
 {
  static N57Response r;
- int *const field[4]={&s->d.mode,&s->d.target,&s->d.actual,&s->d.protection};
+ int *const field[S2_READS]={&s->d.mode,&s->d.target,&s->d.protection};
  unsigned k,i,j=0,ok,index;
  if(!s->open)return 0;
  if(now-s->request>1800u){s->open=0;return 0;}
- if(now-s->first<400u || (s->next&&now-s->last<650u))return 0;
+ if(now-s->first<400u || (s->next&&now-s->last<(s->d.mask==7u || now-s->first>5000u || s->failed[0] || s->failed[1] || s->blocked[0] || s->blocked[1]?S2_PACE_MS:S2_FILL_MS)))return 0;
  for(k=0;k<2;k++){
   if(s->blocked[k] && now-s->attempt[k]<60000u)continue;
   if(s->known[k] && now-s->identity[k]<60000u)continue;
   ok=s2_query(s,k,s2_unit[k].ask,s2_unit[k].prefix,&r);
   s->next=1;s->last=s->attempt[k]=cfw_time_ms();
-  s->known[k]=0;s->blocked[k]=1;s->d.mask&=k?1u:14u;
+  s->known[k]=0;s->blocked[k]=1;s->d.mask&=k?1u:6u;
   index=ok && r.size==6?
    (unsigned)r.bytes[3]*65536u+(unsigned)r.bytes[4]*256u+r.bytes[5]:0u;
   if(k)s->d.vtg=index;else s->d.dsc=index;
@@ -86,18 +89,18 @@ static int s2_read_one(S2Reader *s,uint32_t now)
   }
   return 1;
  }
- for(i=0;i<4;i++){
-  j=s->slot++%4u;k=s2_read[j].unit;
+ for(i=0;i<S2_READS;i++){
+  j=s->slot++%S2_READS;k=s2_read[j].unit;
   if(s->blocked[k]||!s->known[k]||now-s->identity[k]>=60000u)continue;
   if(!s2_id_allowed(k,k?s->d.vtg:s->d.dsc))continue;
   if((s->d.mask&(1u<<j))&&now-s->d.when[j]<2400u)continue;
   break;
  }
- if(i==4)return 0;
+ if(i==S2_READS)return 0;
  ok=s2_query(s,k,s2_read[j].ask,s2_read[j].prefix,&r);
  s->next=1;s->last=cfw_time_ms();s->d.mask&=~(1u<<j);
  if(!ok){
-  if(++s->failed[k]>=2){s->blocked[k]=1;s->known[k]=0;s->attempt[k]=s->last;s->d.mask&=k?1u:14u;}
+  if(++s->failed[k]>=2){s->blocked[k]=1;s->known[k]=0;s->attempt[k]=s->last;s->d.mask&=k?1u:6u;}
   return 1;
  }
  s->failed[k]=0;
@@ -106,8 +109,8 @@ static int s2_read_one(S2Reader *s,uint32_t now)
 }
 static void s2_report(const S2Drive *d,char out[N57_WIRE_MAX])
 {
- snprintf(out,N57_WIRE_MAX,"N57/1 DRV %u %u %u %d %d %d %d %lu %lu %lu %lu",d->mask,d->dsc,d->vtg,
-  d->mode,d->target,d->actual,d->protection,(unsigned long)d->when[0],(unsigned long)d->when[1],
-  (unsigned long)d->when[2],(unsigned long)d->when[3]);
+ snprintf(out,N57_WIRE_MAX,"N57/1 DRV %u %u %u %d %d %d %lu %lu %lu",d->mask,d->dsc,d->vtg,
+  d->mode,d->target,d->protection,(unsigned long)d->when[0],(unsigned long)d->when[1],
+  (unsigned long)d->when[2]);
 }
 #endif

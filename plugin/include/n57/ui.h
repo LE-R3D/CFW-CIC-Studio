@@ -10,7 +10,7 @@ typedef struct {
  lv_obj_t *value,*bar,*gauge,*chart,*seg[24];
  lv_meter_indicator_t *needle;lv_chart_series_t *series[3];const lv_font_t *font;
  float min,max,scale,needle_at;int cached,decimals; /* in the unit on screen; scale: integers of the dial per unit */
- unsigned segments,lit,drawn,every;
+ unsigned segments,lit,drawn,every,split; /* split: the unit has its own label */
  lv_obj_t *name;const lv_font_t *name_font[2];const char *names[2];float back_from;int back,zero,name_y; /* torque and power below zero (s2_theme.h) */
 } N57UserUi;
 #define N57_NO_VALUE -1e9f

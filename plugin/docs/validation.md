@@ -96,6 +96,7 @@ checks). Neither proves behaviour in a vehicle.
 | Menu, BMW pages, covered page, session kept and restarted, settings, graphic view | pass | n/a |
 | Screens file: parser with limits, errors and random input (ASan and UBSan), import, refusal and return to the standard screens | pass | n/a |
 | Pages of the screens file at 800 and 1280; standard pages identical, pixel by pixel, to 0.8.0 except Settings | pass | n/a |
+| Names in seven languages, three sizes: theme, styles and neither, at both widths (`tests/names.txt`) | pass | n/a |
 | Driveline of the xDrive panel: xDrive and sDrive, three engines, painted and with widgets | pass | n/a |
 | `#L3E` lines: limits, refusals, painted and with widgets, 800 and 1280; pages without them identical to 0.9.4 | pass | n/a |
 | Web editor preview against the same pages drawn by the PC test, pixel by pixel | pass | n/a |
@@ -111,7 +112,7 @@ DDE identification `1A 80` over MOIP 06/F7 was answered in an E90 on 2026-12-20.
 
 ## Targets, not guarantees
 
-Refresh period 33 ms (at most 30 FPS; the real rate is in the `perf:` log), fast signals up to 10 Hz, temperatures at 1 Hz, DPF every 5 s. Neither the build nor an
+Refresh period 33 ms, or every turn of CFW (about 20 ms) when a picture takes 12 ms or less (the real rate is in the `perf:` log), fast signals up to 10 Hz, temperatures at 1 Hz, DPF every 5 s. Neither the build nor an
 emulator guarantees them. The first car check is done parked; driving checks need a passenger.
 
 ## Car checklist

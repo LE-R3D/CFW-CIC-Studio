@@ -3,7 +3,13 @@
 /* The screens file (screens.txt) made with the web editor. Format: docs/screens.md.
  * Pure text to structure: no files, no LVGL. The app, its tests and the web editor share this code. */
 #include "core.h"
-#define N57_SCREENS_BYTES 16384u /* largest file */
+#define N57_SCREENS_BYTES 98304u /* largest file, with the characters that it brings */
+#define N57_SCREENS_PLAIN 16384u /* the same without the lines of characters (#L3G), as Live Monitor */
+#define N57_NAME 96u             /* a name of the user, UTF-8 */
+#define N57_NAMES_BYTES 8192u
+#define N57_GLYPHS 320u          /* characters that a file can bring */
+#define N57_GLYPH_BYTES 65536u
+#define N57_GLYPH_EM 32          /* their size, in pixels */
 #define N57_GRID_COLS 12u
 #define N57_GRID_ROWS 6u
 #define N57_USER_PAGES 8u
@@ -31,15 +37,19 @@ typedef struct {
  unsigned color;                       /* RRGGBB */
  float min,max,zone[2];                /* in the unit on screen; power always in kW */
  char text[N57_TITLE];
+ unsigned short label[5];              /* names of the user, in N57Screens.names; 0 = the usual one. Of a panel: its title and rows */
+ unsigned char zoom[3];                /* value, name and unit, in hundredths of their usual size; 0 = as usual */
 } N57Widget;
 typedef struct {
- char title[N57_TITLE];
+ char title[N57_TITLE];unsigned short label;
  unsigned char panel;
  unsigned char stock,page;             /* stock: the page (enum N57Page) of the app itself */
  unsigned char count;N57Widget widget[N57_USER_WIDGETS];
 } N57UserPage;
-typedef struct { char title[N57_LIST_TITLE];unsigned char count,signal[N57_USER_VALUES]; } N57UserList;
+typedef struct { char title[N57_LIST_TITLE];unsigned char count,signal[N57_USER_VALUES];unsigned short label[N57_USER_VALUES]; } N57UserList;
 typedef struct {unsigned width,height,offset,size,colors,col,row,complete;} N57Art;
+/* A character that the fonts of the app lack: 4 bits a pixel, without padding. */
+typedef struct {unsigned code,at;unsigned char adv,w,h;signed char x,y;} N57Glyph;
 typedef struct N57Screens {
  /* Optional look of all the pages (#L3T). c: top, bottom, low, middle, high, accent, light, metal. */
  struct N57Theme {unsigned char active,style,weave,bezel,glow,ring,needle,car;unsigned c[8];} theme,night; /* night: optional (#L3N) */
@@ -48,6 +58,8 @@ typedef struct N57Screens {
  N57UserPage page[N57_USER_PAGES];
  N57UserList list[N57_USER_LISTS];
  unsigned alerts;double alert[3];      /* bit per alert given: coolant, oil, boost */
+ char names[N57_NAMES_BYTES];unsigned names_used;
+ unsigned glyphs,ink_used;N57Glyph glyph[N57_GLYPHS];unsigned char ink[N57_GLYPH_BYTES];
 } N57Screens;
 /* Name of a signal in the file; NULL for those that are never on screen. */
 const char *n57_signal_key(unsigned id);

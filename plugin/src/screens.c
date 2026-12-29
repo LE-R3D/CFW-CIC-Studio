@@ -216,7 +216,7 @@ static int command(Line *l,N57Screens *s,int *where)
 #include "s2_read.h"
 int n57_screens_parse(const char *text,size_t size,N57Screens *out,unsigned *line)
 {
- size_t at=0;unsigned n=0;int rc=0,where=OUTSIDE,header=0;N57Widget *last=NULL,*styled=NULL;
+ size_t at=0;unsigned n=0;int rc=0,where=OUTSIDE,header=0,open=0;N57Widget *last=NULL,*styled=NULL,*item=NULL;size_t brought=0;
  memset(out,0,sizeof *out);*line=1;
  if(size>N57_SCREENS_BYTES)return N57_SCREENS_BIG;
  if(size>=3 && !memcmp(text,"\xef\xbb\xbf",3))at=3;
@@ -227,6 +227,7 @@ int n57_screens_parse(const char *text,size_t size,N57Screens *out,unsigned *lin
   {size_t len=at-from;
    if(at<size)at++;
    if(len && text[from+len-1]=='\r')len--;
+   if(len>5 && !memcmp(text+from,"#L3G ",5)){rc=header?s3_glyph(out,text+from,len):N57_SCREENS_HEADER;brought+=at-from;last=styled=item=NULL;open=0;continue;}
    if(len>=sizeof row || memchr(text+from,0,len)){rc=header?N57_SCREENS_WORD:N57_SCREENS_HEADER;break;}
    memcpy(row,text+from,len);row[len]=0;}
   if(!strncmp(row,"#L2A ",5)||!strncmp(row,"#L2D ",5)){
@@ -244,20 +245,23 @@ int n57_screens_parse(const char *text,size_t size,N57Screens *out,unsigned *lin
   if(!strncmp(row,"#L3E ",5)){
    rc=s3_own(last?last:styled,row);last=styled=NULL;continue;
   }
-  last=styled=NULL;
+  if(!strncmp(row,"#L3L ",5)){rc=open?s3_name(out,item,row,open):N57_SCREENS_ORDER;continue;}
+  if(!strncmp(row,"#L3S ",5)){rc=open==IN_PAGE?s3_sizes(item,row):N57_SCREENS_ORDER;continue;}
+  last=styled=item=NULL;open=0;
   if((rc=split(row,&l))!=0){if(!header)rc=N57_SCREENS_HEADER;break;}
   if(!l.count)continue;
   if(!header){
    if(l.count!=2 || strcmp(l.at[0],"LIVESCREENS") || strcmp(l.at[1],"1"))rc=N57_SCREENS_HEADER;
    header=1;continue;
   }
-  rc=command(&l,out,&where);
+  rc=command(&l,out,&where);if(!rc)open=where;
   if(!rc && where==IN_PAGE){
    N57UserPage *p=&out->page[out->pages-1];
-   if(p->count)last=p->widget+p->count-1;
+   if(p->count)last=item=p->widget+p->count-1;
   }
  }
  if(!rc && out->logos && !out->art[out->logos-1].complete)rc=N57_SCREENS_WORD;
+ if(!rc && size-brought>N57_SCREENS_PLAIN)rc=N57_SCREENS_BIG;
  if(!rc && !header)rc=N57_SCREENS_HEADER;
  if(!rc && (hollow(out,where) || (!out->pages && !out->lists && !out->alerts)))rc=N57_SCREENS_EMPTY;
  if(rc)memset(out,0,sizeof *out);

@@ -25,6 +25,15 @@ static void s2_tabs(N57Ui *u,unsigned selected)
   else lv_obj_add_flag(marker,LV_OBJ_FLAG_HIDDEN);
  }
 }
+/* A panel that another one can take over: as many rows, and none with a name or a size of its own. */
+static int s2_shared(const N57Widget *a,const N57Widget *b)
+{
+ unsigned i;
+ if((a->panel==2)!=(b->panel==2))return 0;
+ for(i=0;i<5;i++)if(a->label[i]||b->label[i])return 0;
+ for(i=0;i<3;i++)if(a->zoom[i]||b->zoom[i])return 0;
+ return 1;
+}
 static int s2_reuse(N57Ui *u,const N57Model *m)
 {
  const N57UserPage *old=u->user,*p;
@@ -47,7 +56,7 @@ static int s2_reuse(N57Ui *u,const N57Model *m)
   N57UserUi *s=u->widget+i;
   const N57Widget *a=old->widget+i,*b=i<p->count?p->widget+i:NULL;
   int same=b&&!memcmp(a,b,sizeof *a);
-  if(a->panel&&b&&b->panel&&a->x==b->x&&a->y==b->y&&a->w==b->w&&a->h==b->h&&a->color==b->color&&a->colored==b->colored)same=1;
+  if(a->panel&&b&&b->panel&&a->x==b->x&&a->y==b->y&&a->w==b->w&&a->h==b->h&&a->color==b->color&&a->colored==b->colored&&s2_shared(a,b))same=1;
   if(a->kind==N57_W_GAUGE && a->style.active){
    if(past!=future)same=0;
    past++;

@@ -101,16 +101,18 @@ static void values(List *l,uint32_t now)
  count=n57_page_signals(m,b->page,ids);
  for(i=0;i<count;i++){
   char line[160],value[48],most[48];unsigned id=ids[i];const char *warn="";
+  const N57UserList *own=b->page>=N57_USER_LIST && m->screens && b->page-N57_USER_LIST<m->screens->lists?&m->screens->list[b->page-N57_USER_LIST]:NULL;
+  const char *name=own && own->label[i]?m->screens->names+own->label[i]:n57_definition[id].name; /* painted by BMW, as the titles of the lists */
   if(!(m->available & N57_BIT(id)) && (b->page<N57_USER_LIST || !m->available))continue;
   shown++;
   if(!n57_valid(m,id,now))strcpy(value,"--");
   else if(id==N57_REGEN)strcpy(value,m->sample[id].value>=0.5?"Activa":"Inactiva");
   else number(b,id,m->sample[id].value,value,sizeof value);
   for(k=0;k<3;k++)if(alert[k].signal==id && (n57_alert(m,now)>>k&1u))warn="  AVISO";
-  snprintf(line,sizeof line,"%s: %s%s",n57_definition[id].name,value,warn);
+  snprintf(line,sizeof line,"%s: %s%s",name,value,warn);
   if(b->peaks && id!=N57_REGEN && m->peak_valid[id]){
    number(b,id,m->peaks[id],most,sizeof most);
-   snprintf(line,sizeof line,"%s: %s  (max. %s)%s",n57_definition[id].name,value,most,warn);
+   snprintf(line,sizeof line,"%s: %s  (max. %s)%s",name,value,most,warn);
   }
   put(l,0,0,N57_BMW_PEAKS,0,line);
  }

@@ -15,7 +15,7 @@
 #define PAINT_MS 500u     /* BMW rows */
 #define FRAME_MS 33u      /* graphic view; needle easing runs at this rate */
 #define FAST_MS 19u       /* the same, while drawing takes little: every turn of CFW, which comes about each 20 ms */
-#define FAST_DRAW_MS 6u
+#define FAST_DRAW_MS 12u
 #define PAGE_MS 300u      /* what to read is repeated: the queue may have been full */
 #define EASE_OFF_MS 40u   /* average frame above this: needles jump to each value */
 #define EASE_ON_MS 25u

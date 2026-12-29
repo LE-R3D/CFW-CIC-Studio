@@ -7,13 +7,13 @@ static unsigned s2_current(const N57Model *m)
 }
 static int s2_accept(N57Model *m,const char *b)
 {
- unsigned long t[4];int end=0;
+ unsigned long t[3];int end=0;
  S2Drive d;
  unsigned i;
  if(strncmp(b,"N57/1 DRV ",10))return 0; /* X belongs to the samples of Live Monitor */
- if(sscanf(b+10,"%u %u %u %d %d %d %d %lu %lu %lu %lu%n",&d.mask,&d.dsc,&d.vtg,&d.mode,&d.target,&d.actual,&d.protection,&t[0],&t[1],&t[2],&t[3],&end)==11&&end&&!b[10+end]
-    && d.mask<=15 && (unsigned)d.mode<2 && (unsigned)d.protection<2){
-  for(i=0;i<4;i++)d.when[i]=(uint32_t)t[i];
+ if(sscanf(b+10,"%u %u %u %d %d %d %lu %lu %lu%n",&d.mask,&d.dsc,&d.vtg,&d.mode,&d.target,&d.protection,&t[0],&t[1],&t[2],&end)==9&&end&&!b[10+end]
+    && d.mask<=7 && (unsigned)d.mode<2 && (unsigned)d.protection<2){
+  for(i=0;i<3;i++)d.when[i]=(uint32_t)t[i];
   m->drive=d;
  }
  return 1;

@@ -19,6 +19,12 @@ static lv_obj_t *raw_label(lv_obj_t *p,const char *s,int x,int y,int w,const lv_
 {
  lv_obj_t *o=label(p,"",x,y,w,font,color);lv_label_set_text(o,s);return o; /* the words of the user are not translated */
 }
+/* A name of the user, or any text with a size of its own: smaller if it does not fit, on the line of the font given. */
+static lv_obj_t *named(lv_obj_t *p,const char *s,int x,int y,int w,const lv_font_t *font,unsigned percent,unsigned color)
+{
+ const lv_font_t *f=tx_fit(tx(font,percent,s),s,w,font->line_height<20?25:0);
+ return raw_label(p,s,x,y+(font->line_height-f->line_height)/2,w,f,color);
+}
 static void user_ticks(lv_event_t *event)
 {
  lv_obj_draw_part_dsc_t *d=lv_event_get_draw_part_dsc(event);const N57UserUi *s=lv_event_get_user_data(event);
@@ -42,7 +48,7 @@ static int divisions(float span,int most,int *decimals)
 }
 static void user_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,int x,int y,int width,int height)
 {
- int size=width<height?width:height,edge[4],z,steps;char name[48];const char *unit=n57_display_unit(m,w->signal[0]);
+ int size=width<height?width:height,edge[4],z,steps;char name[N57_NAME+16];const char *unit=n57_display_unit(m,w->signal[0]);
  lv_obj_t *o=lv_meter_create(u->screen),*l;lv_meter_scale_t *scale;unsigned color[3];
  const lv_font_t *font=size>=280?&lv_font_montserrat_48:size>=200?&lv_font_montserrat_40:&lv_font_montserrat_28;
  x+=(width-size)/2;y+=(height-size)/2;
@@ -73,8 +79,15 @@ static void user_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *
   lv_meter_set_indicator_start_value(o,arc,edge[z]);lv_meter_set_indicator_end_value(o,arc,edge[z+1]);
  }
  s->needle=lv_meter_add_needle_line(o,scale,5,lv_color_hex(HOT),-14);
+ font=tx(font,w->zoom[0],"0");
  l=s->value=label(u->screen,"--",x+10,y+size*3/5,size-20,font,TEXT);s->font=font;
  lv_obj_set_style_text_align(l,LV_TEXT_ALIGN_CENTER,0);
+ if(w->label[0] || w->zoom[1]){
+  char known[64];const char *own=tx_name(w,0,display_text(n57_definition[w->signal[0]].name,language,known,sizeof known));
+  if(w->signal[0]==N57_RPM || !*unit)snprintf(name,sizeof name,"%s",own);else snprintf(name,sizeof name,"%s / %s",own,unit);
+  l=named(u->screen,name,x+10,y+size*3/5+font->line_height,size-20,&lv_font_montserrat_14,w->zoom[1],MUTED);
+  lv_obj_set_style_text_align(l,LV_TEXT_ALIGN_CENTER,0);return;
+ }
  if(w->signal[0]==N57_RPM || !*unit)snprintf(name,sizeof name,"%s",n57_definition[w->signal[0]].name);
  else snprintf(name,sizeof name,"%s / %s",n57_definition[w->signal[0]].name,unit);
  l=caps(label(u->screen,name,x+10,y+size*3/5+font->line_height,size-20,&lv_font_montserrat_14,MUTED));
@@ -98,7 +111,8 @@ static void user_chart(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int 
  lv_chart_set_div_line_count(c,5,6);
  for(i=0;i<w->count;i++){
   unsigned color=!i && w->colored?w->color:colors[i];
-  label(p,n57_definition[w->signal[i]].name,10+(int)i*(width-20)/w->count,8,(width-20)/w->count-4,&lv_font_montserrat_14,color);
+  if(w->label[i] || w->zoom[1]){char known[64];named(p,tx_name(w,i,display_text(n57_definition[w->signal[i]].name,language,known,sizeof known)),10+(int)i*(width-20)/w->count,8,(width-20)/w->count-4,&lv_font_montserrat_14,w->zoom[1],color);}
+  else label(p,n57_definition[w->signal[i]].name,10+(int)i*(width-20)/w->count,8,(width-20)/w->count-4,&lv_font_montserrat_14,color);
   s->series[i]=lv_chart_add_series(c,lv_color_hex(th_dressed()?th_curve(i):color),LV_CHART_AXIS_PRIMARY_Y);
  }
  s->chart=c;s->drawn=0;
@@ -130,7 +144,7 @@ static void user_build(N57Ui *u,const N57Model *m)
  const N57UserPage *page=&m->screens->page[m->page-N57_PAGES];unsigned i;
  int g[4],left,top,cw,ch;
  n57_ui_grid(u,g);left=g[0];top=g[1];cw=g[2];ch=g[3];
- u->user=page;st_used=0;
+ u->user=page;st_used=0;st_model=m;
  for(i=0;i<page->count;i++){
   const N57Widget *w=page->widget+i;N57UserUi *s=u->widget+i;lv_obj_t *p;
   int x=left+w->x*cw+4,y=top+w->y*ch,width=w->w*cw-8,height=w->h*ch-8,bar_height=height>120?16:height>70?10:6,tight=w->kind==N57_W_BAR && height<=70;
@@ -152,7 +166,7 @@ static void user_build(N57Ui *u,const N57Model *m)
   case N57_W_CHART:user_chart(u,w,s,x,y,width,height);break;
   case N57_W_TEXT:{
    const lv_font_t *f=height>200?&lv_font_montserrat_40:height>100?&lv_font_montserrat_28:&lv_font_montserrat_20;
-   p=raw_label(u->screen,w->text,x,y+(height-f->line_height)/2,width,f,w->colored?w->color:TEXT);
+   p=named(u->screen,tx_name(w,0,w->text),x,y+(height-f->line_height)/2,width,f,w->zoom[0],w->colored?w->color:TEXT);
    lv_obj_set_style_text_align(p,LV_TEXT_ALIGN_CENTER,0);break;}
   case N57_W_SHIFT:
    p=panel(u->screen,x,y,width,height);user_shift(p,s,10,10,width-22,height-22);break;
@@ -161,7 +175,9 @@ static void user_build(N57Ui *u,const N57Model *m)
    const lv_font_t *f=room>=70?&lv_font_montserrat_48:room>=46?&lv_font_montserrat_40:room>=30?&lv_font_montserrat_28:&lv_font_montserrat_20;
    p=panel(u->screen,x,y,width,height);
    bar(p,0,0,width,3,tint(w));lv_obj_set_style_radius(lv_obj_get_child(p,-1),0,0);
-   caps(label(p,n57_definition[w->signal[0]].name,14,tight?4:room<30?6:9,width-28,&lv_font_montserrat_14,MUTED));
+   if(w->label[0] || w->zoom[1]){char known[64];named(p,tx_name(w,0,display_text(n57_definition[w->signal[0]].name,language,known,sizeof known)),14,tight?4:room<30?6:9,width-28,&lv_font_montserrat_14,tight && w->zoom[1]>100?0:w->zoom[1],MUTED);}
+   else caps(label(p,n57_definition[w->signal[0]].name,14,tight?4:room<30?6:9,width-28,&lv_font_montserrat_14,MUTED));
+   if(w->zoom[0])f=tx_fit(tx(f,w->zoom[0],"0"),"0",0,room+8);
    s->value=label(p,"--",14,tight?19:(room<30?22:26)+(room-f->line_height)/2,width-28,f,TEXT);s->font=f;
    if(w->kind==N57_W_BAR){
     lv_obj_t *b=s->bar=lv_bar_create(p);
@@ -214,7 +230,7 @@ static void user_update(N57Ui *u,const N57Model *m,uint32_t now)
   valid=n57_valid(m,id,now);v=valid?(float)n57_display_value(m,id):s->min;
   part=(v-s->min)/(s->max-s->min);part=part<0?0:part>1?1:part;
   if(s->value){
-   if(valid)value_text(m,id,s->gauge!=NULL,b);else strcpy(b,"--");
+   if(valid)value_text(m,id,s->gauge!=NULL || s->split,b);else strcpy(b,"--");
    set_color(s->value,!valid?MUTED:w->style.active?w->style.digits:w->colored?w->color:id==N57_POWER?HOT:TEXT);
    put_value(s->value,s->font,b);
   }

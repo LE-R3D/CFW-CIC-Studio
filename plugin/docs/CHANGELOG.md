@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.8 · experimental
+
+- **Names of the user** for every element, curve, panel row, page and value of a list, in any alphabet. The file carries the drawing of
+  the characters that the fonts of the module lack: Cyrillic, Arabic (joined, right to left), Chinese, Japanese and so on. The rows of the
+  BMW lists are painted by the CIC with its own font.
+- **Sizes** of the value, the name and the unit, each from 40 to 250 percent. What would leave the element is made smaller.
+- **xDrive panel**: the actual torque of the front axle (22 4003) is no longer asked nor shown. DSC state, front target and protection stay;
+  they are looked for faster just after the panel is opened.
+- **Smoother needles**: when a picture takes 12 ms or less (6 before), the next one comes at the next turn of CFW and not every other
+  turn. With moving needles the SH4 simulation goes from about 11 to about 20 pictures a second, 21 percent of the time busy instead of 18.
+- The theme has the capitals and the accents of Latin-1. A file may have 98,304 bytes, 16,384 without the drawn characters.
+
 ## 0.9.7 · experimental
 
 First version after a try on a car (F11, DDE 7.31).

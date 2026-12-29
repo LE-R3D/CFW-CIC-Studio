@@ -8,7 +8,9 @@ static lv_obj_t *tp_track[N57_USER_WIDGETS];
 /* The nearest font of LVGL: th_font_* needs calls that this host may not have. */
 static const lv_font_t *tp_font(const lv_font_t *f)
 {
+ TxFont *t=tx_mine(f);
  if(!th.plain)return f;
+ if(t)return t->px<18?&lv_font_montserrat_14:t->px<27?&lv_font_montserrat_20:t->px<37?&lv_font_montserrat_28:t->px<48?&lv_font_montserrat_40:&lv_font_montserrat_48;
  return f==&th_font_18?&lv_font_montserrat_14:f==&th_font_22?&lv_font_montserrat_20:f==&th_font_30?&lv_font_montserrat_28:
   f==&th_font_46?&lv_font_montserrat_40:f==&th_font_78 || f==&th_font_124?&lv_font_montserrat_48:f;
 }

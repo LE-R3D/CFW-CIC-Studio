@@ -260,6 +260,7 @@ static void value_text(const N57Model *m,unsigned i,int plain,char b[128])
  else if(plain)snprintf(b,128,two?"%.2f":i==N57_IGNITION?"%.1f":"%.0f",value);
  else snprintf(b,128,two?"%.2f %s":i==N57_IGNITION?"%.1f %s":"%.0f %s",value,unit_text(m,i));
 }
+#include "s2_text.h"
 /* The largest font up to the given one that fits. Unchanged: no repaint, no refit. */
 static void put_value(lv_obj_t *o,const lv_font_t *font,const char *b)
 {
@@ -267,7 +268,8 @@ static void put_value(lv_obj_t *o,const lv_font_t *font,const char *b)
  lv_point_t size;unsigned f;
  if(!strcmp(lv_label_get_text(o),b))return;
  lv_label_set_text(o,b);
- for(f=0;;f++){
+ if(tx_mine(font))font=tx_fit(font,b,lv_obj_get_width(o),0);
+ else for(f=0;;f++){
   lv_txt_get_size(&size,b,font,0,0,LV_COORD_MAX,LV_TEXT_FLAG_NONE);
   if(size.x<=lv_obj_get_width(o) || f==4)break;
   if(smaller[f]->line_height<font->line_height)font=smaller[f];
@@ -291,13 +293,14 @@ static void build_page(N57Ui *u,const N57Model *m)
  memset(u->series,0,sizeof u->series);u->chart=NULL;u->fps=NULL;u->detail=NULL;u->page=m->page;u->detail_id=m->detail;
  /* No header: the whole screen above the tabs is data. The identity is in Settings. */
  for(i=0;i<count;i++)tabs+=n57_visible(m,order[i]);
- themed=th_build(u,m);
+ tx_open(m);themed=th_build(u,m);
  for(i=0;i<count && !themed;i++)if(n57_visible(m,order[i])){
   unsigned page=order[i];
   int x=(int)tab++*w/(int)tabs;lv_obj_t *p=panel(u->screen,x+3,h-43,w/(int)tabs-6,39);
   lv_obj_set_style_bg_color(p,lv_color_hex(m->page==page?SELECT:BG),0);
   if(m->page!=page)lv_obj_set_style_border_width(p,0,0);
-  {lv_obj_t *t=caps(page>=N57_PAGES?
+  {lv_obj_t *t=page>=N57_PAGES && m->screens->page[page-N57_PAGES].label?
+    named(p,m->screens->names+m->screens->page[page-N57_PAGES].label,2,10,w/(int)tabs-10,&lv_font_montserrat_14,0,m->page==page?TEXT:MUTED):caps(page>=N57_PAGES?
     raw_label(p,m->screens->page[page-N57_PAGES].title,2,10,w/(int)tabs-10,&lv_font_montserrat_14,m->page==page?TEXT:MUTED):
     label(p,page_name(m,page),2,10,w/(int)tabs-10,&lv_font_montserrat_14,m->page==page?TEXT:MUTED));
    lv_obj_set_style_text_align(t,LV_TEXT_ALIGN_CENTER,0);}

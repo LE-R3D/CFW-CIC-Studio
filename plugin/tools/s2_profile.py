@@ -53,7 +53,7 @@ def parse(text):
             if not 3<=int(a[1])<r['size'] or r['quality'][0]:raise ValueError(line)
             r['quality']=(int(a[1]),octets(a[2],1)[0])
         else:raise ValueError('Unknown line: '+line)
-    if fields.get('verified')!='1' or fields.get('evidence')!='offline-bench-only' or len(ecus)!=2 or len(reads)!=4 or \
+    if fields.get('verified')!='1' or fields.get('evidence')!='offline-bench-only' or len(ecus)!=2 or len(reads)!=3 or \
        any(r['value'] is None for r in reads):raise ValueError('Incomplete profile')
     return fields,ecus,reads
 

@@ -3,7 +3,7 @@ static void st_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,
 {
  static const int span[]={180,210,230,250,270};
  const Skin *d=&w->style;
- int cap=d->label?(height>325?32:22):0,side=height-cap<width?height-cap:width;
+ int big=height>325,cap=d->label?(big?32:22)*(w->zoom[1]>100?w->zoom[1]:100)/100:0,side=height-cap<width?height-cap:width;
  int r=side/2-((side/18)>10?side/18:10)-d->border,cx=width/2,cy=(height-cap)/2;
  int k,n=d->div*d->sub,inner=r-(int)d->weight*r/100,idx,div=d->div;
  int centered=d->needle==1 || d->needle==2;
@@ -59,17 +59,19 @@ static void st_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,
  o=s->gauge=lv_obj_create(u->screen);lv_obj_remove_style_all(o);lv_obj_set_pos(o,x,y);lv_obj_set_size(o,width,height);
  lv_obj_clear_flag(o,LV_OBJ_FLAG_SCROLLABLE);lv_obj_add_event_cb(o,st_draw,LV_EVENT_DRAW_MAIN,g);
  s->cached=-1;s->scale=(float)g->span;
- if(d->label)st_caption(u->screen,w,x+6,y+height-cap,width-12,cap==32?2:1,1);
+ if(d->label)st_caption(u->screen,w,x+6,y+height-cap,width-12,big?2:1,1);
  {
   int row=cy+(centered?12:0),space=inner*11/10,unit_index=r>=140 && d->center==0?3:r>=120 && d->center==0?2:r>=118?1:0;
   int max=r>=155?4:r>=123?3:r>=93?2:1;
-  int size=st_size(d->size,max),valueh=st_font(d->face,size)->line_height;
+  int size=st_size(d->size,max),valueh;
+  const lv_font_t *vf=tx_fit(tx(st_font(d->face,size),w->zoom[0],"0"),"0",0,w->zoom[0]?inner:0),*uf;
+  valueh=vf->line_height;
   if(!d->center && d->size)unit_index=st_size(d->size,max);
   if(below)row=cy+(inner-19)*(g->span==270?71:58)/100+10;
-  if(d->center==0 && !*unit)unit=st_name(w->signal[0]);
+  if(d->center==0 && !*unit)unit=tx_name(w,0,st_name(w->signal[0]));
   if(d->center!=0){
    int top=centered?row:row-valueh/2-(d->center==1?9:0);
-   s->font=st_font(d->face,size);
+   s->font=vf;
    s->value=raw_label(u->screen,"--",x+cx-space/2,y+top,space,s->font,d->digits);
    lv_obj_set_style_text_align(s->value,LV_TEXT_ALIGN_CENTER,0);
    row=top+valueh+1;
@@ -81,8 +83,9 @@ static void st_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,
     if(z.x<=space)break;
     unit_index--;
    }
-   if(!d->center && !centered)row-=st_font(0,unit_index)->line_height/2;
-   l=raw_label(u->screen,unit,x+cx-space/2,y+row,space,st_font(0,unit_index),d->center?d->legend:d->digits);
+   uf=tx_fit(tx(st_font(0,unit_index),w->zoom[2],unit),unit,w->zoom[2]?space:0,0);
+   if(!d->center && !centered)row-=uf->line_height/2;
+   l=raw_label(u->screen,unit,x+cx-space/2,y+row,space,uf,d->center?d->legend:d->digits);
    if(!d->center){g->availability=l;g->unit=unit;g->known=-1;}
    lv_obj_set_style_text_align(l,LV_TEXT_ALIGN_CENTER,0);
   }
@@ -111,6 +114,15 @@ static void st_move(N57Ui *u,N57UserUi *s,StudioDial *g,int valid,float part)
  }
  g->angle=a;g->lit=lit;
 }
+static const N57Model *st_model;
+static const char *st_unit(unsigned id){return id==N57_REGEN?"":unit_text(st_model,id);}
+static const char *st_widest(unsigned id,const N57UserUi *s)
+{
+ static char b[24];int i,two=id==N57_BOOST || (id>=N57_CORR1 && id<=N57_CORR6) || id==N57_LAMBDA1 || id==N57_LAMBDA2 || id==N57_FUEL_LOW;
+ snprintf(b,sizeof b,two?"%.2f":id==N57_IGNITION?"%.1f":"%.0f",(double)(-s->min*10>s->max?s->min:s->max));
+ for(i=0;b[i];i++)if(b[i]>='0' && b[i]<='9')b[i]='8';
+ return b;
+}
 static void st_card(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int width,int height)
 {
  const Skin *d=&w->style;
@@ -122,6 +134,11 @@ static void st_card(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int wid
  if(w->kind==N57_W_TEXT){
   int idx=st_size(d->size,ih>74?4:3);
   const lv_font_t *font=st_font(d->face,idx);lv_point_t z;
+  if(w->label[0] || w->zoom[0]){
+   const char *t=tx_name(w,0,w->text);font=tx_fit(tx(font,w->zoom[0],t),t,iw-6,ih);
+   l=raw_label(p,t,3,(ih-font->line_height)/2,iw-6,font,d->digits);
+   lv_obj_set_style_text_align(l,st_align(d),0);return;
+  }
   for(;idx>0;idx--){
    lv_txt_get_size(&z,w->text,st_font(d->face,idx),0,0,LV_COORD_MAX,LV_TEXT_FLAG_NONE);
    if(z.x<=iw-6)break;
@@ -131,12 +148,22 @@ static void st_card(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int wid
   lv_obj_set_style_text_align(l,st_align(d),0);return;
  }
  {int bh=w->kind==N57_W_BAR?(height>120?12:5):0;
-  int top=d->label?(height>80?25:20):3;
+  int top=d->label?(height>80?25:20)*(w->zoom[1]>100?w->zoom[1]:100)/100:3;
   int room=ih-top-(bh?bh+6:2),max=room>=52?4:room>=44?3:room>=30?2:room>=22?1:0;
   int idx=st_size(d->size,max);
   if(d->label)st_caption(p,w,pad,height>80?8:3,iw-pad*2,0,0);
-  s->font=st_font(d->face,idx);s->value=raw_label(p,"--",pad,top+(room-s->font->line_height)/2,iw-pad*2,s->font,d->digits);
-  lv_obj_set_style_text_align(s->value,st_align(d),0);
+  s->font=tx_fit(tx(st_font(d->face,idx),w->zoom[0],"0"),"0",0,w->zoom[0]?room+6:0);
+  if(w->zoom[2] && *st_unit(w->signal[0])){ /* the unit apart: the widest value and the unit, together where the text goes */
+   const char *unit=st_unit(w->signal[0]);const lv_font_t *uf=tx_fit(tx(st_font(0,idx>2?2:idx),w->zoom[2],unit),unit,(iw-pad*2)/2,room+6);
+   int uw=tx_width(uf,unit)+8,vw,left;
+   s->font=tx_fit(s->font,st_widest(w->signal[0],s),iw-pad*2-uw,0);vw=tx_width(s->font,st_widest(w->signal[0],s))+2;
+   left=pad+(d->align==0?0:d->align==1?(iw-pad*2-vw-uw)/2:iw-pad*2-vw-uw);
+   s->split=1;s->value=raw_label(p,"--",left,top+(room-s->font->line_height)/2,vw,s->font,d->digits);
+   lv_obj_set_style_text_align(s->value,LV_TEXT_ALIGN_RIGHT,0);
+   raw_label(p,unit,left+vw+6,top+(room-s->font->line_height)/2+(s->font->line_height-s->font->base_line)-(uf->line_height-uf->base_line),uw,uf,d->legend);
+  }else{
+  s->value=raw_label(p,"--",pad,top+(room-s->font->line_height)/2,iw-pad*2,s->font,d->digits);
+  lv_obj_set_style_text_align(s->value,st_align(d),0);}
   if(bh){
    lv_obj_t *b=s->bar=lv_bar_create(p);
    lv_obj_set_pos(b,pad,ih-bh-5);lv_obj_set_size(b,iw-pad*2,bh);

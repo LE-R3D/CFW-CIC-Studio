@@ -42,6 +42,19 @@ One line per element, not on logos or panels. Without a theme the line is checke
 
 On charts the first three colours are the three curves. Nuit has one hue only and ignores the colours.
 
+### Names and sizes (since 0.9.8)
+
+Three lines that earlier versions and Live Monitor read as comments. They work with a theme, with `#CIC1` styles and without either.
+
+- `#L3G ` before the pages, one line per character that the fonts lack: code point (6 hexadecimal digits), advance, width, height, x and y
+  (2 digits each; x and y are signed, y is the foot above the baseline), then the pixels in base64 without `=`. They are 4 bits each, the
+  first in the high half, without padding between rows, for an em of 32 pixels. Codes from A0 on, in ascending order, at most 320; 64 by 64
+  pixels at most; 65,536 bytes of pixels in all. These lines may be longer than 255 bytes.
+- `#L3L n "drawn" "typed"` after a page, an element or a value of a list. The first text is as it is drawn from left to right, Arabic
+  already joined and reversed. The second, only when it differs, is for the editor. At most 95 bytes of UTF-8. n is 0 for the name; the
+  curve of a chart; 1 for torque or power below zero; in a panel 0 is the title and 1 to 4 are the rows. A list keeps the text as typed.
+- `#L3S vvnnuu` after an element: percent of the value, the name and the unit in hexadecimal, 28 to FA, 00 as usual.
+
 ## S2 compact data format
 
 The header and legacy widgets are unchanged. CIC Studio accepts every S1 style. The 0.9.1 stock parser treats the extension lines as comments. The Live Monitor editor drops them all when it saves, so keep the file of CIC Studio.
@@ -52,7 +65,7 @@ CIC Studio imports `CFW_DATA/cic-studio-s2/screens.txt`; Live Monitor, `CFW_DATA
 - #L2D followed by a space and up to 100 bytes of run data. In each byte the upper 3 bits are a palette index, 0 transparent and 1–4 colors. The lower 5 bits encode length minus one. Runs must fill complete rows without crossing an edge.
 - #L2I iissRRGGBB… immediately after a text item selects the zero-based asset, size in percent (30–100 decimal) and one RGB triplet per index up to the largest. Original text is the fallback.
 - #L2V pp immediately after one text item at least 4 × 4 marks the shared panel. 01 Sport, 02 xDrive, 03 temperatures, 04 turbo, 05 timing, 06 shortcuts, 07 DPF, 08 injection. Only one panel per page. These text extensions and the S1 style are mutually exclusive on a given widget.
-- File limit 16,384 bytes. Lines are at most 255 bytes without CRLF. An eight-digit FNV-1a file identifier covers the exact bytes. It is only for matching screen files. The label Standard means a file with no recognized style, Studio means styles, panels or artwork.
+- File limit 16,384 bytes without the `#L3G` lines, 98,304 with them. Other lines are at most 255 bytes without CRLF. An eight-digit FNV-1a file identifier covers the exact bytes. It is only for matching screen files. The label Standard means a file with no recognized style, Studio means styles, panels or artwork.
 
 The cockpit renderer uses the same standard readings for temperature, turbo, DPF, rail and correction channels. Missing or expired values are represented by dashes. A separate collector flag (bit 62) enables the read-only profile `profiles/s2/xdrive.profile` and is stripped before scheduling engine jobs. Speed events are consumed by the application thread.
 

@@ -1,6 +1,5 @@
 /* S2 themes. The decoration of a page is painted once into memory; afterwards only the parts that
  * move are copied over it. Included by ui.c after s2_draw.h. UI thread only, no files, no timers. */
-#include "s2_theme_font.h"
 #include "s2_theme_drive.h"
 #include <stdlib.h>
 typedef struct N57Theme Theme;
@@ -126,12 +125,12 @@ static const Theme *th_mine(const N57Widget *w,Theme *o)
  o->c[C_HIGH]=th_own(w,OWN_HIGH,o->c[C_HIGH]);o->c[C_HOT]=th_own(w,OWN_HOT,o->c[C_HOT]);return o;
 }
 /* The words of an element: as they are, none, or in capitals. */
-static const char *th_words(const N57Widget *w,const char *s,char out[64])
+static const char *th_words(const N57Widget *w,const char *s,char out[N57_NAME])
 {
  size_t i;
  if(!w->own.active || !w->own.name)return s;
  if(w->own.name==1)return "";
- for(i=0;s[i] && i<63;i++){
+ for(i=0;s[i] && i<N57_NAME-1u;i++){
   unsigned char c=(unsigned char)s[i],before=i?(unsigned char)s[i-1]:0;
   out[i]=(char)((c>='a' && c<='z') || (before==0xc3 && c>=0xa0 && c!=0xb7 && c!=0xbf)?c-32:c);
  }
@@ -162,10 +161,13 @@ static int th_foot(const lv_font_t *f){const lv_font_t *g=tp_font(f);return g->l
 /* Step down until it fits. */
 static const lv_font_t *th_fit(const lv_font_t *f,const char *s,int room)
 {
+ if(tx_mine(f) || tx_foreign(f,s))return tx_fit(tx(f,0,s),s,room,0);
  if(f==&th_font_30 && th_width(f,s)>room)f=&th_font_22;
  if(f==&th_font_22 && th_width(f,s)>room)f=&th_font_18;
  return f;
 }
+/* The same for a name, a unit or a text whose size the user chose. */
+static const lv_font_t *th_sized(const lv_font_t *f,unsigned percent,const char *s,int room){return th_fit(tx(f,percent,s),s,room);}
 static void th_text(int x,int y,int align,const lv_font_t *f,px c,const char *s)
 {
  lv_draw_label_dsc_t d;int w;
@@ -475,14 +477,13 @@ static void th_show(lv_obj_t *o,const lv_font_t *font,unsigned rgb,char text[128
 static void th_label(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int align,const lv_font_t *f,px c,const char *name,int room)
 {
  static const char *const down[3][2]={{"Engine braking","Recovery"},{"Freno motor","Recuperación"},{"Frein moteur","Récupération"}};
- unsigned id=w->signal[0];int mode=th_back(id,s->min);static char kept[2][3][64];unsigned p=id==N57_POWER;char ascii[64];const char *t;
+ unsigned id=w->signal[0];int mode=th_back(id,s->min);static char kept[N57_USER_WIDGETS][2][N57_NAME];unsigned p=id==N57_POWER,k;char ascii[N57_NAME];
  s->back_from=mode!=BACK_SIGN && mode!=BACK_NONE?(s->max-s->min)*0.25f:0;s->zero=mode==BACK_ZERO;
  if(mode>=BACK_SIGN || !*name){th_text(x,y,align,f,c,name);return;}
  if(!th.live)return;
- t=th_words(w,down[language][p],ascii);if(t!=ascii)snprintf(ascii,sizeof ascii,"%s",t);
- {unsigned k=(unsigned)w->own.name%3u;snprintf(kept[p][k],sizeof kept[p][k],"%s",ascii);s->names[1]=kept[p][k];}
- {static char usual[2][3][64];unsigned k=(unsigned)w->own.name%3u;snprintf(usual[p][k],sizeof usual[p][k],"%s",name);s->names[0]=usual[p][k];}
- if(th.plain){char a[64];tp_ascii(s->names[0],a,sizeof a);snprintf((char*)s->names[0],64,"%s",a);tp_ascii(s->names[1],a,sizeof a);snprintf((char*)s->names[1],64,"%s",a);}
+ k=(unsigned)(s-u->widget);if(k>=N57_USER_WIDGETS)return;
+ snprintf(kept[k][0],N57_NAME,"%s",name);snprintf(kept[k][1],N57_NAME,"%s",th_words(w,tx_name(w,1,down[language][p]),ascii));
+ for(p=0;p<2;p++){if(th.plain){tp_ascii(kept[k][p],ascii,sizeof ascii);snprintf(kept[k][p],N57_NAME,"%s",ascii);}s->names[p]=kept[k][p];}
  s->name_font[0]=f;s->name_font[1]=th_fit(f,s->names[1],room);s->name_y=y;
  s->name=th_value(u,align==1?x-room/2:align==2?x-room:x,y,room,align,f,c);lv_label_set_text(s->name,s->names[0]);
 }
@@ -514,16 +515,17 @@ static void th_sample(const N57Model *m,unsigned id,const N57UserUi *s,char out[
 static const lv_font_t *const th_digits[]={&th_font_124,&th_font_78,&th_font_46,&th_font_30,&th_font_22,&th_font_18};
 static void th_cell(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,int slot,int x,int y,int W,int H)
 {
- unsigned id=w->signal[0];char sample[24],words[64];const char *unit=w->own.active && w->own.unit?"":th_unit(m,id),*name=th_words(w,th_name(id),words);px ink=th_own(w,OWN_NAME,TH_GREY),digits=th_own(w,OWN_VALUE,TH_WHITE);
+ unsigned id=w->signal[0];char sample[24],words[N57_NAME];const char *unit=w->own.active && w->own.unit?"":th_unit(m,id),*name=th_words(w,tx_name(w,0,th_name(id)),words);px ink=th_own(w,OWN_NAME,TH_GREY),digits=th_own(w,OWN_VALUE,TH_WHITE);
  int isbar=w->kind==N57_W_BAR,flat=H<76,full=W,i,vw,uw,room,tot,left,vy,uy;const lv_font_t *f,*nf,*uf;
  float z2=1.1f;
  if(id==N57_REGEN){strcpy(sample,"Inactive");i=3;unit="";}else{th_sample(m,id,s,sample);i=0;}
  if(flat){ /* one line: name on the left, value on the right */
-  int track=isbar?6:0,line=H-(track?track+8:0);nf=th_fit(&th_font_22,name,W/2-12);
-  uf=&th_font_18;uw=*unit?th_width(uf,unit)+6:0;
+  int track=isbar?6:0,line=H-(track?track+8:0);nf=th_sized(&th_font_22,w->zoom[1],name,W/2-12);if(w->zoom[1])nf=tx_fit(nf,name,0,line+4);
+  uf=th_sized(&th_font_18,w->zoom[2],unit,W/3);uw=*unit?th_width(uf,unit)+6:0;
   for(i=i<2?2:i;i<5;i++)if(th_digits[i]->line_height<=line+4 && th_width(th_digits[i],sample)+uw+th_width(nf,name)+24<=W)break;
   if(w->own.active && (i+=w->own.size)>5)i=5;
-  f=th_digits[i];vw=th_width(f,sample)+4;if(nf->line_height>f->line_height)nf=th_fit(f,name,W/2-12);
+  f=th_digits[i];if(w->zoom[0])f=tx_fit(tx(f,w->zoom[0],sample),sample,W-uw-20-(*name?th_width(nf,name)+8:0),line+4);
+  vw=th_width(f,sample)+4;if(nf->line_height>f->line_height && !w->zoom[1])nf=th_fit(f,name,W/2-12);
   if(!*name){W=vw+uw+16<W?W-(W-vw-uw-16)/2:W;} /* alone: in the middle */
   th_label(u,w,s,x+8,y+(line-nf->line_height)/2,0,nf,ink,name,W/2-12);
   vy=y+(line-f->line_height)/2;uy=vy+th_foot(f)-th_foot(uf);
@@ -532,13 +534,15 @@ static void th_cell(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,i
   if(track)th_track(slot,x+8,y+H-track-4,full-16,track,(full-16)/2,z2,0);
   return;
  }
- room=H-30-(isbar?22:4);nf=th_fit(H>150?&th_font_30:&th_font_22,name,W-12);
+ room=H-30-(isbar?22:4);nf=th_sized(H>150?&th_font_30:&th_font_22,w->zoom[1],name,W-12);if(w->zoom[1])nf=tx_fit(nf,name,0,H/2);
+ if(w->zoom[1]>100)room-=nf->line_height-(H>150?34:25);
  for(;i<5;i++){
   uf=i<2?&th_font_30:i==2?&th_font_22:&th_font_18;uw=*unit?th_width(uf,unit)+8:0;
   if(th_digits[i]->line_height<=room && th_width(th_digits[i],sample)+uw+14<=W)break;
  }
  if(w->own.active && (i+=w->own.size)>5)i=5;
- f=th_digits[i];uf=i<2?&th_font_30:i==2?&th_font_22:&th_font_18;uw=*unit?th_width(uf,unit)+8:0;
+ f=th_digits[i];uf=th_sized(i<2?&th_font_30:i==2?&th_font_22:&th_font_18,w->zoom[2],unit,W/2);uw=*unit?th_width(uf,unit)+8:0;
+ if(w->zoom[0] || w->zoom[2])f=tx_fit(tx(f,w->zoom[0],sample),sample,W-uw-10,H-(*name?nf->line_height+4:0)-(isbar?20:0));
  vw=th_width(f,sample)+4;tot=vw+uw;left=x+(W-tot)/2;
  {int over=*name?nf->line_height+8:0,block=over+f->line_height+(isbar?20:0),top=y+(H-block)/2;
   if(top<y)top=y;
@@ -551,7 +555,7 @@ static void th_cell(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,i
 }
 static void th_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,int k,int x,int y,int W,int H)
 {
- unsigned id=w->signal[0];int size=W<H?W:H,r=size/2-4,cx=x+W/2,cy=y+H/2,div,decimals=0,i,small=r<120;char text[24],words[64];const char *name=th_words(w,th_name(id),words);
+ unsigned id=w->signal[0];int size=W<H?W:H,r=size/2-4,cx=x+W/2,cy=y+H/2,div,decimals=0,i,small=r<120;char text[24],words[N57_NAME];const char *name=th_words(w,tx_name(w,0,th_name(id)),words);
  float z2=w->zoned?(((float)shown(m,id,w->zone[1])-s->min)/(s->max-s->min)):1.1f,inner;ThRing *g;ThDial *d=th.dial+k;const lv_font_t *f;
  div=divisions(s->max-s->min,small?4:5,&decimals);
  if(th.live)d->on=0;
@@ -576,11 +580,12 @@ static void th_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,
  th_sample(m,id,s,text);
  for(i=1;i<5;i++)if((float)th_width(th_digits[i],text)<=inner*(small?0.80f:0.95f) && (float)th_digits[i]->line_height<inner*0.62f)break;
  if(w->own.active && (i+=w->own.size)>5)i=5;
- s->font=th_digits[i];
- {int top=cy-s->font->line_height/2-(small?2:6);const lv_font_t *uf=small?&th_font_18:&th_font_22,*nf=th_fit(small?&th_font_22:&th_font_30,name,r*7/6);
+ s->font=th_digits[i];if(w->zoom[0])s->font=tx_fit(tx(s->font,w->zoom[0],text),text,(int)(inner*1.7f),(int)(inner*0.95f));
+ {int top=cy-s->font->line_height/2-(small?2:6);const lv_font_t *uf=th_sized(small?&th_font_18:&th_font_22,w->zoom[2],th_unit(m,id),r),*nf=th_sized(small?&th_font_22:&th_font_30,w->zoom[1],name,r*7/6);
   if(th.live){{int vw=th_width(s->font,text)+8;s->value=th_value(u,cx-vw/2,top,vw,1,s->font,th_own(w,OWN_VALUE,TH_WHITE));}d->look=*th.t;d->cx=cx;d->cy=cy;d->at=TH_NONE;d->ring=g;d->on=1;}
   if(!(w->own.active && w->own.unit))th_text(cx,top+s->font->line_height+(small?0:4),1,uf,th_own(w,OWN_NAME,TH_GREY),th_unit(m,id));
-  th_label(u,w,s,cx,cy+(int)((float)r*0.64f),1,nf,th_own(w,OWN_NAME,TH_WHITE),name,r*7/6);
+  if(w->zoom[1])nf=tx_fit(nf,name,0,r*2/5);
+  th_label(u,w,s,cx,cy+(int)((float)r*0.64f)+(w->zoom[1]?((small?25:34)-nf->line_height)/2:0),1,nf,th_own(w,OWN_NAME,TH_WHITE),name,r*7/6);
   if(th.live)d->whole=th_back(id,s->min)==BACK_WHOLE;
  }
 }
@@ -662,17 +667,17 @@ static int th_drive(int cx,int y0,int H,int from,int rows)
  return y<H;
 }
 static const char *const th_block_names[3][8][5]={
- {{"Sport","Boost","Oil","Coolant","RPM"},{"xDrive","DSC state","Front target","Front torque","Protection"},
+ {{"Sport","Boost","Oil","Coolant","RPM"},{"xDrive","DSC state","Front target","Protection",""},
   {"Temperatures","Oil","Coolant","Intake air","DPF inlet"},{"Turbo","Boost","Absolute pressure","Absolute target","Air flow"},
   {"Timing","0-100","100-200","100-0","Peak braking"},{"Shortcuts","Up","Down","iDrive press","Android Auto"},
   {"DPF","Regeneration","Soot","Pressure drop","Since regeneration"},
   {"Injection","Rail pressure","Cylinders 1 / 2","Cylinders 3 / 4","Cylinders 5 / 6"}},
- {{"Sport","Turbo","Aceite","Refrigerante","RPM"},{"xDrive","Estado DSC","Objetivo del.","Par delantero","Protección"},
+ {{"Sport","Turbo","Aceite","Refrigerante","RPM"},{"xDrive","Estado DSC","Objetivo del.","Protección",""},
   {"Temperaturas","Aceite","Refrigerante","Aire admisión","Entrada DPF"},{"Turbo","Sobrepresión","Presión absoluta","Objetivo absoluto","Caudal aire"},
   {"Tiempos","0-100","100-200","100-0","Pico frenada"},{"Accesos","Arriba","Abajo","Pulsar iDrive","Android Auto"},
   {"DPF","Regeneración","Hollín","Presión diferencial","Desde regeneración"},
   {"Inyección","Presión rail","Cilindros 1 / 2","Cilindros 3 / 4","Cilindros 5 / 6"}},
- {{"Sport","Turbo","Huile","Eau","Régime"},{"xDrive","État DSC","Consigne AV","Couple AV","Protection"},
+ {{"Sport","Turbo","Huile","Eau","Régime"},{"xDrive","État DSC","Consigne AV","Protection",""},
   {"Températures","Huile","Eau","Air admis","Entrée FAP"},{"Turbo","Suralimentation","Pression absolue","Cible absolue","Débit d'air"},
   {"Chronos","0-100","100-200","100-0","Pic de frein"},{"Accès","Haut","Bas","Appui iDrive","Android Auto"},
   {"FAP","Régénération","Suies","Pression différentielle","Depuis régénération"},
@@ -681,8 +686,10 @@ static const char *const th_block_names[3][8][5]={
  * left out; with rear drive they do not exist, nor does the protection of the transfer case. */
 static void th_block(N57Ui *u,const N57Widget *w,int x,int y,int W,int H)
 {
- const char *const *names=th_block_names[language][w->panel-1];int i,xd=w->panel==2,car=xd && th.t->car && W>=360,shown=0,k=0;px accent=th.t->c[C_ACCENT];
- int show[4];
+ const char *const *usual=th_block_names[language][w->panel-1];const char *names[5];int i,xd=w->panel==2,car=xd && th.t->car && W>=360,shown=0,k=0;px accent=th.t->c[C_ACCENT];
+ int show[4];unsigned big=w->zoom[0],little=w->zoom[1];
+ for(i=0;i<5;i++)names[i]=tx_name(w,(unsigned)i,usual[i]);
+ if(xd && th_sdrive(th.t) && !w->label[0])names[0]="sDrive";
  if(th.bake && car){ /* the light on the ground, then the driveline, some rows a step; the words follow */
   int ch=H-72,cx=x+W/2,top=y+44,light=ch+40,from=th.work.rows,gx,gy;
   if(from<light){
@@ -695,9 +702,9 @@ static void th_block(N57Ui *u,const N57Widget *w,int x,int y,int W,int H)
   }
   if(from<light+ch){th_drive(cx,top,ch,from-light,TH_BAND);th.work.rows=from+TH_BAND<light+ch?from+TH_BAND:light+ch;th.work.more=1;return;}
  }
- for(i=0;i<4;i++){show[i]=!xd || ((!(i==1 || i==2) || !th_no_front(th.t)) && !(i==3 && th_sdrive(th.t)));shown+=show[i];}
- th_text(x+W/2,y+4,1,&th_font_30,accent,xd && th_sdrive(th.t)?"sDrive":names[0]);
- if(th.live){u->read_font=&th_font_30;u->panel_id=w->panel;u->panel_time=0;u->block[0]=th_value(u,x,y,1,1,&th_font_18,TH_WHITE);lv_obj_add_flag(u->block[0],LV_OBJ_FLAG_HIDDEN);
+ for(i=0;i<4;i++){show[i]=!xd || (i<3 && !(i==1 && th_no_front(th.t)) && !(i==2 && th_sdrive(th.t)));shown+=show[i];}
+ th_text(x+W/2,y+4,1,th_fit(&th_font_30,names[0],W),accent,names[0]);
+ if(th.live){u->read_font=tx_fit(tx(&th_font_30,big,"0"),"0",0,car?72:big?(H-76)/shown-20:0);u->panel_id=w->panel;u->panel_time=0;u->block[0]=th_value(u,x,y,1,1,&th_font_18,TH_WHITE);lv_obj_add_flag(u->block[0],LV_OBJ_FLAG_HIDDEN);
   for(i=0;i<4;i++){ /* those left out are still written to */
    u->block[1+i*2]=th_value(u,x,y,1,1,&th_font_18,TH_GREY);lv_obj_add_flag(u->block[1+i*2],LV_OBJ_FLAG_HIDDEN);
    if(!show[i]){u->block[2+i*2]=th_value(u,x,y,1,1,&th_font_18,TH_GREY);lv_obj_add_flag(u->block[2+i*2],LV_OBJ_FLAG_HIDDEN);}
@@ -705,19 +712,24 @@ static void th_block(N57Ui *u,const N57Widget *w,int x,int y,int W,int H)
  if(car){
   int ch=H-72,cw=ch*TH_DRIVE_W/TH_DRIVE_H,cx=x+W/2,top=y+44,side=(W-cw)/2-8;const lv_font_t *font=&th_font_22;
   if(th.plain)tp_drive(cx,top,ch,W);
-  for(i=0;i<4;i++)if(show[i] && th_fit(&th_font_22,names[i+1],side)!=font)font=&th_font_18; /* one size for all */
+  for(i=0;i<4;i++)if(show[i] && th_fit(&th_font_22,names[i+1],side)!=font && !tx_foreign(font,names[i+1]))font=&th_font_18; /* one size for all */
+  if(little)font=tx_fit(tx(&th_font_22,little,"0"),"0",0,44);
   for(i=0;i<4;i++)if(show[i]){
-   static const unsigned char where[]={2,0,1,3}; /* front axle at the top: requested on the left, actual on the right */
-   int col=where[i]&1,row=where[i]>>1,vx=col?x+W-side:x,vy=top+(int)((float)ch*(row?0.66f:0.06f));
-   th_text(vx+side/2,vy,1,font,TH_GREY,names[i+1]);
-   if(th.live)u->block[2+i*2]=th_value(u,vx,vy+28,side,1,&th_font_30,TH_WHITE);
+   /* The front axle at the top left, in the height of the wheel; the state of the DSC at the right; the transfer case below. Without
+    * a front axle to tell about, the rest goes in one line at the height of the transfer case. */
+   static const float at[]={0.06f,0.06f,0.66f};
+   int left=th_no_front(th.t)?i==0:i==1,vx=left?x:x+W-side,vy=top+(int)((float)ch*(i==1?0.34f:th_no_front(th.t)?0.66f:at[i]));
+   const lv_font_t *f=th_fit(font,names[i+1],side),*v=i==1 && !big?tx(&th_font_30,150,"0"):u->read_font;
+   th_text(vx+side/2,vy,1,f,TH_GREY,names[i+1]);
+   if(th.live)u->block[2+i*2]=th_value(u,vx,vy+f->line_height+3,side,1,v,TH_WHITE);
   }
  }else{
   int gap=(H-76)/shown;
   for(i=0;i<4;i++)if(show[i]){
    int at=y+46+k++*gap;
    th_hline(x+12,x+W-12,at,0xffffff,0.22f);
-   th_text(x+W/2,at+gap*27/100-10,1,th_fit(&th_font_22,names[i+1],W-10),TH_GREY,names[i+1]);
+   {const lv_font_t *f=th_sized(&th_font_22,little,names[i+1],W-10);if(little)f=tx_fit(f,names[i+1],0,gap/2);
+    th_text(x+W/2,at+gap*27/100-10+(little?(25-f->line_height)/2:0),1,f,TH_GREY,names[i+1]);}
    if(th.live)u->block[2+i*2]=th_value(u,x+4,at+gap*71/100-u->read_font->line_height/2,W-8,1,u->read_font,TH_WHITE);
   }
  }
@@ -736,8 +748,9 @@ static void th_chart(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int W,
 {
  unsigned i;lv_obj_t *c;
  for(i=0;i<w->count;i++){
-  unsigned color=th_curve(i);char words[64];const char *name=th_words(w,th_name(w->signal[i]),words);
-  th_text(x+10+(int)i*(W-20)/w->count,y+4,0,th_fit(&th_font_22,name,(W-20)/w->count-6),color,name);
+  unsigned color=th_curve(i);char words[N57_NAME];const char *name=th_words(w,tx_name(w,i,th_name(w->signal[i])),words);const lv_font_t *f=th_sized(&th_font_22,w->zoom[1],name,(W-20)/w->count-6);
+  if(w->zoom[1])f=tx_fit(f,name,0,32);
+  th_text(x+10+(int)i*(W-20)/w->count,y+4+(w->zoom[1]?(25-f->line_height)/2:0),0,f,color,name);
  }
  for(i=0;i<5;i++)th_hline(x+8,x+W-10,y+34+(int)i*(H-44)/4,0xffffff,0.14f);
  if(!th.live)return;
@@ -752,6 +765,9 @@ static const lv_font_t *page_font(const lv_font_t *f)
  if(!page_accents())return f;
  return f==&lv_font_montserrat_14?&th_font_18:f==&lv_font_montserrat_20?&th_font_22:f==&lv_font_montserrat_28?&th_font_30:f;
 }
+/* The torque that the front axle is asked for is the figure of the xDrive panel. */
+static const lv_font_t *th_front_font(const N57Ui *u)
+{unsigned i;for(i=0;u->user && i<u->user->count;i++)if(u->user->widget[i].panel==2)return th.t->car && !u->user->widget[i].zoom[0] && !th_no_front(th.t)?tx(&th_font_30,150,"0"):u->read_font;return u->read_font;}
 static int th_dressed(void){return th.front!=NULL;}
 static int th_rear(void){return th_sdrive(th.t);}
 /* A logo on a page without a theme, for a host that cannot draw it. */
@@ -766,6 +782,7 @@ static void th_tabs(const N57Model *m,unsigned front)
  for(i=0;i<count;i++)if(n57_visible(m,order[i])){
   int w=th.w/(int)n,cx=(int)k++*th.w/(int)n+w/2,on=order[i]==front;px a=th.t->c[C_ACCENT];
   const char *s=order[i]>=N57_PAGES?th_accents(m->screens->page[order[i]-N57_PAGES].title):page_name(m,order[i]);char t[192];
+  if(order[i]>=N57_PAGES && m->screens->page[order[i]-N57_PAGES].label)s=m->screens->names+m->screens->page[order[i]-N57_PAGES].label;
   if(order[i]<N57_PAGES)s=display_text(s,language,t,sizeof t);
   if(on && th.plain){
    int half=w/2<107?w/2:107,mark=half<46?half-4:46,j;
@@ -799,8 +816,9 @@ static void th_layout(N57Ui *u,const N57Model *m,const N57UserPage *p)
    case N57_W_CHART:th_chart(u,w,s,x,y,W,H);break;
    case N57_W_SHIFT:th_shift(m,w,s,(int)i,x,y,W,H);break;
    case N57_W_TEXT:{
-    static const lv_font_t *const size[]={&th_font_30,&th_font_22,&th_font_18};char words[64];
-    const char *text=th_words(w,w->text,words);const lv_font_t *f=th_fit(size[w->own.active?w->own.size:0],text,W);
+    static const lv_font_t *const size[]={&th_font_30,&th_font_22,&th_font_18};char words[N57_NAME];
+    const char *text=th_words(w,tx_name(w,0,w->text),words);const lv_font_t *f=th_sized(size[w->own.active?w->own.size:0],w->zoom[0],text,W);
+    if(w->zoom[0])f=tx_fit(f,text,0,H+6);
     th_text(x+W/2,y+(H-f->line_height)/2,1,f,th_own(w,OWN_VALUE,TH_WHITE),text);break;}
    default:th_cell(u,m,w,s,(int)i,x,y,W,H);
     /* a hairline between two neighbours */

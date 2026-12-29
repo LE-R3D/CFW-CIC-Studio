@@ -61,7 +61,7 @@ N57/1 PAGE <page> <needed_mask_hex64> <bank>
 N57/1 CAP <available_mask_hex64> <bank> <identity>
 N57/1 POS <lat_2^32> <lon_2^32>
 N57/1 SPEED <km_h>
-N57/1 DRV <valid_mask> <dsc_id> <vtg_id> <mode> <target_nm> <actual_nm> <protection> <ms> <ms> <ms> <ms>
+N57/1 DRV <valid_mask> <dsc_id> <vtg_id> <mode> <target_nm> <protection> <ms> <ms> <ms>
 N57/1 C <id> LOG <0|1>
 N57/1 C <id> EXPORT
 N57/1 A <id>
@@ -75,8 +75,8 @@ N57/1 A <id>
 - `POS` and `SPEED` go to the collector only while the CSV log is on. The log writes them while they are under 5 s old.
 - A page of the user is announced as the Engine page, with the mask of its own signals.
 - `X` tells that a sample was lost: the value is unavailable at once. No extension may use that letter.
-- `DRV` belongs to S2: state of the xDrive panel, sent after each of its reads. Bits 0 to 3 of the mask say which of mode, target,
-  actual torque and protection are valid; the four times are when each was read.
+- `DRV` belongs to S2: state of the xDrive panel, sent after each of its reads. Bits 0 to 2 of the mask say which of mode, target
+  and protection are valid; the three times are when each was read.
 - Bit 62 of the mask of `PAGE` (`S2_WATCH`) is not a signal: it says that the xDrive panel is in front. The collector takes it off
   before it plans the engine reads. Signals use bits 0 to 35.
 - Snapshots use a persistent cursor and repair values, metadata and results after a full queue.

@@ -69,3 +69,67 @@ static int s2_target(N57Screens *a,N57Widget *w,const char *s)
  }
  return 0;
 }
+/* ---- names of the user ---- */
+/* The same words are kept once, so that two pages with the same element stay the same. 0 = no room. */
+static unsigned short keep_name(N57Screens *a,const char *s)
+{
+ size_t n=strlen(s)+1;unsigned at;
+ if(!a->names_used)a->names_used=1;
+ for(at=1;at<a->names_used;at+=(unsigned)strlen(a->names+at)+1u)if(!strcmp(a->names+at,s))return (unsigned short)at;
+ if(a->names_used+n>sizeof a->names)return 0;
+ memcpy(a->names+at,s,n);a->names_used+=(unsigned)n;return (unsigned short)at;
+}
+/* #L3L, after a page, an element or a value of a list: which text (0; of a chart its curve, of a panel 0 the title and then its rows,
+ * of torque and power 1 below zero) and the text, as it is drawn from left to right. A second text is for the editor alone. */
+static int s3_name(N57Screens *a,N57Widget *w,char *row,int where)
+{
+ Line l;char s[N57_NAME];unsigned k;int rc;unsigned short *to;
+ if((rc=split(row+4,&l))!=0)return rc;
+ if(l.count<2 || l.count>3 || l.quoted!=(l.count==3?6u:2u) || !l.at[0][0] || l.at[0][1] || l.at[0][0]<'0' || l.at[0][0]>'4')return N57_SCREENS_WORD;
+ k=(unsigned)(l.at[0][0]-'0');
+ if(title(&l,1,s,sizeof s,0))return N57_SCREENS_TITLE;
+ if(where==1 && w){
+  unsigned most=w->panel?5u:w->kind==N57_W_CHART?w->count:w->count && (w->signal[0]==N57_TORQUE || w->signal[0]==N57_POWER)?2u:1u;
+  if(w->badge || k>=most)return N57_SCREENS_RANGE;
+  to=&w->label[k];
+ }else if(where==1 && a->pages && !a->page[a->pages-1].count && !k)to=&a->page[a->pages-1].label;
+ else if(where==2 && a->lists && a->list[a->lists-1].count && !k)to=&a->list[a->lists-1].label[a->list[a->lists-1].count-1u];
+ else return N57_SCREENS_ORDER;
+ if(*to)return N57_SCREENS_MANY;
+ *to=keep_name(a,s);return *to?0:N57_SCREENS_MANY;
+}
+/* #L3S, after an element: size of its value, name and unit in hundredths, 0 = as usual. */
+static int s3_sizes(N57Widget *w,const char *s)
+{
+ unsigned i,v;
+ if(!w || w->badge || w->zoom[0] || w->zoom[1] || w->zoom[2])return N57_SCREENS_ORDER;
+ if(strlen(s)!=11u)return N57_SCREENS_RANGE;
+ for(i=0;i<3;i++){if(s2_byte(s+5+2*i,&v) || (v && (v<40 || v>250)))return N57_SCREENS_RANGE;w->zoom[i]=(unsigned char)v;}
+ return 0;
+}
+static int sixty(char c){return c>='A' && c<='Z'?c-'A':c>='a' && c<='z'?c-'a'+26:c>='0' && c<='9'?c-'0'+52:c=='+'?62:c=='/'?63:-1;}
+/* #L3G, before the pages: code (6 digits), advance, width, height, left and foot (one byte each, the last two signed), then
+ * the pixels in base 64 without its equals signs. The line may be longer than the others. */
+static int s3_glyph(N57Screens *a,const char *s,size_t n)
+{
+ N57Glyph *g=a->glyph+a->glyphs;unsigned v[5],i,hold=0,bits=0,size;char b[7];
+ if(a->pages || a->lists)return N57_SCREENS_ORDER;
+ if(a->glyphs==N57_GLYPHS)return N57_SCREENS_MANY;
+ if(n<21u)return N57_SCREENS_WORD;
+ memcpy(b,s+5,6);b[6]=0;if(color(b,&g->code))return N57_SCREENS_NUMBER;
+ for(i=0;i<5;i++)if(s2_byte(s+11+2*i,&v[i]))return N57_SCREENS_NUMBER;
+ if(g->code<0xa0u || g->code>0x10ffffu || (a->glyphs && g->code<=g[-1].code) || v[0]>64 || v[1]>64 || v[2]>64)return N57_SCREENS_RANGE;
+ g->adv=(unsigned char)v[0];g->w=(unsigned char)v[1];g->h=(unsigned char)v[2];
+ g->x=(signed char)(v[3]>127?(int)v[3]-256:(int)v[3]);g->y=(signed char)(v[4]>127?(int)v[4]-256:(int)v[4]);
+ if(g->x<-64 || g->x>64 || g->y<-64 || g->y>64)return N57_SCREENS_RANGE;
+ size=(v[1]*v[2]+1u)/2u;g->at=a->ink_used;
+ if(a->ink_used+size>sizeof a->ink)return N57_SCREENS_BIG;
+ if(n-21u!=(size*4u+2u)/3u)return N57_SCREENS_WORD;
+ for(i=0;i<n-21u;i++){
+  int d=sixty(s[21+i]);if(d<0)return N57_SCREENS_WORD;
+  hold=(hold<<6|(unsigned)d)&0xffffu;bits+=6;
+  if(bits>=8){bits-=8;if(a->ink_used-g->at<size)a->ink[a->ink_used++]=(unsigned char)(hold>>bits);}
+ }
+ if(a->ink_used-g->at!=size)return N57_SCREENS_WORD;
+ a->glyphs++;return 0;
+}

@@ -43,8 +43,14 @@ int n57_settings_save(const N57Model *m)
 static char file[N57_SCREENS_BYTES+1u]; /* one byte more shows that the file is too large */
 static int screens_read(int where,N57Screens *s,unsigned *line,long *n)
 {
- *n=cfw_file_read(where,SCREENS,0,file,sizeof file);
- if(*n<0){memset(s,0,sizeof *s);return -1;}
+ long got;
+ for(*n=0;;){ /* in parts, as the logs */
+  uint32_t left=(uint32_t)(sizeof file-(size_t)*n),part=left<32768u?left:32768u;
+  got=part?cfw_file_read(where,SCREENS,(uint32_t)*n,file+*n,part):0;
+  if(got<0 && !*n){memset(s,0,sizeof *s);return -1;}
+  if(got<=0)break;
+  *n+=got;if((uint32_t)got<part)break;
+ }
  return n57_screens_parse(file,(size_t)*n,s,line);
 }
 int n57_screens_load(N57Screens *s,unsigned *line)
@@ -56,7 +62,14 @@ int n57_screens_import(N57Screens *s,unsigned *line)
 {
  long n;int rc=screens_read(CFW_USB,s,line,&n);
  if(rc)return rc;
- return cfw_file_write(CFW_DATA,SCREENS,file,(uint32_t)n)?-2:0;
+ {uint32_t at=(uint32_t)(n<32768?n:32768);
+  if(cfw_file_write(CFW_DATA,SCREENS,file,at))return -2;
+  while((long)at<n){
+   uint32_t part=(uint32_t)n-at<32768u?(uint32_t)n-at:32768u;
+   if(cfw_file_append(CFW_DATA,SCREENS,file+at,part)){cfw_file_remove(CFW_DATA,SCREENS);return -2;} /* half a file is worse than the usual screens */
+   at+=part;
+  }}
+ return 0;
 }
 int n57_screens_reset(void)
 {

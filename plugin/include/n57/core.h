@@ -2,7 +2,7 @@
 #define N57_CORE_H
 #include <stddef.h>
 #include <stdint.h>
-#define N57_VERSION "0.9.7"
+#define N57_VERSION "0.9.8"
 #define N57_HISTORY 301
 #define N57_PAGES 5
 #define N57_LAYOUTS 4 /* Driving page: gauges, digital, bars, minimal */
@@ -47,9 +47,9 @@ typedef struct { double lat, lon, speed; uint32_t stamp, speed_stamp; unsigned k
 #define N57_PLACE_MS 5000u /* older ones are not written */
 typedef struct { double value[3]; unsigned valid; uint32_t stamp; } N57Point;
 typedef struct {
- int mode,target,actual,protection;
+ int mode,target,protection;
  unsigned mask,dsc,vtg;
- uint32_t when[4];
+ uint32_t when[3];
 } S2Drive;
 typedef struct {
  S2Drive drive;float timing[3],brake_g;unsigned fast,aa_exit;
