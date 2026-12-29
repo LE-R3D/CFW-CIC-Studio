@@ -84,7 +84,7 @@ def verify_package(path):
                 raise ValueError('Local path in '+name)
         plugin=z.read(PREFIX+'plugin.ini').decode()
         metadata=plugin.splitlines()
-        expected = {'id':'cic-studio-s2', 'name':'CIC Studio S2', 'type':'app',
+        expected = {'id':'cic-studio-s2', 'name':'CIC Studio', 'type':'app',
                     'menu':'VehicleInformation', 'autostart':'0',
                     'version':receipt['version']}
         for key, value in expected.items():

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Crée tes pages et listes BMW CIC Live Monitor, exporte-les sur clé USB et analyse les chronos de tes sessions CSV dans ton navigateur.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>CIC Studio · Éditeur Live Monitor</title>
+<title>CIC Studio 0.9.4 · Éditeur d’écrans</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='8' fill='%23131619'/%3E%3Cpath d='M7 30a16 16 0 1 1 28 0M21 25l9-12' fill='none' stroke='%23ff7b32' stroke-width='4'/%3E%3C/svg%3E">
 <style>/* The editor is dark in every theme: what it makes is seen on a black screen. The blue is that of the BMW badge. */
 :root {
@@ -792,7 +792,7 @@ body.zoom #matchPanel{display:none}
    <div id="blank" hidden></div>
    <button class="tool" id="quit" data-icon="close" title="Réduire" aria-label="Réduire"></button>
   </div>
-  <div id="stylebar"><button id="atelier" data-icon="palette">Design</button><button id="themeS2" data-icon="palette">Thème</button><button id="duo" data-icon="plus" class="quiet">Duo Sport</button><button id="logoS2" class="quiet" data-icon="palette">Logo</button><button id="cockpitS2" class="quiet" data-icon="library">Cockpit</button><span id="previewStyle"><button id="stock091">0.9.1</button><button id="s1">Studio S2</button></span></div>
+  <div id="stylebar"><button id="atelier" data-icon="palette">Design</button><button id="themeS2" data-icon="palette">Thème</button><button id="duo" data-icon="plus" class="quiet">Duo Sport</button><button id="logoS2" class="quiet" data-icon="palette">Logo</button><button id="cockpitS2" class="quiet" data-icon="library">Cockpit</button><span id="previewStyle"><button id="stock091">0.9.1</button><button id="s1">CIC Studio</button></span></div>
   <div id="matchPanel" hidden><span id="matchText"></span><code id="matchCode"></code><button class="quiet" id="compareTarget" data-icon="help">Vérifier sur le CIC</button></div>
   <div id="under"><span id="advice"></span><span id="row-buttons" hidden><button class="tool" data-icon="up" id="prev" title="Ligne précédente" aria-label="Ligne précédente"></button><span id="row-count"></span><button class="tool" data-icon="down" id="next" title="Ligne suivante" aria-label="Ligne suivante"></button></span></div>
   <div id="pages-head"><h2 id="page-title">Pages</h2><span id="total" class="count"></span><button id="templates" class="quiet" data-icon="library">Modèles</button></div>
@@ -835,7 +835,7 @@ body.zoom #matchPanel{display:none}
  <p>La pente, les variations du signal et le GPS influencent les résultats. Aucune mesure de pression de freinage ou d’accélération latérale n’est déduite. Réserve les essais au circuit fermé et consulte les résultats à l’arrêt.</p></details>
  </div>
 </section>
-<footer id="bottom"><span id="status"></span><span id="credit">Live Monitor 0.9.1 · Adapté de <a href="https://github.com/josemalm32/cic-live-monitor" target="_blank" rel="noreferrer">josemalm32</a></span><button class="local quiet" data-icon="save" title="Télécharger CIC-Studio.html pour une utilisation sans connexion">Version hors ligne</button><button class="quiet" id="terms">Licences</button></footer>
+<footer id="bottom"><span id="status"></span><span id="credit">CIC Studio 0.9.4 · Adapté de Live Monitor 0.9.1 de <a href="https://github.com/josemalm32/cic-live-monitor" target="_blank" rel="noreferrer">josemalm32</a></span><button class="local quiet" data-icon="save" title="Télécharger CIC-Studio.html pour une utilisation sans connexion">Version hors ligne</button><button class="quiet" id="terms">Licences</button></footer>
 <template id="lic"><pre lang="en">Required Notice: Copyright (c) 2026 josemalm32 (https://github.com/josemalm32)
 
 The original N57 Monitor software is distributed under the PolyForm Noncommercial
@@ -1977,7 +1977,7 @@ function designLevel(model){
  const all=model.pages.flatMap(p=>p.widgets||[]);
  return all.some(w=>w.logo||w.panel)?'S2':all.some(w=>w.skin)?'S1':'STD';
 }
-function fileTag(model,text){return designLevel(model)+' '+fileCode(text)}
+function fileTag(model,text){const l=designLevel(model);return ({S2:'Studio',S1:'Studio',STD:'Standard'}[l]??l)+' '+fileCode(text)}
 
 
 return {fileCode,designLevel,fileTag};
@@ -2783,7 +2783,7 @@ return {canWrite,writeUsb};
 // src/files.js
 const unit_src_files_js=(()=>{
 // Read the root layout or the folder of a module. Never unpack files on disk.
-// CIC Studio S2 is an app of its own since 0.9.1-s2.1; Live Monitor keeps its folder, without styles.
+// CIC Studio (S2 until 0.9.3) is an app of its own since 0.9.1-s2.1; Live Monitor keeps its folder, without styles.
 const {zip,crc32}=unit_src_core_zip_js;
 const S2='cic-studio-s2',MONITOR='n57-monitor';
 const pathOf=id=>'CFW_DATA/'+id+'/screens.txt';
@@ -2981,7 +2981,7 @@ function editCode(){
  catch(e){msg.className='bad';msg.textContent=e.message;return null}};
  const apply=()=>{const m=check();if(m){replace(m);close();say('Configuration appliquée.')}};
  area.oninput=()=>{msg.textContent='Modifications à vérifier.'};
- show('Fichier screens.txt',true,note('Seules les instructions LIVESCREENS 1 sont prises en charge. La validation utilise le lecteur de Live Monitor. Les lignes #CIC1 conservent le style Studio S2. Les lignes #L2 conservent les logos et les volets. Les lignes #L3 conservent le thème. Les autres commentaires sont supprimés.'),area,msg,
+ show('Fichier screens.txt',true,note('Seules les instructions LIVESCREENS 1 sont prises en charge. La validation utilise le lecteur de Live Monitor. Les lignes #CIC1 conservent le style CIC Studio. Les lignes #L2 conservent les logos et les volets. Les lignes #L3 conservent le thème. Les autres commentaires sont supprimés.'),area,msg,
  row(button('Vérifier',check,'check'),button('Annuler',close),button('Appliquer',apply,'code','primary')));check();
 }
 function newProject(id,ecu){
@@ -2997,6 +2997,8 @@ function newProject(id,ecu){
  note('Les pages, les listes et les consignes d’alerte de l’éditeur seront remplacées. Chaque nouvelle page aura sa liste BMW. Les seuils de la voiture resteront inchangés.'),
  row(button('Annuler',close),button('Créer le projet',apply,'plus','primary')));
 }
+// The screens.txt inside the app, byte by byte.
+const APP_SCREENS="LIVESCREENS 1\n#L3T 0000013c1900012c31360b0d0f8f1d0ce8420fffa23cff6a2bffe2b87f8c98\n#L2A e050\n#L2D 1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f026c1f1f1f1f1f0f1f016d03601f103d062a0b3c1f001b62036c02641f0d3e052a0a3e1f1965026c02661f0b3d062a0a3d1f001767026c0268\n#L2D 1f083e052b0a3d1f001569026c016b1f063e052a0a3e1f00146b016b026c1f003f23052a053f231f00136c026a026d1f3f22062a053f231f00126d026a026d1f3f22052b053f221f01136d016a016d1f003f22052a063f221f01136d016a016c03811a3f\n#L2D 23052a053f231f010e41036c0e6b0383193f23052a053f231f010d43036a11690285183f22062a053f221f020c4503671566022086172a1d2b052b1f190c4603641963022087162b1d2a062a1f1a0b4802621d60012288152a1e2a052b1f1a0a4a02601f\n#L2D 00228a142a1e2a052a1f1b094c1f01238c132a1e2a052a1f1b094d1f248c132a1d2a062a1f1b084d1e25008d112b1d2a062a1f1b084c1e26018c112a1e2a052a1f1c074c1d27038a122a1e2a052a1f1c084a1d270587142a1d2b052a1f1c0a481b290585\n#L2D 162a1d2a062a1f1c0d441b29078205820e2a1e2a062a1f1c06410642192b0e840e2a1e2a052a1f1d05451f2b0c880d2a1e2a052a1f1d05471c2b0b8a0d2a1d2a062a1f1d054a172d0b8a0d2a1d2a062a1f1d054a162d0c8a0c2a1e2a052b1f1d044b142f\n#L2D 0c8b0b2a1e2a052a1f1e044b132f0d8b0b2a1d2b052a1f1e044a132f0f8a0b2a1d2a062a1f1e044a12300f8a0a2b1d2a052b1f1e044a122f108a0a2b1d2a052b1f1e044a1130108a0a3f22062a053f221f07044a112f118a0a3f22052a063f221f07044a\n#L2D 112f118a093f23052a063f221f070449122f1f063f23052a053f231f071f012f1f063f22062a053f231f071f012f11870c3f22052b053f221f080846122d128a093f22052a063f221f08044b112d118b0c3f052a0a3e1f08044b122b128b0d3e052a0a3e\n#L2D 1f08054a1329138a0e3d052b0a3d1f09054a1525158a0d3e052a0b3d1f09054b1f0f8b0e3d06290b3d1f09054b1f0f8b1f1f1f1f11064b1f0d8b1f1f1f1f12064b1f0d8b1f1f1f1f12064b1f0f891f1f1f1f1207481f13861f1f1f1f1307461f17841f1f\n#L2D 1f1f1308441f1a811f1f1f1f1408421f1f1f1f1f1f131f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f165f45047f65049f850c1f1f165f45047f65049f850c1f1f155f46037f66039f860c1f1f155f45047f\n#L2D 65049f850d1f1f155f45047f65049f850d1f1f155f45047f65049f850d1f1f155f45047f65049f850d1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\npage \"Sport\"\ngauge power 0 0 4 6 min=0 max=294.1995 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ngauge torque 8 0 4 6 min=0 max=800 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ntext \"CIC Sport\" 4 0 4 1 color=ffbe72\n#L2I 005ee6e6e7ff6a2bffa23cffe2b8\ntext \"Sport\" 4 1 4 5 color=ff973c\n#L2V 01\npage \"xDrive\"\ngauge power 0 0 4 6 min=0 max=294.1995 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ngauge torque 8 0 4 6 min=0 max=800 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ntext \"CIC Sport\" 4 0 4 1 color=ffbe72\n#L2I 005ee6e6e7ff6a2bffa23cffe2b8\ntext \"xDrive\" 4 1 4 5 color=ff973c\n#L2V 02\npage \"Therm.\"\ngauge power 0 0 4 6 min=0 max=294.1995 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ngauge torque 8 0 4 6 min=0 max=800 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ntext \"CIC Sport\" 4 0 4 1 color=ffbe72\n#L2I 005ee6e6e7ff6a2bffa23cffe2b8\ntext \"Temperatures\" 4 1 4 5 color=ff973c\n#L2V 03\npage \"Turbo\"\ngauge power 0 0 4 6 min=0 max=294.1995 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ngauge torque 8 0 4 6 min=0 max=800 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ntext \"CIC Sport\" 4 0 4 1 color=ffbe72\n#L2I 005ee6e6e7ff6a2bffa23cffe2b8\ntext \"Turbo\" 4 1 4 5 color=ff973c\n#L2V 04\npage \"FAP\"\ngauge power 0 0 4 6 min=0 max=294.1995 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ngauge torque 8 0 4 6 min=0 max=800 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ntext \"CIC Sport\" 4 0 4 1 color=ffbe72\n#L2I 005ee6e6e7ff6a2bffa23cffe2b8\ntext \"FAP\" 4 1 4 5 color=ff973c\n#L2V 07\npage \"Inj.\"\ngauge power 0 0 4 6 min=0 max=294.1995 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ngauge torque 8 0 4 6 min=0 max=800 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ntext \"CIC Sport\" 4 0 4 1 color=ffbe72\n#L2I 005ee6e6e7ff6a2bffa23cffe2b8\ntext \"Injection\" 4 1 4 5 color=ff973c\n#L2V 08\npage \"Chronos\"\ngauge power 0 0 4 6 min=0 max=294.1995 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ngauge torque 8 0 4 6 min=0 max=800 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ntext \"CIC Sport\" 4 0 4 1 color=ffbe72\n#L2I 005ee6e6e7ff6a2bffa23cffe2b8\ntext \"Chronos\" 4 1 4 5 color=ff973c\n#L2V 05\npage \"Acces\"\ngauge power 0 0 4 6 min=0 max=294.1995 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ngauge torque 8 0 4 6 min=0 max=800 color=ff732c\n#CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394\ntext \"CIC Sport\" 4 0 4 1 color=ffbe72\n#L2I 005ee6e6e7ff6a2bffa23cffe2b8\ntext \"Acces\" 4 1 4 5 color=ff973c\n#L2V 06\nlist \"Affichages sport\"\nvalue power\nvalue torque\nvalue boost\nvalue rpm\nvalue oil\nvalue coolant\nlist \"Filtre à particules\"\nvalue regen\nvalue regen_distance\nvalue dpf_diff\nvalue egt_dpf\nvalue soot\nvalue ash\nlist \"Suralimentation\"\nvalue boost\nvalue map\nvalue boost_target\nvalue iat\nvalue maf\nvalue baro\nvalue rpm\nlist \"Injecteurs\"\nvalue injection\nvalue rail\nvalue rail_target\nvalue corr1\nvalue corr2\nvalue corr3\nvalue corr4\nvalue corr5\nvalue corr6\n";
 function gallery(){
  const full=S.model.pages.length>=M.MAX_PAGES;
  const seed=M.parse(STANDARD);
@@ -3005,7 +3007,7 @@ function gallery(){
   thumb(c,p);
   return el('button',{class:'design',disabled:full,onclick:()=>{close();addPage(M.copy(p))}},c,el('b',{},p.title||t('s_'+p.stock)),el('span',{},desc));
  };
- const sport=S.model.theme?[tile({...sportPage(0),title:'Duo Sport'},'Style du thème actif')]:styles.map((v,i)=>tile(sportPage(i),'Duo · Studio S2'));
+ const sport=S.model.theme?[tile({...sportPage(0),title:'Duo Sport'},'Style du thème actif')]:styles.map((v,i)=>tile(sportPage(i),'Duo · CIC Studio'));
  const built=Object.values(templates(has)).map(p=>tile(p,p.widgets.length+' éléments'));
  const standard=M.STOCK.filter(k=>!S.model.pages.some(p=>p.stock===k)).map(stock=>tile({stock},'Page intégrée'));
  const whole=projects.map((text,i)=>{
@@ -3013,14 +3015,15 @@ function gallery(){
   return el('button',{class:'design',onclick:()=>show('Charger le projet '+names[i]+' ?',false,note('Ses '+m.pages.length+' pages, ses listes et son thème remplacent ton projet. Tes alertes sont conservées et tu pourras annuler.'),
    row(button('Annuler',close),button('Charger',()=>{try{const a=S.model.alerts;replace({...valid(text),alerts:a});close()}catch(e){say(e.message,true)}},'check','primary')))},c,el('b',{},names[i]),el('span',{},'Projet complet · '+m.pages.length+' pages'));
  });
+ const factory=button('Carbone d’origine du CIC',()=>show('Rétablir Carbone ?',false,note('Les pages et le thème fournis avec l’application remplacent ton projet. Tes alertes sont conservées et tu pourras annuler.'),row(button('Annuler',close),button('Rétablir',()=>{const a=S.model.alerts;replace({...M.parse(APP_SCREENS),alerts:a});close()},'check','primary'))));
  const blank=button('Page vide',()=>{addPage({title:'Page '+(S.model.pages.length+1),widgets:[]});close()},'plus');blank.disabled=full;
  const reset=button('Rétablir les 4 pages 535d',()=>{
   show('Rétablir le modèle 535d ?',false,note('Les pages, listes et alertes de ton projet seront remplacées par le modèle N57. Tu pourras annuler le changement des écrans.'),row(button('Annuler',close),button('Rétablir',()=>{S.car='N57';S.ecu='';useEngine();replace(seed);close()},'check','primary')));
  },'copy');
- show('Modèles de pages',true,note(full?'Les huit pages sont occupées. Libère une place pour en ajouter une.':'Un clic ajoute une page après celle que tu modifies.'),row(blank,button('Nouveau projet '+S.car,()=>newProject(S.car,S.ecu),'layout'),reset),el('h3',{},'Projets complets avec thème · CIC Studio S2'),el('section',{class:'designs'},...whole),el('h3',{},'Affichage Sport · module Studio S2'),el('section',{class:'designs'},...sport),el('h3',{},'BMW 535d xDrive · N57'),el('section',{class:'designs'},...seed.pages.map(p=>tile(p,'Style CIC'))),el('h3',{},'Adaptés au profil '+S.car),el('section',{class:'designs'},...built),standard.length?el('h3',{},'Pages standard de Live Monitor'):null,el('section',{class:'designs'},...standard));
+ show('Modèles de pages',true,note(full?'Les huit pages sont occupées. Libère une place pour en ajouter une.':'Un clic ajoute une page après celle que tu modifies.'),row(blank,button('Nouveau projet '+S.car,()=>newProject(S.car,S.ecu),'layout'),factory,reset),el('h3',{},'Projets complets avec thème · CIC Studio'),el('section',{class:'designs'},...whole),el('h3',{},'Affichage Sport · CIC Studio'),el('section',{class:'designs'},...sport),el('h3',{},'BMW 535d xDrive · N57'),el('section',{class:'designs'},...seed.pages.map(p=>tile(p,'Style CIC'))),el('h3',{},'Adaptés au profil '+S.car),el('section',{class:'designs'},...built),standard.length?el('h3',{},'Pages standard de Live Monitor'):null,el('section',{class:'designs'},...standard));
 }
 function install(){
- return el('ol',{class:'instructions'},el('li',{},'Garde une copie du projet actuel. Décompresse le ZIP à la racine de la clé USB.'),el('li',{},'Vérifie le chemin ',el('code',{},pathOf(S2)),' pour CIC Studio S2, ou ',el('code',{},pathOf(MONITOR)),' pour Live Monitor.'),el('li',{},'À l’arrêt, ouvre l’application installée, CIC Studio S2 ou BMW CIC Live Monitor, puis ',el('b',{},'Réglages › Importer les écrans depuis l’USB'),' (« Settings › Import screens from USB » en anglais).'));
+ return el('ol',{class:'instructions'},el('li',{},'Garde une copie du projet actuel. Décompresse le ZIP à la racine de la clé USB.'),el('li',{},'Vérifie le chemin ',el('code',{},pathOf(S2)),' pour CIC Studio, ou ',el('code',{},pathOf(MONITOR)),' pour Live Monitor.'),el('li',{},'À l’arrêt, ouvre l’application installée, CIC Studio ou BMW CIC Live Monitor, puis ',el('b',{},'Réglages › Importer les écrans depuis l’USB'),' (« Settings › Import screens from USB » en anglais).'));
 }
 function exportProject(){
  let text,stock;const skinsOn=styled(S.model);
@@ -3035,18 +3038,18 @@ function exportProject(){
  const keys=used(),absent=keys.filter(k=>!has(k)),maybe=keys.filter(k=>has(k)&&S.signals&&!S.signals.all.has(S.live.signals.indexOf(k)));
  const msg=el('p',{class:'good',role:'status'}),ready=s=>{msg.textContent=s;msg.className='good'};
  const counts=[S.model.pages.length+' page(s)',S.model.lists.length+' liste(s)',Object.keys(S.model.alerts).length+' alerte(s)'].map(s=>s.replace('(s)',s[0]==='1'||s[0]==='0'?'':'s'));
- const write=canWrite()?button('Écrire sur la clé',async e=>{const b=e.currentTarget;b.disabled=true;try{const done=await writeUsb(files);if(done)ready('Fichier écrit pour '+done.map(id=>id===S2?'CIC Studio S2':'Live Monitor').join(' et ')+'. Éjecte la clé avant de la retirer.')}catch{msg.className='bad';msg.textContent='Écriture impossible. Utilise le ZIP.'}finally{b.disabled=false}},'usb'):null;
+ const write=canWrite()?button('Écrire sur la clé',async e=>{const b=e.currentTarget;b.disabled=true;try{const done=await writeUsb(files);if(done)ready('Fichier écrit pour '+done.map(id=>id===S2?'CIC Studio':'Live Monitor').join(' et ')+'. Éjecte la clé avant de la retirer.')}catch{msg.className='bad';msg.textContent='Écriture impossible. Utilise le ZIP.'}finally{b.disabled=false}},'usb'):null;
  show('Exporter vers le CIC',false,el('div',{class:'valid'},icon('check'),'Configuration valide · '+counts.join(' · ')),
  absent.length?el('p',{class:'warn'},'Non disponibles sur ce profil, affichées « -- » sur le CIC. '+absent.map(nameOf).join(', ')):null,
  maybe.length?note('Selon le calculateur, ces mesures peuvent afficher « -- ». '+maybe.map(nameOf).join(', ')):null,
  Object.keys(S.model.alerts).length?el('p',{class:'warn'},'L’import changera les alertes personnelles suivantes. '+Object.keys(S.model.alerts).map(k=>nameOf(k)+' · '+(S.model.alerts[k]||'désactivée')).join(' / ')):null,
- el('div',{class:'idline'},el('span',{},'Code dans CIC Studio S2'),el('code',{},fileTag(S.model,text))),
- skinsOn?el('p',{class:'skinexport'},el('b',{},S.model.theme?'Le thème demande l’application CIC Studio S2 0.9.1-s2.2 ou plus récente.':designLevel(S.model)==='S1'?'L’application CIC Studio S2 est requise pour les styles.':'L’application CIC Studio S2 est requise pour le cockpit ou les logos.'), ' L’import du ZIP n’installe pas l’application. Le ZIP contient aussi une version sans styles pour Live Monitor, avec un autre code. Le choix de l’aperçu ne modifie pas le ZIP.'):null,
+ el('div',{class:'idline'},el('span',{},'Code dans CIC Studio'),el('code',{},fileTag(S.model,text))),
+ skinsOn?el('p',{class:'skinexport'},el('b',{},S.model.theme?'Le thème demande l’application CIC Studio 0.9.4 ou plus récente.':designLevel(S.model)==='S1'?'L’application CIC Studio est requise pour les styles.':'L’application CIC Studio est requise pour le cockpit ou les logos.'), ' L’import du ZIP n’installe pas l’application. Le ZIP contient aussi une version sans styles pour Live Monitor, avec un autre code. Le choix de l’aperçu ne modifie pas le ZIP.'):null,
  row(button('Télécharger le ZIP',()=>{save('CIC-Studio-ecrans.zip',packed(files),'application/zip');ready('Téléchargement du ZIP lancé.')},'usb','primary'),button('screens.txt',()=>save('screens.txt',text),'file'),write),msg,
  skinsOn?row(button('ZIP sans styles · 0.9.1',()=>{save('Live-Monitor-091.zip',packed([[MONITOR,stock]]),'application/zip');ready('ZIP de série sans styles téléchargé.')},'usb')):null,install(),
  skinsOn?el('p',{class:'warn'},'N’enregistre pas ce projet dans l’éditeur de Live Monitor : il supprime les styles, les logos et les volets. Si c’est arrivé, importe le fichier ici, Studio propose de les rétablir.'):null,
  write?note('L’écriture directe remplace les fichiers screens.txt des deux applications sur la clé. Choisis le dossier d’une seule application pour n’écrire que le sien.'):null,
- note('L’ancien module 0.9.1-s2 lisait CFW_DATA/n57-monitor et ses styles : remplace-le par CIC Studio S2 0.9.1-s2.2. Pour revenir aux pages de série, choisis « Revenir aux écrans d’origine » ou « Back to the standard screens ».'));
+ note('L’ancien module 0.9.1-s2 lisait CFW_DATA/n57-monitor et ses styles : remplace-le par CIC Studio 0.9.4. Pour revenir aux pages de série, choisis « Revenir aux écrans d’origine » ou « Back to the standard screens ».'));
 }
 function licenses(){
  show('Sources et licences',false,el('p',{},'CIC Studio est une adaptation indépendante pour un usage non commercial. Elle utilise le modèle, les contrôles de mise en page, le moteur WebAssembly et les outils d’analyse de BMW CIC Live Monitor 0.9.1.'),el('a',{href:'https://github.com/josemalm32/cic-live-monitor',target:'_blank',rel:'noreferrer'},'Projet de josemalm32 sur GitHub'),$('lic').content.cloneNode(true));
@@ -3059,14 +3062,14 @@ function portable(){
 function guide(){
  const download=OFFLINE_COPY?button('Version hors ligne',portable,'save'):null;
  show('Utiliser CIC Studio',false,
- el('h3',{},'Quel module est installé ?'),note('Vérifier sur le CIC compare les deux rendus et indique le code du fichier exporté. Avec 0.9.1, sélectionne l’aperçu de série. Avec S2, compare les huit caractères du fichier dans la liste BMW après import. Les libellés de l’aperçu S2 sont en français. Sur le CIC, ils suivent la langue du véhicule : français, espagnol, ou anglais pour les autres.'),el('h3',{},'Personnalisation'),note('Choisis la famille moteur et, si tu le connais, le calculateur. « Nouveau projet » crée des pages adaptées au profil. « Appliquer le profil » conserve les pages actuelles. Dans Écrans, clique sur un élément pour le régler. Fais-le glisser ou tire ses poignées. Les mesures peuvent aussi être ajoutées par un simple clic. Le projet initial associe le duo Sport CIC aux quatre pages 535d xDrive.'),note('Thème habille toutes les pages d’un coup : Carbone, Horizon ou Nuit, avec tes couleurs, le fond, la lunette et l’anneau des cadrans, la voiture du volet xDrive et un mode nuit. La jauge de fluidité compte la surface que le CIC devra repeindre. Partage donne le thème sous forme de petit fichier. Il faut CIC Studio S2 0.9.1-s2.2.'),note('Sur une page graphique, Design ouvre les six styles. Le curseur simule une position sur l’échelle. Mémoriser garde un style par type sur cet appareil. Duo Sport ajoute une page de puissance et de couple. Le bouton 0.9.1 montre le rendu de série avec le moteur Live Monitor. Studio S2 montre le rendu du module, dessiné par son propre code avec des valeurs simulées. Les listes BMW gardent leur apparence native.'),note('Logo importe localement une image et permet de modifier jusqu’à quatre couleurs. Cockpit crée des pages avec deux cadrans partagés. Le niveau d’huile et les capteurs de pneus restent indisponibles sans profil. Le volet Accès ramène à la liste BMW. Android Auto s’ouvre séparément dans Multimédia.'),
+ el('h3',{},'Quelle application est installée ?'),note('Vérifier sur le CIC compare les deux rendus et indique le code du fichier exporté. Avec 0.9.1, sélectionne l’aperçu de série. Avec CIC Studio, compare les huit caractères du fichier dans la liste BMW après import. Les libellés de l’aperçu CIC Studio sont en français. Sur le CIC, ils suivent la langue du véhicule : français, espagnol, ou anglais pour les autres.'),el('h3',{},'Personnalisation'),note('Choisis la famille moteur et, si tu le connais, le calculateur. « Nouveau projet » crée des pages adaptées au profil. « Appliquer le profil » conserve les pages actuelles. Dans Écrans, clique sur un élément pour le régler. Fais-le glisser ou tire ses poignées. Les mesures peuvent aussi être ajoutées par un simple clic. Le projet initial est le thème Carbone fourni avec CIC Studio.'),note('Thème habille toutes les pages d’un coup : Carbone, Horizon ou Nuit, avec tes couleurs, le fond, la lunette et l’anneau des cadrans, la voiture du volet xDrive et un mode nuit. La jauge de fluidité compte la surface que le CIC devra repeindre. Partage donne le thème sous forme de petit fichier. Il faut CIC Studio 0.9.4.'),note('Sur une page graphique, Design ouvre les six styles. Le curseur simule une position sur l’échelle. Mémoriser garde un style par type sur cet appareil. Duo Sport ajoute une page de puissance et de couple. Le bouton 0.9.1 montre le rendu de série avec le moteur Live Monitor. CIC Studio montre le rendu du module, dessiné par son propre code avec des valeurs simulées. Les listes BMW gardent leur apparence native.'),note('Logo importe localement une image et permet de modifier jusqu’à quatre couleurs. Cockpit crée des pages avec deux cadrans partagés. Le niveau d’huile et les capteurs de pneus restent indisponibles sans profil. Le volet Accès ramène à la liste BMW. Android Auto s’ouvre séparément dans Multimédia.'),
  el('h3',{},'Import dans la voiture'),install(),note('Les pages et listes personnalisées remplacent les vues standard du même type. « Back to the standard screens » les rétablit. Le module doit déjà être installé sur le CIC.'),
  el('h3',{},'Journaux et chronos'),note('Dans Live Monitor, active CSV log, puis utilise Export logs to USB une fois à l’arrêt. Importe les fichiers session-*.csv dans Chronos. Le calcul se fait après la session, dans le navigateur. « Ajouter au CIC » insère une page de résultats fixes dans ton projet. Pour actualiser les valeurs, recommence après un nouveau journal et exporte à nouveau la configuration. Les vitesses ne font pas partie des éléments disponibles dans screens.txt.'),
  el('h3',{},'Partage'),note('Partage la page ou le fichier HTML pour diffuser l’éditeur. Pour transmettre tes réglages, partage le ZIP exporté. Les projets sont conservés dans le navigateur si le stockage local est disponible. Les journaux restent en mémoire uniquement.'),row(download,button('Sources et licences',licenses,'file')));
 }
 
 
-return {button,note,close,show,useEngine,chooseEngine,valid,importLayout,editCode,gallery,exportProject,licenses,portable,guide};
+return {button,note,close,show,useEngine,chooseEngine,valid,importLayout,editCode,gallery,exportProject,licenses,portable,guide,APP_SCREENS};
 })();
 
 // src/compat.js
@@ -3082,15 +3085,15 @@ function previewTarget(stock,remember=true){
  if(remember)try{localStorage.setItem('cic-preview-version',stock?'091':'s2')}catch{}
 }
 function restoreTarget(){
- let stock=true;
- try{stock=localStorage.getItem('cic-preview-version')!=='s2'}catch{}
+ let stock=false;
+ try{stock=localStorage.getItem('cic-preview-version')==='091'}catch{}
  previewTarget(stock,false)
 }
 function updateTarget(p){
  $('matchPanel').hidden=!p;if(!p)return;
  const level=designLevel(S.model);
  $('matchCode').textContent=fileTag(S.model,M.write(S.model));
- $('matchText').textContent=level==='STD'?'Fichier standard · rendu de série':S.model.theme?(S.stockPreview?'0.9.1 ignore le thème et les styles.':'Thème '+level+' · module S2 0.9.1-s2.2 requis'):S.stockPreview?(level==='S2'?'0.9.1 ignore les logos, les volets et les styles.':'0.9.1 ignore les styles avancés.'):(level==='S1'?'Styles S1 · module S1 ou S2 requis':'Logo ou volet · module S2 requis');
+ $('matchText').textContent=level==='STD'?'Fichier standard · rendu de série':S.model.theme?(S.stockPreview?'0.9.1 ignore le thème et les styles.':'Thème '+level+' · CIC Studio 0.9.4 requis'):S.stockPreview?(level==='S2'?'0.9.1 ignore les logos, les volets et les styles.':'0.9.1 ignore les styles avancés.'):(level==='S1'?'Styles S1 · CIC Studio requis':'Logo ou volet · CIC Studio requis');
  $('matchPanel').classList.toggle('hasAdvanced',level!=='STD');
 }
 function compareTarget(){
@@ -3098,24 +3101,24 @@ function compareTarget(){
  let sport=level!=='S2',stockShown=S.stockPreview;
  const img=el('img',{class:'nativeSample',alt:'Exemple fourni avec le cockpit Live Monitor'});
  const title=el('strong',{}),fig=el('figure',{class:'sampleFig'},img,el('figcaption',{},title));
- const choices=el('div',{class:'comparePills'}),a=button('Live Monitor 0.9.1',()=>draw(true)),b=button('Studio S2',()=>draw(false));
+ const choices=el('div',{class:'comparePills'}),a=button('Live Monitor 0.9.1',()=>draw(true)),b=button('CIC Studio',()=>draw(false));
  const choose=el('select',{'aria-label':'Exemple de référence'},el('option',{value:'sport'},'Sport 535d'),el('option',{value:'cockpit'},'Cockpit'));
  choose.value=sport?'sport':'cockpit';choose.onchange=()=>{sport=choose.value==='sport';draw(stockShown)};
  choices.append(choose,a,b);
  function draw(stock){
   stockShown=stock;
   img.src=reference[(sport?(stock?'sportstd':'sport'):(stock?'std':'s2'))+(S.width===800?800:1280)];
-  img.alt='Référence du module '+(stock?'Live Monitor 0.9.1':'Studio S2');
-  title.textContent='Exemple fixe · '+(stock?'0.9.1':'S2')+' · '+S.width+' × 480';
+  img.alt='Référence du module '+(stock?'Live Monitor 0.9.1':'CIC Studio');
+  title.textContent='Exemple fixe · '+(stock?'0.9.1':'CIC Studio')+' · '+S.width+' × 480';
   a.setAttribute('aria-pressed',String(stock));b.setAttribute('aria-pressed',String(!stock))
  }
  draw(S.stockPreview);
  show('Vérifier le rendu sur le CIC',true,
  el('div',{class:'idline'},el('span',{},'Code du prochain export'),el('code',{},code)),
- note(level==='STD'?'Ce projet utilise les éléments de série. Tu peux conserver Live Monitor 0.9.1.':S.model.theme?'Le thème de ce projet demande l’application CIC Studio S2 0.9.1-s2.2. Une version plus ancienne affiche les pages sans le thème.':level==='S1'?'Ce fichier contient des styles S1. Les cadrans personnalisés demandent l’application CIC Studio S2.':'Les logos et les volets de ce projet demandent l’application CIC Studio S2.'),
- el('p',{},'Le CFW, Diagnostics, Live Monitor et CIC Studio S2 ont chacun leur version. Dans le gestionnaire CFW, vérifie que CIC Studio S2 est en 0.9.1-s2.2. L’application s’installe à côté de Live Monitor. Un import USB installe uniquement les écrans.'),
- el('p',{},'Avec le module S2, reviens à la liste BMW après l’import. La première ligne doit se terminer par ',el('b',{},'S2 | '+code),'. STD désigne un fichier de série. Le symbole -- indique l’absence de fichier actif.'),
- el('h3',{},'Un même fichier dans les deux modules'),choices,fig,
+ note(level==='STD'?'Ce projet utilise les éléments de série. Tu peux conserver Live Monitor 0.9.1.':S.model.theme?'Le thème de ce projet demande l’application CIC Studio 0.9.4. Une version plus ancienne affiche les pages sans le thème.':level==='S1'?'Ce fichier contient des styles S1. Les cadrans personnalisés demandent l’application CIC Studio.':'Les logos et les volets de ce projet demandent l’application CIC Studio.'),
+ el('p',{},'Le CFW, Diagnostics, Live Monitor et CIC Studio ont chacun leur version. Dans le gestionnaire CFW, vérifie que CIC Studio est en 0.9.4. L’application s’installe à côté de Live Monitor. Un import USB installe uniquement les écrans.'),
+ el('p',{},'Avec CIC Studio, reviens à la liste BMW après l’import. La première ligne doit se terminer par ',el('b',{},'| '+code),'. Standard désigne un fichier de série. Le symbole -- indique l’absence de fichier actif.'),
+ el('h3',{},'Un même fichier dans les deux applications'),choices,fig,
  note('Ces images de référence viennent du code C des deux modules sur ordinateur, avec les mêmes mesures simulées. Choisis Sport 535d ou Cockpit pour afficher un exemple fixe. L’aperçu de ton projet reste dans l’éditeur et il est dessiné par le même code.'),
  button('Fermer',close,'check','primary'));
  $('dialog').classList.add('matchModal');
@@ -3346,7 +3349,7 @@ function themePanel(){
   if(!raf)raf=requestAnimationFrame(()=>{
    raf=0;if(!open)return;
    const m=draft();
-   try{load(m);S.live.night(dark&&canNight());S.live.drive(clock);S.live.draw(preview.getContext('2d'),number(at),clock,true);message.textContent='Rendu par le code du module S2, valeurs simulées.';message.className='skinmessage'}
+   try{load(m);S.live.night(dark&&canNight());S.live.drive(clock);S.live.draw(preview.getContext('2d'),number(at),clock,true);message.textContent='Rendu par le code de CIC Studio, valeurs simulées.';message.className='skinmessage'}
    catch(e){message.textContent=e.message;message.className='skinmessage bad'}
    if(size(m)>LIMIT){apply.disabled=true;message.textContent='Taille supérieure à 16 Ko. Réduis le projet.'}else apply.disabled=false;
    moon.disabled=!canNight();moon.setAttribute('aria-pressed',String(!!(dark&&canNight())));
@@ -3439,7 +3442,7 @@ function themePanel(){
   return el('button',{'aria-label':name,onclick:()=>look(i-1)},c,el('span',{},name));
  }));
  const left=div('skinleft',div('skintop',pageSelect,moon),preview,message,presets,gauge),right=div('skinright',parts,body);
- show('Thème',true,div('skinwork',left,right),div('skinfoot',div('skinextra',note('Le thème habille toutes les pages. Il demande CIC Studio S2 0.9.1-s2.2.')),div('skincommit',button('Annuler',close),apply)));
+ show('Thème',true,div('skinwork',left,right),div('skinfoot',div('skinextra',note('Le thème habille toutes les pages. Il demande CIC Studio 0.9.4.')),div('skincommit',button('Annuler',close),apply)));
  d.classList.add('atelier');S.design=true;S.live.language('fr');
  d.addEventListener('close',()=>{open=false;S.design=false;clearTimeout(wait);cancelAnimationFrame(raf);S.live.night(false);forget();hooks.render()},{once:true});
  // Les vignettes : la page de l’aperçu dans chaque style.
@@ -3477,7 +3480,7 @@ function quickSport(){
  if(S.model.pages.length>=M.MAX_PAGES){say('Les huit pages sont occupées. Ouvre Design pour modifier la page actuelle.',true);return}
  const p=sportPage();
  let i=2;while(S.model.pages.some(q=>q.title===p.title))p.title='Sport CIC '+i++;
- S.stockPreview=false;addPage(p);say('Duo Sport ajouté. Le style détaillé utilise le module Studio S2.');
+ S.stockPreview=false;addPage(p);say('Duo Sport ajouté. Le style détaillé demande l’application CIC Studio.');
 }
 function design(){
  const p=own(),available=p?.widgets.filter(accepts)||[];
@@ -3518,7 +3521,7 @@ function design(){
   const bytes=new TextEncoder().encode(M.write(m)).length;
   apply.disabled=bytes>16384;save.disabled=reset;
   readout.textContent=stock||level==null?'Démo':Math.round(level*100)+' %';lim.disabled=stock;
-  message.textContent=apply.disabled?'Taille supérieure à 16 Ko. Réduis le nombre de styles.':stock?'0.9.1 d’origine · seuls les réglages standards sont lus.':reset?'Style d’origine rétabli sur la sélection.':'Studio S2 · simulation du module modifié. Les styles restent ignorés par 0.9.1.';
+  message.textContent=apply.disabled?'Taille supérieure à 16 Ko. Réduis le nombre de styles.':stock?'0.9.1 d’origine · seuls les réglages standards sont lus.':reset?'Style d’origine rétabli sur la sélection.':'CIC Studio · simulation de l’application. Les styles restent ignorés par 0.9.1.';
   compare.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===stock)));
   apply.textContent=reset?'Rétablir ('+pairs().length+')':'Appliquer ('+pairs().length+')';
   for(const [i,b] of [...presets.children].entries())b.setAttribute('aria-pressed',String(!reset&&encodeStyle(skin)===encodeStyle(themed(i,w.kind))));
@@ -3618,7 +3621,7 @@ function design(){
   fields();redraw();
  }
  lim.oninput=()=>{level=lim.valueAsNumber/100;if(!raf)raf=requestAnimationFrame(redraw)};
- compare.append(...['Studio S2','0.9.1'].map((name,i)=>el('button',{onclick:()=>{stock=!!i;redraw()}},name)));
+ compare.append(...['CIC Studio','0.9.1'].map((name,i)=>el('button',{onclick:()=>{stock=!!i;redraw()}},name)));
  const left=div('skinleft',div('skintop',el('b',{},p.title+' · '+S.width+' × 480'),compare),preview,
   div('skinlevel',el('span',{},'Niveau simulé'),lim,readout),message,presets);
  const right=div('skinright',object,parts,body);
@@ -3728,7 +3731,7 @@ function widget(w) {
   if(w.logo)out.push(button('palette','Modifier le logo',()=>hooks.logo(w),{class:'design-action'}));
   else if(w.panel)out.push(button('library','Choisir le volet',()=>hooks.cockpit(w),{class:'design-action'}));
   else if(w.kind!=='chart')out.push(button('palette','Personnaliser le design',()=>hooks.design(),{class:'design-action'}));
-  if(w.skin)out.push(el('small',{},'La couleur ci-dessous sert au rendu de série 0.9.1. Pour le style S2, ouvre Design.'));
+  if(w.skin)out.push(el('small',{},'La couleur ci-dessous sert au rendu de série 0.9.1. Pour le style CIC Studio, ouvre Design.'));
   if(!w.logo)out.push(colours(w));
   if (M.KINDS[w.kind].scale) out.push(...scale(w));
   const copy = M.place(own(), w.kind), i = S.picked;
@@ -4848,7 +4851,7 @@ const {stage,startStage,keys,play,useWidth,forget}=unit_src_core_stage_js;
 const {inspector,alerts}=unit_src_core_inspector_js;
 const {library}=unit_src_core_library_js;
 const {nativePreview,chooseLine}=unit_src_lists_js;
-const {chooseEngine,useEngine,gallery,guide,licenses,portable,importLayout,exportProject,editCode,show,note,button,close}=unit_src_dialogs_js;
+const {APP_SCREENS,chooseEngine,useEngine,gallery,guide,licenses,portable,importLayout,exportProject,editCode,show,note,button,close}=unit_src_dialogs_js;
 const {startLogs,loadCSV}=unit_src_logs_js;
 
 const all=sel=>[...document.querySelectorAll(sel)];
@@ -4893,11 +4896,11 @@ function render(how){
  $('previewStyle').hidden=!custom;
  $('duo').disabled=S.model.pages.length>=M.MAX_PAGES;
  active($('s1'),!S.stockPreview);active($('stock091'),!!S.stockPreview);
- $('view-title').textContent=p&&custom&&!S.stockPreview?'Rendu CIC Studio S2':p?'Live Monitor 0.9.1':'Aperçu de la liste';
+ $('view-title').textContent=p&&custom&&!S.stockPreview?'Rendu CIC Studio':p?'Live Monitor 0.9.1':'Aperçu de la liste';
  $('page-title').textContent=p?'Pages':'Listes';
  if(!a)$('total').textContent=S.model[S.mode].length+' / '+(p?M.MAX_PAGES:M.MAX_LISTS);
  $('advice').textContent=l?'Sélectionne une ligne pour parcourir la liste.':page()?.stock?'Page intégrée de Live Monitor.':picked()?'Glisse pour déplacer. Utilise les poignées pour redimensionner.':S.target?'Choisis une mesure à placer dans cette case.':'Sélectionne un élément pour le modifier ou le déplacer.';
- if(custom&&!picked())$('advice').textContent=S.stockPreview?'Sélectionne Studio S2 pour comparer les styles.':'Dessiné par le code du module, valeurs simulées. Le ZIP des écrans ne met pas à jour l’application.';
+ if(custom&&!picked())$('advice').textContent=S.stockPreview?'Sélectionne CIC Studio pour comparer les styles.':'Dessiné par le code du module, valeurs simulées. Le ZIP des écrans ne met pas à jour l’application.';
  $('alerts-note').hidden=!a;
  $('status').replaceChildren(icon(S.inLogs?'shield':S.volatile?'warn':'check'),S.inLogs?'Analyse locale':S.volatile?'Sauvegarde locale indisponible':'Projet enregistré localement');
  if(!typing){measures();inspector();layers();alerts();}
@@ -4984,10 +4987,10 @@ function connect(){
 async function boot(){
  all('[data-icon]').forEach(x=>x.prepend(icon(x.dataset.icon)));
  all('.local').forEach(x=>{x.hidden=!OFFLINE_COPY;x.onclick=portable});
- $('alerts-note').append(el('h3',{},'Seuils de Live Monitor'),note('« Conserver » laisse le réglage de la voiture inchangé. « Activer » et « Désactiver » écrivent une consigne dans screens.txt. Vérifie les valeurs avant de les importer.'));
+ $('alerts-note').append(el('h3',{},'Seuils du CIC'),note('« Conserver » laisse le réglage de la voiture inchangé. « Activer » et « Désactiver » écrivent une consigne dans screens.txt. Vérifie les valeurs avant de les importer.'));
  S.engines=ENGINES;
  [S.live]=await Promise.all([openPreview(),openThumbs()]);
- if(!restore()){S.model=M.parse(STANDARD);S.model.pages.unshift(sportPage());keep()}
+ if(!restore()){S.model=M.parse(APP_SCREENS);keep()}
  useWidth();S.live.language('fr');useEngine();
  connect();startStage();view(false);play();
 }

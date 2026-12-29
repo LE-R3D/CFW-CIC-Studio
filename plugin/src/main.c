@@ -153,9 +153,9 @@ static void show_list(void)
    else if(!level&&w->style.active)level=1;
   }
   if(screens.pages||screens.lists||screens.alerts)
-   snprintf(text[n++],CICFW_ROW_MAX,"%.34s | S2 | %s %08X",title,
-   screens.theme.active?look[screens.theme.style]:level==2?"S2":level==1?"S1":"STD",screens.signature);
-  else snprintf(text[n++],CICFW_ROW_MAX,"%.34s | S2 | --",title);
+   snprintf(text[n++],CICFW_ROW_MAX,"%.34s | %s %08X",title,
+   screens.theme.active?look[screens.theme.style]:level?"Studio":"Standard",screens.signature);
+  else snprintf(text[n++],CICFW_ROW_MAX,"%.34s | --",title);
  }
  if(cfw_hmi_features() & CICFW_HOST_CAP_HMI_SCREEN){
   for(i=0;i<count;i++)n57_bmw_title(&bmw,page[i],text[n++],CICFW_ROW_MAX);

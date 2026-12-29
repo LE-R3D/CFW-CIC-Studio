@@ -74,7 +74,7 @@ static void test_performance(void)
  a->language(1);assert(!a->start() && at("Performance")==5);
  a->select(5);assert(!strcmp(title,"Performance") && !strcmp(row[0],"CIC speed unavailable") && !strcmp(row[13],"Reset only when stopped"));
  a->language(4);assert(!strcmp(row[3],"Pico frenada  --"));a->hmi(CFW_HMI_LIST);assert(at("Prestaciones")==5);
- a->language(6);assert(!strcmp(row[0],"Vue graphique | S2 | --") && !strcmp(row[1],"Conduite") && !strcmp(row[3],"FAP / Essence") &&
+ a->language(6);assert(!strcmp(row[0],"Vue graphique | --") && !strcmp(row[1],"Conduite") && !strcmp(row[3],"FAP / Essence") &&
   !strcmp(row[4],"R\xc3\xa9glages") && at("Performances")==5);
  a->select(at("Performances"));
  assert(!strcmp(title,"Performances") && rows==14 && !n57_collect_wanted());
@@ -128,7 +128,7 @@ static void test_s2_cockpit(void)
   "page \"xDrive\"\ntext \"Etat\" 4 1 4 5\n#L2V 02\n"
   "page \"Chronos\"\ntext \"Chronos\" 4 1 4 5\n#L2V 05\n"
   "page \"Acces\"\ntext \"Acces\" 4 1 4 5\n#L2V 06\n");
- assert(!a->start());assert(strstr(row[0]," | S2 | S2 "));
+ assert(!a->start());assert(strstr(row[0]," | Studio "));
  a->select(0);a->visible(1);n57_link_send(N57_TO_VIEW,"N57/1 CAP fffff 0 DDE / Test");
  run(80);assert(seen.page==N57_PAGES);
  asked[0]=0;press(12);run(20);
@@ -158,9 +158,9 @@ int main(void)
 {
  unsigned n;
  a=cfw_app_query();assert(!a->start());
- assert(rows==1 && !strcmp(row[0],"Graphic view | S2 | --"));
+ assert(rows==1 && !strcmp(row[0],"Graphic view | --"));
  features=CICFW_HOST_CAP_HMI_SCREEN;a->language(4);
- assert(rows==6 && !strcmp(row[0],"Vista gr\xc3\xa1""fica | S2 | --"));
+ assert(rows==6 && !strcmp(row[0],"Vista gr\xc3\xa1""fica | --"));
  a->language(2);assert(!strcmp(row[1],"Driving") && !strcmp(row[3],"DPF / Petrol") && !strcmp(row[4],"Settings"));
  a->select(6);a->select(-1);assert(!screens && !jobs); /* nothing is asked before a view opens */
  /* A page starts the engine session and follows its values. */
@@ -176,7 +176,7 @@ int main(void)
  a->hmi(CFW_HMI_HIDDEN);run(320);assert(!strcmp(asked,"N57/1 PAGE 4 0 0"));
  a->hmi(CFW_HMI_SHOWN);run(320);assert(!strncmp(asked,"N57/1 PAGE 0 ",13) && strcmp(asked+13,"0 0") && jobs==1);
  /* Back to the list, another page within 20 s: still the same session. */
- a->hmi(CFW_HMI_LIST);assert(!strcmp(row[0],"Graphic view | S2 | --") && rows==6);
+ a->hmi(CFW_HMI_LIST);assert(!strcmp(row[0],"Graphic view | --") && rows==6);
  run(10000);a->select(4);assert(!strcmp(title,"Settings") && marked && jobs==1 && sets==2);
  n=saves;a->select(1);assert(saves==n+1 && strstr(settings,"units_cv 0"));
  a->hmi(CICFW_HMI_CHECK);assert(sets==3 && checked);run(40);assert(strstr(asked,"LOG 1") || strstr(asked,"PAGE"));
@@ -204,7 +204,7 @@ int main(void)
   n=saves;a->select(at(in));assert(at("   screens imported")>=0 && !strcmp(file[0],file[1]) && at(out)>=0 && saves==n+1);
   assert(strstr(settings,"limits 0.00 120.00"));
   strcpy(file[1],"broken");a->select(at(in));assert(at("   line 1, not a screens file")>=0 && !strncmp(file[0],"LIVESCREENS",11) && at(out)>=0);
-  a->hmi(CFW_HMI_LIST);assert(strstr(row[0]," | S2 | STD "));assert(rows==4 && !strcmp(row[1],"Mine") && !strcmp(row[2],"Settings"));
+  a->hmi(CFW_HMI_LIST);assert(strstr(row[0]," | Standard "));assert(rows==4 && !strcmp(row[1],"Mine") && !strcmp(row[2],"Settings"));
   a->select(1);assert(!strcmp(title,"Mine") && !strcmp(row[0],"Oil: --") && !strcmp(row[1],"Lambda bank 1: --"));
   run(320);assert(!strcmp(asked,"N57/1 PAGE 1 4 0"));a->hmi(CFW_HMI_LIST);
   a->select(0);a->visible(1);run(320);

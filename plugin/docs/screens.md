@@ -1,6 +1,6 @@
 # The screens file
 
-## Themes (CIC Studio S2 0.9.1-s2.2)
+## Themes (CIC Studio, since 0.9.1-s2.2)
 
 `#L3T ` and 62 hexadecimal characters, on one line before any page or list, dress every page. An optional `#L3N ` line with the same
 fields, after it, is the look of the night. Older builds and Live Monitor read both as comments and show the pages without the theme.
@@ -17,21 +17,21 @@ fields, after it, is the look of the night. Older builds and Live Monitor read b
 
 With a theme the `#CIC1` styles stay in the file but are not drawn; logos and panels are. **Settings > Night mode** appears when the file
 has a theme that is not already Nuit, or has a `#L3N` line. Without `#L3N` the night is amber. The choice is kept in `settings.ini`.
-The first row of the BMW menu shows Carbone, Horizon or Nuit instead of S1 or S2.
+The first row of the BMW menu shows Carbone, Horizon or Nuit; other files show Studio (styles, logos or panels) or Standard.
 
 A malformed line rejects the file, like the other extensions. `tools/theme_models.py` writes the three example files of `tests/`.
 
 ## S2 compact data format
 
-The header and legacy widgets are unchanged. CIC Studio S2 accepts every S1 style. The 0.9.1 stock parser treats the extension lines as comments. The Live Monitor editor drops them all when it saves, so keep the file of CIC Studio.
+The header and legacy widgets are unchanged. CIC Studio accepts every S1 style. The 0.9.1 stock parser treats the extension lines as comments. The Live Monitor editor drops them all when it saves, so keep the file of CIC Studio.
 
-CIC Studio S2 imports `CFW_DATA/cic-studio-s2/screens.txt`; Live Monitor, `CFW_DATA/n57-monitor/screens.txt`. The same file is valid in both, the second without styles or panels.
+CIC Studio imports `CFW_DATA/cic-studio-s2/screens.txt`; Live Monitor, `CFW_DATA/n57-monitor/screens.txt`. The same file is valid in both, the second without styles or panels.
 
 - #L2A wwHH before the pages starts a shared palette mask, 1–240 columns and 1–80 rows. Up to eight masks fit in a single pool of 7,800 bytes. All fields are hexadecimal.
 - #L2D followed by a space and up to 100 bytes of run data. In each byte the upper 3 bits are a palette index, 0 transparent and 1–4 colors. The lower 5 bits encode length minus one. Runs must fill complete rows without crossing an edge.
 - #L2I iissRRGGBB… immediately after a text item selects the zero-based asset, size in percent (30–100 decimal) and one RGB triplet per index up to the largest. Original text is the fallback.
 - #L2V pp immediately after one text item at least 4 × 4 marks the shared panel. 01 Sport, 02 xDrive, 03 temperatures, 04 turbo, 05 timing, 06 shortcuts, 07 DPF, 08 injection. Only one panel per page. These text extensions and the S1 style are mutually exclusive on a given widget.
-- File limit 16,384 bytes. Lines are at most 255 bytes without CRLF. An eight-digit FNV-1a file identifier covers the exact bytes. It is only for matching screen files. The label STD means a file with no recognized style, S1 means styles, S2 means panels or artwork. The first S2 in the BMW row identifies the running module.
+- File limit 16,384 bytes. Lines are at most 255 bytes without CRLF. An eight-digit FNV-1a file identifier covers the exact bytes. It is only for matching screen files. The label Standard means a file with no recognized style, Studio means styles, panels or artwork.
 
 The cockpit renderer uses the same standard readings for temperature, turbo, DPF, rail and correction channels. Missing or expired values are represented by dashes. A separate collector flag (bit 62) enables the read-only profile `profiles/s2/xdrive.profile` and is stripped before scheduling engine jobs. Speed events are consumed by the application thread.
 
