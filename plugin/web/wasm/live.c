@@ -34,7 +34,7 @@ int live_load(unsigned size)
  static N57Screens fresh;
  rc=n57_screens_parse(text,size,&fresh,&line);
  if(rc)return rc;
- screens=fresh;model.screens=screens.pages?&screens:NULL;model.screens_serial++;
+ screens=fresh;model.screens=screens.pages||screens.lists?&screens:NULL;model.screens_serial++;
  return 0;
 }
 unsigned live_line(void){return line;}
@@ -52,8 +52,11 @@ void live_engine(int diesel,unsigned low,unsigned high)
 }
 /* 0 English, 1 Spanish, 2 French. */
 void live_language(int language){model.spanish=language==1;model.french=language==2;}
-/* 0..4 = usual page, 5 and more = page of the file. */
+/* 0..4 = usual page, 5 and more = page of the file, 32 and more = its lists on the whole screen, with a row selected. */
 void live_page(unsigned page){model.page=page;}
+void live_row(unsigned row){model.selected=row;}
+/* 1 = the app draws this list itself. */
+int live_drawn(unsigned list){return n57_list_drawn(&screens,list);}
 /* 1 = the night look of a file with a theme. */
 void live_night(int on){model.night=on!=0;}
 /* 0..1000: every value of the page of the file at that part of its scale. -1: as the drive says. */

@@ -273,3 +273,19 @@ int n57_screens_parse(const char *text,size_t size,N57Screens *out,unsigned *lin
  }
  return rc;
 }
+/* Anything but ASCII, the letters of western and central Europe and the usual quotes and dashes. */
+static int strange(const char *s)
+{
+ const unsigned char *b=(const unsigned char*)s;
+ for(;*b;b++)if(*b>=0xc6 && !(*b==0xe2 && b[1]==0x80) && !(*b==0xe2 && b[1]==0x82 && b[2]==0xac))return 1;
+ return 0;
+}
+int n57_list_drawn(const N57Screens *s,unsigned list)
+{
+ const N57UserList *l;unsigned i;
+ if(!s || list>=s->lists)return 0;
+ l=s->list+list;
+ if(l->titled)return 1;
+ for(i=0;i<l->count;i++)if(l->label[i] && strange(s->names+l->label[i]))return 1;
+ return 0;
+}

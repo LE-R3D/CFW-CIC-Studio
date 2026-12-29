@@ -17,7 +17,7 @@ static void run_page(lv_disp_t *display,N57Ui *ui,N57Model *m,unsigned i,unsigne
 {
  char path[256];unsigned k,t=33600,delta=0,peak=0,worst=0;unsigned long total=0;clock_t t0=0;
  static unsigned char snapshot[1280*480*4];
- m->page=N57_PAGES+i;ui->ease=0;if(getenv("S2_REBUILD"))ui->key=0;
+ m->page=i<N57_USER_PAGES?N57_PAGES+i:N57_USER_LIST+i-N57_USER_PAGES;m->most=m->page>=N57_USER_LIST;ui->ease=0;if(getenv("S2_REBUILD"))ui->key=0;
  demo(m,t);n57_tick(m,t);n57_ui_update(ui,m,t);lv_refr_now(display);
  snprintf(path,sizeof path,"out/preview/%s-%u-%u.ppm",prefix,width,i);image(path);
  sent=0;presents=0;
@@ -107,7 +107,13 @@ int main(int argc,char **argv)
  m.night=getenv("S2_NIGHT")!=NULL;
  strcpy(m.identity,"DDE / D73N57B0");m.screens=&pages;
  if(!strcmp(argv[4],"nav"))navigate(display,&ui,&m,argv[3]);
- else for(i=0;i<pages.pages;i++)run_page(display,&ui,&m,i,(unsigned)atoi(argv[4]),argv[3]);
+ else{
+  for(i=0;i<pages.pages;i++)run_page(display,&ui,&m,i,(unsigned)atoi(argv[4]),argv[3]);
+  for(i=0;i<pages.lists;i++)if(n57_list_drawn(&pages,i)){ /* and back to a page */
+   m.selected=i*9;run_page(display,&ui,&m,N57_USER_PAGES+i,(unsigned)atoi(argv[4]),argv[3]);
+   if(pages.pages)run_page(display,&ui,&m,0,0,"back");
+  }
+ }
  if(pages.theme.active)printf("%s theme pages=%u memory=%u kB\n",argv[3],ui.painted,ui.painted_kb);
  {lv_obj_t *blank=lv_obj_create(NULL);lv_scr_load(blank);}
  n57_ui_finish(&ui);lv_disp_remove(display);free(pixels);

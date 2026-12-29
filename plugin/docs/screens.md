@@ -52,7 +52,10 @@ Three lines that earlier versions and Live Monitor read as comments. They work w
   pixels at most; 65,536 bytes of pixels in all. These lines may be longer than 255 bytes.
 - `#L3L n "drawn" "typed"` after a page, an element or a value of a list. The first text is as it is drawn from left to right, Arabic
   already joined and reversed. The second, only when it differs, is for the editor. At most 95 bytes of UTF-8. n is 0 for the name; the
-  curve of a chart; 1 for torque or power below zero; in a panel 0 is the title and 1 to 4 are the rows. A list keeps the text as typed.
+  curve of a chart; 1 for torque or power below zero; in a panel 0 is the title and 1 to 4 are the rows. After a `list` line, 0 is the title in
+  the letters of the user, and the one of the line itself, in Latin letters, is for the BMW menu. A list with such a title, or with a name
+  that has characters beyond U+017F (quotes, dashes and the euro sign apart), is drawn by the app since 0.9.9; its names are then as drawn.
+  The names of the other lists are painted by BMW and kept as typed.
 - `#L3S vvnnuu` after an element: percent of the value, the name and the unit in hexadecimal, 28 to FA, 00 as usual.
 
 ## S2 compact data format

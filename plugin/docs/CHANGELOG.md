@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.9 · experimental
+
+- **Lists in any alphabet**: a list with a title or a name that BMW's font may lack (anything beyond the Latin letters of Europe) opens on
+  the whole screen, drawn by the app in the look of the pages. The wheel moves, a press shows the maximums, BACK returns to the menu, which
+  shows the Latin title. The other lists are BMW rows, as before.
+
 ## 0.9.8 · experimental
 
 - **Names of the user** for every element, curve, panel row, page and value of a list, in any alphabet. The file carries the drawing of

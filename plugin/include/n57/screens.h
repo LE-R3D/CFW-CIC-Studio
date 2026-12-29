@@ -46,7 +46,7 @@ typedef struct {
  unsigned char stock,page;             /* stock: the page (enum N57Page) of the app itself */
  unsigned char count;N57Widget widget[N57_USER_WIDGETS];
 } N57UserPage;
-typedef struct { char title[N57_LIST_TITLE];unsigned char count,signal[N57_USER_VALUES];unsigned short label[N57_USER_VALUES]; } N57UserList;
+typedef struct { char title[N57_LIST_TITLE];unsigned short titled; /* the title of the user, when he writes it in other letters */ unsigned char count,signal[N57_USER_VALUES];unsigned short label[N57_USER_VALUES]; } N57UserList;
 typedef struct {unsigned width,height,offset,size,colors,col,row,complete;} N57Art;
 /* A character that the fonts of the app lack: 4 bits a pixel, without padding. */
 typedef struct {unsigned code,at;unsigned char adv,w,h;signed char x,y;} N57Glyph;
@@ -63,6 +63,8 @@ typedef struct N57Screens {
 } N57Screens;
 /* Name of a signal in the file; NULL for those that are never on screen. */
 const char *n57_signal_key(unsigned id);
+/* 1: the list has letters that the font of BMW may lack, so the app draws it itself. */
+int n57_list_drawn(const N57Screens *s,unsigned list);
 /* Index of a name, or -1. */
 int n57_signal_find(const char *name);
 /* 0 = accepted. Otherwise the reason, *line (from 1) where it is, and *out is left empty. */

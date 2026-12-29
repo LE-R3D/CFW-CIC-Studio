@@ -24,6 +24,7 @@ enum View {LIST,BMW,GRAPHIC,PERFORMANCE};
 static N57Bmw bmw;        /* both views share its model and client */
 static N57Ui ui;
 static N57BmwRow painted[N57_BMW_ROWS]; /* rows on the screen: a selection refers to these */
+static unsigned listed;                 /* graphic view: the list of the user that it shows, 0 = the pages */
 static unsigned view,shown;             /* shown: the BMW page or the graphic view is in front */
 static int running,reading;             /* the job exists; a view wants it */
 static uint32_t closed_ms,page_ms,paint_ms,frame_ms;
@@ -53,7 +54,8 @@ static void begin(void)
  n57_bmw_reset(&bmw);bmw.client.pending.next=next;m->spanish=bmw.spanish;m->french=bmw.french;
  /* On the first graphic opening, begin() used to reset open_graphic()'s
   * selection to the built-in page. Keep the configured first page. */
- if(view==GRAPHIC && m->screens && m->screens->pages)m->page=n57_first_page(m);
+ if(view==GRAPHIC && listed)m->page=listed;
+ else if(view==GRAPHIC && m->screens && m->screens->pages)m->page=n57_first_page(m);
  n57_settings_load(m);bmw.loaded=1;
  strcpy(m->status,"Identificando ECU");
  n57_link_clear();n57_collect_run(1);sent_page=N57_PAGES;
@@ -203,9 +205,16 @@ static void open_page(unsigned page)
 static void open_graphic(void)
 {
  N57Model *m=&bmw.m;
- m->page=n57_first_page(m);m->selected=m->detail=m->moved=0;
+ listed=0;m->page=n57_first_page(m);m->selected=m->detail=m->moved=0;
  m->history_count=m->history_head=0;
  if(m->available)while(!(m->available>>m->selected&1u))m->selected++;
+ cfw_hmi_fullscreen(1);
+}
+/* A list in letters that the font of BMW may lack. */
+static void open_drawn(unsigned page)
+{
+ N57Model *m=&bmw.m;
+ listed=m->page=page;m->selected=m->detail=m->moved=m->most=0;
  cfw_hmi_fullscreen(1);
 }
 /* ---- Performances. Native text rows, passive speed only. ---- */
@@ -288,7 +297,10 @@ static void select_row(int row)
  else if(cfw_hmi_features() & CICFW_HOST_CAP_HMI_SCREEN){
   unsigned page[PAGES],count=menu(page);
   if((unsigned)row==count+1u)open_performance();
-  else if((unsigned)row<=count)open_page(page[row-1]);
+  else if((unsigned)row<=count){
+   if(page[row-1]>=N57_USER_LIST && n57_list_drawn(&screens,page[row-1]-N57_USER_LIST))open_drawn(page[row-1]);
+   else open_page(page[row-1]);
+  }
  }
 }
 static void leave_front(void)
@@ -340,7 +352,7 @@ static void visible(int on)
 {
  uint32_t now=cfw_time_ms();
  if(on){
-  view=GRAPHIC;shown=1;read_engine();
+  view=GRAPHIC;shown=1;read_engine();if(listed)bmw.m.page=listed;
   memset(&perf,0,sizeof perf);perf.since=now;frame_ms=now-FRAME_MS;
  }else {leave_front();view=LIST;}
 }

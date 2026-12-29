@@ -967,6 +967,18 @@ static void th_keep_end(N57Ui *u,const N57Model *m)
    if(order[i]==m->page || order[i]==th_kept.page)th_dirty(x-1,th.h-46,x+th.w/(int)n+1,th.h-1);
   }}
 }
+/* The look of the moment and its backdrop. 0 = no memory. */
+static int th_ground(N57Ui *u,const N57Model *m)
+{
+ unsigned long key;
+ th.t=th_look(m);key=mix(mix(2166136261UL,th.t,sizeof *th.t),&u->width,sizeof u->width);
+ if(!th.base || th.base_key!=key || th.w!=u->width || th.h!=u->height){
+  const Theme *t=th.t;th_free();th.t=t;th.w=u->width;th.h=u->height;
+  th.base=malloc((size_t)th.w*(size_t)th.h*4);if(!th.base)return 0;
+  th.base_key=key;th_base();
+ }
+ return 1;
+}
 /* 1: the page is dressed. 0: no theme or no memory, the usual drawing follows. */
 static int th_build(N57Ui *u,const N57Model *m)
 {
@@ -981,12 +993,7 @@ static int th_build(N57Ui *u,const N57Model *m)
    u->user=m->screens->page+(m->page-N57_PAGES);th_layout(u,m,u->user);}
   th.live=0;return 1;
  }
- th.t=th_look(m);key=mix(mix(2166136261UL,th.t,sizeof *th.t),&u->width,sizeof u->width);
- if(!th.base || th.base_key!=key || th.w!=u->width || th.h!=u->height){
-  const Theme *t=th.t;th_free();th.t=t;th.w=u->width;th.h=u->height;
-  th.base=malloc((size_t)th.w*(size_t)th.h*4);if(!th.base)return 0;
-  th.base_key=key;th_base();
- }
+ if(!th_ground(u,m))return 0;
  key=th_key(m);
  if(th_bake_page(u,m,m->page,key)){
   for(i=0;i<TH_PAGES;i++)if(i!=m->page)th_drop(th.page+i); /* short of memory: keep one page */

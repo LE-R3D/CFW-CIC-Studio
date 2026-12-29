@@ -252,12 +252,13 @@ static const char *unit_text(const N57Model *m,unsigned i)
  return strcmp(unit,"mg/ciclo")?unit:"mg/cycle";
 }
 /* A valid value as text; plain: without the unit. */
+static int two_places(unsigned i){return i==N57_BOOST || (i>=N57_CORR1 && i<=N57_CORR6) || i==N57_LAMBDA1 || i==N57_LAMBDA2 || i==N57_FUEL_LOW;}
+static void number_text(unsigned i,double value,char b[128]){snprintf(b,128,two_places(i)?"%.2f":i==N57_IGNITION?"%.1f":"%.0f",value);}
 static void value_text(const N57Model *m,unsigned i,int plain,char b[128])
 {
- double value=n57_display_value(m,i);
- int two=i==N57_BOOST || (i>=N57_CORR1 && i<=N57_CORR6) || i==N57_LAMBDA1 || i==N57_LAMBDA2 || i==N57_FUEL_LOW;
+ double value=n57_display_value(m,i);int two=two_places(i);
  if(i==N57_REGEN)snprintf(b,128,"%s",value>=0.5?(language==N57_SPANISH?"Activa":"Active"):(language==N57_SPANISH?"Inactiva":"Inactive"));
- else if(plain)snprintf(b,128,two?"%.2f":i==N57_IGNITION?"%.1f":"%.0f",value);
+ else if(plain)number_text(i,value,b);
  else snprintf(b,128,two?"%.2f %s":i==N57_IGNITION?"%.1f %s":"%.0f %s",value,unit_text(m,i));
 }
 #include "s2_text.h"
@@ -431,6 +432,7 @@ static unsigned long build_key(const N57Model *m)
  }
  return h;
 }
+#include "s2_list.h"
 int n57_ui_init(N57Ui *u,int w,int h)
 {
  memset(u,0,sizeof *u);if(w<640 || h<400 || w>2048 || h>1024)return -1;
@@ -444,6 +446,7 @@ void n57_ui_update(N57Ui *u,const N57Model *m,uint32_t now)
 {
  unsigned i;char b[128];
  language=m->spanish?N57_SPANISH:m->french?N57_FRENCH:N57_ENGLISH;
+ if(m->page>=N57_USER_LIST){s2_list(u,m,now);return;}
  /* Settings and detail contain selection/identity text: rebuild on update. */
  {
   /* Rebuilding repaints the whole 1280x480 overlay: only when its content changed. */

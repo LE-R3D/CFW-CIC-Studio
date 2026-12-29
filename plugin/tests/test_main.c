@@ -212,6 +212,22 @@ int main(void)
   press(12);run(40);assert(seen.page==N57_ENGINE);press(12);run(40);assert(seen.page==N57_SETTINGS);
   press(11);press(11);run(40);assert(seen.page==N57_PAGES);press(11);run(40);assert(seen.page==N57_SETTINGS);
   a->visible(0);a->hmi(CFW_HMI_LIST);
+  /* A list in other letters is drawn on the whole screen: the wheel moves in it, a press shows the maximums, BACK leaves. */
+  {char keep[sizeof file[0]];strcpy(keep,file[0]);
+   strcpy(file[1],"LIVESCREENS 1\npage \"Track\"\ngauge rpm 0 0 4 5\nlist \"Mine\"\n#L3L 0 \"\xd0\x90\"\nvalue oil\nvalue rpm\nlist \"Two\"\nvalue oil\n#L3L 0 \"\xc3\x96l\"\n");
+   a->select(3);if(strcmp(title,"Settings")){a->hmi(CFW_HMI_LIST);a->select(2);}
+   a->select(at("Import screens from USB"));assert(at("   screens imported")>=0);a->hmi(CFW_HMI_LIST);
+   assert(!strcmp(row[1],"Mine") && !strcmp(row[2],"Two"));n=screens;full=0;
+   a->select(1);assert(full==1 && screens==n);a->visible(1);run(320);
+   assert(seen.page==N57_USER_LIST && !strcmp(asked,"N57/1 PAGE 1 5 0") && !seen.selected);
+   press(13);press(13);run(40);assert(seen.selected==1 && seen.page==N57_USER_LIST);press(8);run(40);assert(seen.most);
+   press(14);press(14);run(40);assert(!seen.selected);
+   n57_link_send(N57_TO_VIEW,"N57/1 CAP 0 0 -");run(40);assert(seen.page==N57_USER_LIST);
+   n57_link_send(N57_TO_VIEW,"N57/1 CAP fffff 0 DDE / test");run(40);assert(seen.page==N57_USER_LIST && !seen.selected);
+   press(2);assert(full==0);a->visible(0);a->hmi(CFW_HMI_LIST);
+   a->select(0);a->visible(1);run(40);assert(seen.page==N57_PAGES);a->visible(0);a->hmi(CFW_HMI_LIST);
+   a->select(2);assert(!strcmp(title,"Two") && !strcmp(row[0],"\xc3\x96l: --"));a->hmi(CFW_HMI_LIST);
+   strcpy(file[0],keep);strcpy(file[1],keep);a->select(3);a->select(at("Import screens from USB"));a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Mine") && rows==4);}
   /* Position and speed go to the collector while the log runs. */
   {static const unsigned char where[]={0,9,0,'1',0,'2',0,',',0,'-',0,'3',0,0},fast[]={0,9,0,'8',0,'7',0,0},no[]={0,9,0,'0',0,',',0,'0',0,0};
    char p[N57_WIRE_MAX];

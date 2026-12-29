@@ -136,7 +136,7 @@ void n57_demo(N57Model *m,uint32_t now)
 
 #endif
 /* Pages with values: everything but Settings. */
-#define LIVE(page) ((page)!=N57_SETTINGS)
+#define LIVE(page) ((page)!=N57_SETTINGS && (page)<N57_USER_LIST)
 static const N57UserPage *user_page(const N57Model *m,unsigned page)
 {
  return m->screens && page>=N57_PAGES && page-N57_PAGES<m->screens->pages?&m->screens->page[page-N57_PAGES]:NULL;
@@ -205,6 +205,15 @@ int n57_key(N57Model *m,unsigned key,unsigned steps,unsigned pressed)
  if(steps>24) steps=24;
  if(!steps) steps=1;
  m->moved=0;
+ if(m->page>=N57_USER_LIST){ /* a list on the whole screen */
+  unsigned ids[N57_PAGE_SLOTS];
+  count=n57_page_signals(m,m->page,ids);
+  if(key==2)return N57_CMD_EXIT;
+  if(key==8)m->most=!m->most;
+  else if((key==10 || key==13) && count)m->selected=m->selected+steps<count?m->selected+steps:count-1u;
+  else if(key==9 || key==14)m->selected=m->selected>steps?m->selected-steps:0;
+  return N57_CMD_NONE;
+ }
  if(key==2) {if(m->detail){m->detail=0;return N57_CMD_NONE;}return N57_CMD_EXIT;}
  if(key==8) {
   if(m->page==N57_SETTINGS) {

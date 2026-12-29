@@ -93,6 +93,7 @@ static int s3_name(N57Screens *a,N57Widget *w,char *row,int where)
   if(w->badge || k>=most)return N57_SCREENS_RANGE;
   to=&w->label[k];
  }else if(where==1 && a->pages && !a->page[a->pages-1].count && !k)to=&a->page[a->pages-1].label;
+ else if(where==2 && a->lists && !a->list[a->lists-1].count && !k)to=&a->list[a->lists-1].titled;
  else if(where==2 && a->lists && a->list[a->lists-1].count && !k)to=&a->list[a->lists-1].label[a->list[a->lists-1].count-1u];
  else return N57_SCREENS_ORDER;
  if(*to)return N57_SCREENS_MANY;
