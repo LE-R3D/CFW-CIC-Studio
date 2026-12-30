@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Original emblems.** The M and ALPINA logos of the supplied screens, tests and editor templates are replaced by drawings made for this
+  project (`tools/emblems.py`), with the text "CIC Sport" or "ALTITUDE". Screens that a user imported before are not touched.
+
 ## 0.9.14 · experimental
 
 After a second drive, with 0.9.13.

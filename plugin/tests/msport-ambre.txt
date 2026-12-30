@@ -16,7 +16,7 @@ alert oil 0
 alert boost 0
 page "Sport +"
 text "CIC Sport" 4 0 4 1 color=e6e6e7
-#L2I 005ce6e6e71f86d85cb8f5c5e6ff
+#L2I 005ce6e6e7ff6a2bffa23cffe2b8
 bar oil 3 2 3 2 min=40 max=120 color=dec28f
 bar coolant 6 2 3 2 min=50 max=105 color=dec28f
 #L3E 0000000002006502000f0d3d781f86d88ad4ffe6f6ff000000000000000000
@@ -35,7 +35,7 @@ gauge torque 8 0 4 5 min=0 max=640 color=ff762d
 #L3E 0001000102154100000400000000000007090b000000000000000000000000
 #L3S e600af
 text "CIC Sport" 4 0 4 1 color=e6e6e7
-#L2I 005ce6e6e71f86d85cb8f5c5e6ff
+#L2I 005ce6e6e7ff6a2bffa23cffe2b8
 bar oil 4 1 2 3 min=40 max=120 color=dec28f
 bar coolant 6 1 2 3 min=50 max=105 color=dec28f
 #L3E 0000000002006502000f0d3d781f86d88ad4ffe6f6ff000000000000000000
@@ -50,7 +50,7 @@ bar torque 7 3 5 3 min=0 max=640 color=ff732c
 text "xDrive" 0 0 5 6 color=ff973c
 #L2V 02
 text "CIC Sport" 5 2 2 2 color=e6e6e7
-#L2I 005ce6e6e71f86d85cb8f5c5e6ff
+#L2I 005ce6e6e7ff6a2bffa23cffe2b8
 page "FAP"
 number regen 0 3 4 3 color=ff7b32
 #L3E 000200000200650200100000000000000000000000008df0c4000000000000
@@ -68,7 +68,7 @@ number egt_dpf 2 2 2 1 color=f5f2ec
 chart soot,ash,egt_dpf 4 2 8 4 color=ff843e
 #L3C 120 100 a a a
 text "CIC Sport" 0 0 4 1 color=e6e6e7
-#L2I 005ce6e6e71f86d85cb8f5c5e6ff
+#L2I 005ce6e6e7ff6a2bffa23cffe2b8
 page "Turbo"
 gauge boost 0 0 4 4 min=0 max=2.5 color=ff762d
 #L3E 00010001021541000000000000000000000000000000000000000000000000

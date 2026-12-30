@@ -1,0 +1,112 @@
+# Véhicules testés et compatibles
+
+[English](../en/vehicles.md) · [Retour à l'accueil](../../README.md)
+
+## En bref
+
+- **Une seule voiture a servi aux essais** : une BMW 535d xDrive Touring (F11) de 2012.
+- **Les autres BMW séries E et F équipées du CIC HIGH devraient fonctionner**, mais personne ne l'a encore vérifié avec CIC Studio.
+- Le type d'autoradio compte plus que le modèle : il faut un **CIC HIGH**, pas un CIC MID ni un NBT.
+
+## La voiture testée
+
+| | |
+|---|---|
+| Modèle | BMW Série 5 Touring 535d xDrive, F11, 2012 |
+| Moteur | N57, 6 cylindres diesel, calculateur reconnu `D73N57E0` |
+| Autoradio | CIC HIGH « Navigation Professional » (option 609), Harman/Becker, référence BMW 65 12 9 289 247 |
+| Logiciel | CFW 0.12.0 de josemalm32 |
+
+### Ce qui a été vu dans cette voiture
+
+| Fonction | Résultat |
+|---|---|
+| Écrans, cadrans, menus et réglages en français | Fonctionnent |
+| Régime, puissance, couple, pression turbo, huile, eau | Valeurs en direct |
+| Filtre à particules : suies, cendres, pression, température, distance, régénération en cours | Valeurs en direct |
+| Air et injection : pression et consigne d'admission, débit d'air, pression de rail et consigne, quantité injectée | Valeurs en direct |
+| Corrections des cylindres 1 à 4 | Valeurs en direct |
+| Import d'écrans faits dans l'éditeur | Fonctionne |
+
+La voiture a roulé avec plusieurs versions, jusqu'à la 0.9.13.
+
+### Ce qui reste à confirmer dans cette voiture
+
+- **Version 0.9.14** : la barre de régime qui prévient avant la zone rouge, et l'état du DSC lu dans l'ICM.
+- **Corrections des cylindres 5 et 6**, ajoutées en 0.9.7.
+
+### Ce qui n'est pas disponible sur cette voiture
+
+- Le couple réel sur l'essieu avant : la voiture ne répond pas à cette demande.
+- Le niveau d'huile et la pression des pneus : le module ne sait pas les lire, sur aucun modèle.
+- L'avance à l'allumage, le lambda, le papillon, la wastegate et la basse pression de carburant : le profil de ce diesel ne les fournit pas.
+
+## Les autres voitures
+
+> **Compatibilité probable, pas prouvée.** Elle vient des 85 profils de lecture de BMW CIC Live Monitor 0.9.1, qui reconnaissent
+> 182 identifiants de calculateurs. Aucun essai de CIC Studio n'a été fait sur ces modèles.
+
+### 1. Vérifier l'autoradio
+
+Il faut réunir ces trois points :
+
+1. un **CIC HIGH**. Sur une voiture d'origine, c'est la « Navigation Professional », option **609** dans un décodeur de VIN. L'option 609
+   existe aussi avec le NBT, qui n'est pas compatible : regardez aussi la date de production ;
+2. **`REMOTE_HMI` actif** (voir l'[installation](installation.md)) ;
+3. **CFW 0.12.0**.
+
+Périodes où BMW montait le CIC, d'après [BimmerTech](https://www.bimmer-tech.net/blog/item/54-bmw-cic-nbt-nbtevo). Ces dates sont
+indicatives et changent selon le pays :
+
+| Série | Châssis | CIC monté environ de… à… |
+|---|---|---|
+| 1 | E81, E82, E87, E88 | 09/2008 à 03/2014 |
+| 1 | F20, F21 | 09/2011 à 03/2013 |
+| 3 | E90, E91, E92, E93 | 09/2008 à 10/2013 |
+| 3 | F30, F31 | 02/2012 à 11/2012 |
+| 5 | E60, E61 | 11/2008 à 05/2010 |
+| 5 | F07 | 10/2009 à 07/2012 |
+| 5 | F10, F11 | 2010 à 09/2012 |
+| 6 | E63, E64 | 11/2008 à 07/2010 |
+| 6 | F06, F12, F13 | 12/2010 à 03/2013 |
+| 7 | F01, F02, F03, F04 | 11/2008 à 07/2013 (F04 : 06/2015) |
+| X1 | E84 | 10/2009 à 06/2015 |
+| X3 | F25 | 10/2010 à 04/2013 |
+| X5, X6 | E70, E71 | 10/2009 à 06/2013 (E71 : 08/2014) |
+| Z4 | E89 | à partir de 04/2009 |
+
+Une voiture plus ancienne peut convenir si un CIC HIGH y a été installé après coup.
+
+### 2. Vérifier le moteur
+
+| Moteur | Exemples de modèles |
+|---|---|
+| **Diesel** N47 | 118d, 120d, 318d, 320d, 520d, X1, X3 |
+| **Diesel** N57 | 325d, 330d, 530d, 535d, 730d, X5, X6 |
+| **Diesel** M57 | 325d, 330d, 335d, 530d, 535d, X3, X5 |
+| **Diesel** M47 | 118d, 120d, 318d, 320d, 520d, X3 |
+| **Diesel** M67 | 740d, 745d |
+| **Essence** N45, N46 | 116i, 118i, 318i, 320i |
+| **Essence** N43 | 118i, 318i, 320i, 520i |
+| **Essence** N13, N20 | 116i, 320i, 328i, 528i, X1, X3 |
+| **Essence** N51, N52 | 325i, 330i, 525i, 530i, Z4 |
+| **Essence** N53, N54 | 135i, 325i, 330i, 335i, 535i |
+| **Essence** N55 | 135i, 335i, 535i, X3, X5 |
+| **Essence** M54 | 525i, 530i, 730i |
+| **Essence** N62, N63 | 540i, 545i, 550i, 650i, 750i, X5, X6 |
+| **Essence** N73, N74 | 760i |
+| **Essence** S54, S55, S63, S65, S85 | M3, M4, M5, M6, Z4 M |
+
+Ces modèles sont des exemples de l'éditeur : certains n'ont jamais reçu de CIC HIGH d'origine. La voiture identifie elle-même son
+calculateur ; si elle ne le reconnaît pas, le module n'affiche aucune valeur inventée.
+
+### 3. Ce qui peut changer d'une voiture à l'autre
+
+- **Le nombre de mesures.** Un N57 en propose jusqu'à 28. Une valeur absente s'affiche avec des tirets.
+- **Le volet xDrive** : séries F seulement, avec l'ICM et la boîte de transfert reconnus.
+- **L'écran** : 1280 × 480 ou 800 × 480, les deux sont pris en charge. Le dessin de la voiture du volet xDrive n'apparaît qu'en 1280 × 480.
+
+## Vous avez essayé sur une autre voiture ?
+
+Ouvrez une **Issue** avec le modèle, l'année, le moteur, la version du CFW et ce qui marche ou non. C'est ainsi que la liste des voitures
+testées grandira. Retirez le VIN des photos et la position GPS des journaux.

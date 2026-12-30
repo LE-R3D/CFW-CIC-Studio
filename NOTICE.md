@@ -19,3 +19,5 @@ Third-party materials remain subject to their own terms:
 
 BMW, M, ALPINA and xDrive are trademarks of their respective owners, who retain all rights in their names and logos. No license to them is
 given here. This project is not affiliated with or endorsed by them.
+
+The emblems of the supplied screens (`plugin/tools/emblems.py`) are original drawings made for this project.

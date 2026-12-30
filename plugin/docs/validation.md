@@ -1,5 +1,19 @@
 # Validation status
 
+## Load of 0.9.14 · 2026-12-30
+
+Instructions a second of the delivered `app.so` in SH4 emulation (QEMU 8.2 with a counting plugin, `outils/banc/charge`), 1280 wide, engine
+values moving all the time. **Neither the speed nor the temperature of a real CIC.**
+
+| Page | 0.9.10 | 0.9.11 | 0.9.14 | 0.9.14, 30 pictures/s |
+|---|---|---|---|---|
+| Sport, Carbone | 88 M | 56 M | 60 M | 41 M |
+| Dials without theme or style | 268 M | not measured | 46 M | 33 M |
+| Dials with S1 styles, no theme (`tests/f11-s1.txt`) | 67 M at 24 pictures/s | 76 M | 110 M at 48 | 79 M at 30 |
+| Sport, M Sport blue | n/a | n/a | 66 M | 52 M |
+
+The S1 styles cost more a second than in 0.9.10, because twice as many pictures are drawn. They do not use the kept face of `src/face.h`.
+
 ## CIC Studio S2 0.9.14 · 2026-12-30
 
 Host, build, browser and SH4 emulation (QEMU, simulated ECU). The owner drove with 0.9.13: everything worked, but the rev bar was late

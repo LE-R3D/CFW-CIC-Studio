@@ -17,7 +17,7 @@ gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
 gauge torque 8 0 4 6 min=0 max=800 color=ff732c
 #CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
 text "CIC Sport" 4 0 4 1 color=ffbe72
-#L2I 005ee6e6e7ff6a2bffa23cffe2b8
+#L2I 005ee6e6e71f86d85cb8f5c5e6ff
 text "Sport" 4 1 4 5 color=ff973c
 #L2V 01
 page "xDrive"
@@ -26,7 +26,7 @@ gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
 gauge torque 8 0 4 6 min=0 max=800 color=ff732c
 #CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
 text "CIC Sport" 4 0 4 1 color=ffbe72
-#L2I 005ee6e6e7ff6a2bffa23cffe2b8
+#L2I 005ee6e6e71f86d85cb8f5c5e6ff
 text "xDrive" 4 1 4 5 color=ff973c
 #L2V 02
 page "Therm."
@@ -35,7 +35,7 @@ gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
 gauge torque 8 0 4 6 min=0 max=800 color=ff732c
 #CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
 text "CIC Sport" 4 0 4 1 color=ffbe72
-#L2I 005ee6e6e7ff6a2bffa23cffe2b8
+#L2I 005ee6e6e71f86d85cb8f5c5e6ff
 text "Temperatures" 4 1 4 5 color=ff973c
 #L2V 03
 page "Turbo"
@@ -44,7 +44,7 @@ gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
 gauge torque 8 0 4 6 min=0 max=800 color=ff732c
 #CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
 text "CIC Sport" 4 0 4 1 color=ffbe72
-#L2I 005ee6e6e7ff6a2bffa23cffe2b8
+#L2I 005ee6e6e71f86d85cb8f5c5e6ff
 text "Turbo" 4 1 4 5 color=ff973c
 #L2V 04
 page "FAP"
@@ -53,7 +53,7 @@ gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
 gauge torque 8 0 4 6 min=0 max=800 color=ff732c
 #CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
 text "CIC Sport" 4 0 4 1 color=ffbe72
-#L2I 005ee6e6e7ff6a2bffa23cffe2b8
+#L2I 005ee6e6e71f86d85cb8f5c5e6ff
 text "FAP" 4 1 4 5 color=ff973c
 #L2V 07
 page "Inj."
@@ -62,7 +62,7 @@ gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
 gauge torque 8 0 4 6 min=0 max=800 color=ff732c
 #CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
 text "CIC Sport" 4 0 4 1 color=ffbe72
-#L2I 005ee6e6e7ff6a2bffa23cffe2b8
+#L2I 005ee6e6e71f86d85cb8f5c5e6ff
 text "Injection" 4 1 4 5 color=ff973c
 #L2V 08
 page "Chronos"
@@ -71,7 +71,7 @@ gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
 gauge torque 8 0 4 6 min=0 max=800 color=ff732c
 #CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
 text "CIC Sport" 4 0 4 1 color=ffbe72
-#L2I 005ee6e6e7ff6a2bffa23cffe2b8
+#L2I 005ee6e6e71f86d85cb8f5c5e6ff
 text "Chronos" 4 1 4 5 color=ff973c
 #L2V 05
 page "Acces"
@@ -80,7 +80,7 @@ gauge power 0 0 4 6 min=0 max=294.1995 color=ff732c
 gauge torque 8 0 4 6 min=0 max=800 color=ff732c
 #CIC1 00020e0405010137000a670201010001010005010102ffce66ff732cec3927ff8a36fff9f0fff8ebf7f5f20a101a798394
 text "CIC Sport" 4 0 4 1 color=ffbe72
-#L2I 005ee6e6e7ff6a2bffa23cffe2b8
+#L2I 005ee6e6e71f86d85cb8f5c5e6ff
 text "Acces" 4 1 4 5 color=ff973c
 #L2V 06
 list "Affichages sport"

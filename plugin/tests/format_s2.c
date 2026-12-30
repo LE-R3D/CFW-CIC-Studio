@@ -90,8 +90,8 @@ int main(void)
  {
   FILE *f=fopen("tests/s2-sport.txt","rb");
   size_t n;assert(f);n=fread(text,1,sizeof text,f);fclose(f);assert(n<sizeof text);
-  assert(!n57_screens_parse(text,n,&pages,&line)&&pages.signature==0x1E976C5Fu&&pages.pages==4);
-  puts("Sport F11 1E976C5F OK");
+  assert(!n57_screens_parse(text,n,&pages,&line)&&pages.signature==0xFF145136u&&pages.pages==4);
+  puts("Sport F11 FF145136 OK");
  }
- check("tests/s2-m.txt",0xB02F43ACu,4);check("tests/s2-altitude.txt",0xE1846CA2u,1);return 0;
+ check("tests/s2-m.txt",0x7521C15Cu,4);check("tests/s2-altitude.txt",0xDA48421Bu,1);return 0;
 }
