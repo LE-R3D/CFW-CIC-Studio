@@ -9,7 +9,7 @@ L'aperçu est dessiné par **le même code que celui de la voiture**. Les valeur
 
 ![L'éditeur](../images/editeur.png)
 
-**Sommaire** : [Premier écran](#votre-premier-écran-en-cinq-minutes) · [La fenêtre](#la-fenêtre) · [Moteur](#choisir-son-moteur) ·
+**Sommaire** : [Premier écran](#votre-premier-écran-en-cinq-minutes) · [La fenêtre](#la-fenêtre) · [Écran 1 et écran 2](#écran-1-et-écran-2) · [Moteur](#choisir-son-moteur) ·
 [Pages](#pages-et-modèles) · [Éléments](#éléments-et-mesures) · [Design](#design--régler-un-élément) ·
 [Thème](#thème--habiller-toutes-les-pages) · [Motricité](#motricité--le-volet-xdrive) · [Logo](#logo) · [Cockpit](#cockpit-et-duo-sport) ·
 [Listes](#listes-bmw) · [Alertes](#alertes) · [Exporter](#exporter-vers-la-voiture) · [Chronos](#chronos--mesurer-ses-accélérations) ·
@@ -29,7 +29,7 @@ L'aperçu est dessiné par **le même code que celui de la voiture**. Les valeur
 | Zone | Contenu |
 |---|---|
 | En haut | **Éditeur** ou **Chronos**, **Aide**, **Importer** un projet, **Exporter USB** |
-| Deuxième ligne | Moteur, puis **Écrans**, **Listes BMW**, **Alertes**, annuler, rétablir, **Code** |
+| Deuxième ligne | Moteur, **Écran 1** ou **Écran 2**, puis **Pages**, **Listes BMW**, **Alertes**, annuler, rétablir, **Code** |
 | À gauche | Les mesures à ajouter, et les éléments **Courbe**, **Régime** et **Texte** |
 | Au centre | L'aperçu, le choix du rendu, les boutons de style et la bande des pages |
 | À droite | Les **Propriétés** de la page ou de l'élément choisi |
@@ -49,6 +49,28 @@ Raccourcis : **Ctrl + Z** annule, **Ctrl + Y** rétablit. Le champ de recherche 
 ou à transmettre.
 
 Le projet est enregistré tout seul dans le navigateur. Vider les données du navigateur l'efface : gardez une copie avec **Exporter USB**.
+
+## Écran 1 et écran 2
+
+L'application garde **deux écrans complets**, chacun avec ses pages, ses listes BMW et son thème : par exemple un pour la route et un pour le
+circuit. L'éditeur les prépare tous les deux, sans changer de projet. Il faut **CIC Studio 0.9.19** ou plus récent dans la voiture.
+
+![Le choix entre l'écran 1 et l'écran 2](../images/studio-deux-ecrans.png)
+
+| Écran | Fichier | Fourni avec l'application |
+|---|---|---|
+| **Écran 1** | `screens.txt` | M Sport bleu |
+| **Écran 2** | `screens-2.txt` | M Sport ambre |
+
+1. Cliquez sur **+ Écran 2**. Partez de **M Sport ambre**, d'une **copie de l'écran 1**, d'une **page vide** ou d'un **fichier**.
+2. Passez de l'un à l'autre avec **Écran 1** et **Écran 2**. Tout ce que vous modifiez concerne l'écran affiché.
+3. Faites un seul **Exporter USB** : les deux fichiers partent ensemble.
+4. Dans la voiture, importez une fois, puis choisissez l'écran dans **Réglages > Configuration**.
+
+- **Annuler** et **Rétablir** agissent sur l'écran affiché.
+- Les **alertes** sont communes aux deux écrans : ce sont des seuils de la voiture.
+- La corbeille à côté d'**Écran 2** le supprime de l'éditeur, après confirmation. Celui de la voiture n'est pas touché.
+- Pour modifier les deux écrans fournis avec l'application, **importez son ZIP**, `CIC-Studio-<version>.zip` : ils s'ouvrent tous les deux.
 
 ## Choisir son moteur
 
@@ -271,27 +293,33 @@ pour la fois suivante.
 
 | Application | Fichier sur la clé | Contenu |
 |---|---|---|
-| **CIC Studio** | `CFW_DATA/cic-studio-s2/screens.txt` | Tout : thème, styles, logos, volets et noms |
+| **CIC Studio** | `CFW_DATA/cic-studio-s2/screens.txt`, et `screens-2.txt` pour l'écran 2 | Tout : thème, styles, logos, volets et noms |
 | **Live Monitor** | `CFW_DATA/n57-monitor/screens.txt` | Les mêmes pages sans styles, pour la 0.9.1 ou plus récente |
 
 Chaque application ne lit que son dossier. Si vous utilisez les deux, faites deux exports.
 
+Avec deux écrans, vous choisissez **Les deux écrans**, **Écran 1 seul** ou **Écran 2 seul**. Un écran exporté seul ne remplace que lui dans la
+voiture. Live Monitor ne lit qu'un fichier : choisissez l'écran à lui donner. Si la clé garde un fichier d'un export précédent, l'éditeur vous
+prévient, car la voiture l'importerait aussi.
+
 | Bouton | Résultat |
 |---|---|
 | **Écrire sur la clé** | Le plus simple : choisissez la clé, les dossiers sont créés tout seuls (Chrome ou Edge sur ordinateur) |
-| **screens.txt** | Le fichier seul, à placer vous-même |
+| **screens.txt**, **screens-2.txt** | Le fichier seul, à placer vous-même sans changer son nom |
 | **Télécharger le ZIP** | À extraire à la racine de la clé. Sous Windows : clic droit, **Propriétés**, **Débloquer** d'abord |
 
 Pour CIC Studio, notez le **code de huit caractères**. La voiture affiche le même après l'import, sur la première ligne du menu de CIC Studio.
+Chaque écran a son code.
 **Vérifier sur le CIC** montre ce code et deux exemples de référence, pour reconnaître le rendu de Live Monitor de celui de CIC Studio.
 
-L'import remplace **toutes** les pages et toutes les listes de la voiture. Pour ajouter une page, gardez votre projet complet et exportez-le
+L'import remplace **toutes** les pages et toutes les listes de l'écran importé. Pour ajouter une page, gardez votre projet complet et exportez-le
 en entier.
 
-**Importer** rouvre un `screens.txt`, un ZIP ou un thème. **Ne réenregistrez pas** le fichier avec l'éditeur de Live Monitor : il supprime les
+**Importer** rouvre un `screens.txt`, un ZIP ou un thème. Un fichier seul remplace l'écran affiché ; un ZIP avec les deux fichiers remplace les
+deux écrans. **Ne réenregistrez pas** le fichier avec l'éditeur de Live Monitor : il supprime les
 styles et les logos.
 
-**Code** montre le fichier `screens.txt` pour le modifier à la main. **Vérifier** signale les erreurs avant de l'appliquer.
+**Code** montre le fichier de l'écran affiché pour le modifier à la main. **Vérifier** signale les erreurs avant de l'appliquer.
 
 ## Chronos : mesurer ses accélérations
 

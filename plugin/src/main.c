@@ -128,7 +128,7 @@ static void save(void)
 /* The import and the way back to the usual screens. The file is checked before anything changes. */
 static void change_screens(int command,unsigned set)
 {
- N57Model *m=&bmw.m;static N57Screens fresh;unsigned line=0,i;int rc=0;
+ N57Model *m=&bmw.m;static N57Screens fresh;unsigned line=0,taken=0,i;int rc=0;
  if(command==N57_CMD_SET){
   if(set==m->set)return;
   rc=n57_screens_choose(set);if(!rc && n57_screens_load(&screens,&line))memset(&screens,0,sizeof screens);
@@ -137,9 +137,9 @@ static void change_screens(int command,unsigned set)
   rc=n57_screens_reset();if(!rc && n57_screens_load(&screens,&line))memset(&screens,0,sizeof screens);
   strcpy(m->screens_note,rc?"no se pudo guardar":"pantallas de serie");
  }else {
-  rc=n57_screens_import(&fresh,&line);
-  if(rc>0)snprintf(m->screens_note,sizeof m->screens_note,"linea %u, %s",line,n57_screens_error(rc));
-  else strcpy(m->screens_note,!rc?"pantallas importadas":rc==-1?"no hay CFW_DATA/cic-studio-s2/screens.txt":"no se pudo guardar");
+  rc=n57_screens_import(&fresh,&line,&taken);
+  if(rc>0)snprintf(m->screens_note,sizeof m->screens_note,"%slinea %u, %s",taken==2u?"screens-2: ":"",line,n57_screens_error(rc));
+  else strcpy(m->screens_note,!rc?taken==3u?"pantallas 1 y 2 importadas":taken==2u?"pantalla 2 importada":"pantallas importadas":rc==-1?"no hay CFW_DATA/cic-studio-s2/screens.txt":"no se pudo guardar");
   if(!rc){
    screens=fresh;
    for(i=0;i<3;i++)if(screens.alerts>>i&1u)m->limits[i]=screens.alert[i];
@@ -479,7 +479,7 @@ static int key(const CicFwKeyEventV1 *k)
   }
  }
  if(command==N57_CMD_EXIT)close_view();
- else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK || command==N57_CMD_SET)change_screens(command,(m->set+1u)%(2u+!!m->imported));
+ else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK || command==N57_CMD_SET){unsigned next=m->set;do next=(next+1u)%N57_SETS;while(!n57_set_there(m->imported,next));change_screens(command,next);}
  else if(command!=N57_CMD_NONE)n57_client_command(m,&bmw.client,command);
  if(cv!=m->units_cv || night!=m->night || eco!=m->eco || lead!=m->lead || tongue!=m->tongue || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
     memcmp(limits,m->limits,sizeof limits))save();

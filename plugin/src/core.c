@@ -168,7 +168,8 @@ unsigned n57_first_page(const N57Model *m)
 }
 #define HAS(id) (mask & N57_BIT(id))
 const char *const n57_lead_name[5]={"Aviso regimen: sin anticipacion","Aviso regimen: 0,2 s antes","Aviso regimen: 0,4 s antes","Aviso regimen: 0,6 s antes","Aviso regimen: 0,8 s antes"};
-const char *const n57_set_name[3]={"Configuracion: M Sport azul","Configuracion: M Sport ambar","Configuracion: importada"};
+const char *const n57_set_name[N57_SETS]={"Configuracion: M Sport azul","Configuracion: M Sport ambar","Configuracion: Pantalla 1","Configuracion: Pantalla 2"};
+int n57_set_there(unsigned imported,unsigned set){return set<2u || (set<N57_SETS && (imported>>(set-2u)&1u));}
 const char *const n57_language_name[N57_LANGUAGES]={"English","Español","Français","Deutsch","Italiano","Nederlands","Português","Polski"};
 unsigned n57_language(const N57Model *m){return m->tongue && m->tongue<=N57_LANGUAGES?m->tongue-1u:m->cic<N57_LANGUAGES?m->cic:0;}
 /* The numbers that josemalm32/bmw-cic-androidauto knows (src/plugin/aap_i18n.h): two sources agree on them, or a log of a car shows
@@ -191,7 +192,7 @@ unsigned n57_setting_visible(const N57Model *m,unsigned index)
  if(index>=7 && index<=9)return 1;
  if(index==11)return n57_theme_night(m->screens);
  if(index>=12 && index<=15)return 1;
- if(index==10)return m->imported; /* deletes the imported file */
+ if(index==10)return m->imported!=0; /* deletes the imported files */
  if(index==0)return !!(m->available & N57_BIT(N57_POWER));
  return index<4 || (index<7 && (m->available & N57_BIT(alert[index-4])));
 }

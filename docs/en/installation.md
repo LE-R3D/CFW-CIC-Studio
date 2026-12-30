@@ -57,9 +57,10 @@ On first start the supplied screens are shown. You can switch configuration in *
 ## 5. Import your screens
 
 1. In the editor, use **Exporter USB** ([full guide](editor.md#export-to-the-car)). Choose **CIC Studio**. The file must be here:
-   `CFW_DATA/cic-studio-s2/screens.txt`.
+   `CFW_DATA/cic-studio-s2/screens.txt`, with `screens-2.txt` next to it if you have [a screen 2](editor.md#screen-1-and-screen-2).
 2. In the car: **CIC Studio > Settings > Import screens from USB**.
 3. Compare the eight-character code shown in the car with the one in the editor. If they match, it is the right file.
+4. With two screens, switch between them in **Settings > Screens**.
 
 A file with an error changes nothing: the car shows the line and the reason.
 
@@ -82,6 +83,7 @@ CIC Studio is installed next to BMW CIC Live Monitor and Android Auto (AAPlugin)
 |---|---|
 | The app is not offered | The path `plugins/cic-studio-s2/` at the root, a FAT32 stick, CFW 0.12.0 |
 | The import does not find the file | The exact path `CFW_DATA/cic-studio-s2/screens.txt` |
+| Screen 2 is not imported | CIC Studio 0.9.19 or later, and the exact name `screens-2.txt` |
 | Dashes instead of values | The engine must be running; the measure may not exist on this ECU |
 | The needle is not smooth | Settings > Smoothness, or a lighter theme (see the load gauge in the theme window) |
 | Something else | Open an **Issue**, without VIN or GPS position |

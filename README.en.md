@@ -43,6 +43,8 @@ recognised engine **should** work, but have not been tested. [Check yours](docs/
 | ![xDrive](docs/images/studio-xdrive.png) | ![Logo](docs/images/studio-logo.png) |
 | **xDrive panel** for F series cars | **Logo**: import your own image |
 
+The editor prepares **two complete screens**, which the car imports together. [Screen 1 and screen 2](docs/en/editor.md#screen-1-and-screen-2)
+
 The emblems shown are original drawings made for this project.
 
 ## What you need

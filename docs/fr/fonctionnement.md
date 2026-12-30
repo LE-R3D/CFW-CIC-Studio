@@ -28,8 +28,8 @@ flowchart LR
 
 ## Le trajet d'un écran
 
-1. L'éditeur écrit vos pages dans un petit fichier texte, `screens.txt`.
-2. La voiture le contrôle entièrement avant de l'accepter. Une erreur et rien ne change.
+1. L'éditeur écrit vos pages dans un petit fichier texte, `screens.txt`, et ceux de l'écran 2 dans `screens-2.txt`.
+2. La voiture contrôle entièrement chaque fichier avant d'en accepter un. Une erreur et rien ne change.
 3. Une copie est gardée dans le CIC. La clé peut être retirée.
 
 L'éditeur contient le code de dessin de l'application, traduit pour le navigateur. C'est pourquoi l'aperçu ressemble à la voiture.

@@ -154,8 +154,9 @@ signals the engine has, for the layouts and for the reads.
 ## Screens of the user
 
 `N57Model.screens` points to the accepted file, or is NULL. Graphic pages are numbered from `N57_PAGES` and lists from
-`N57_USER_LIST`, so the standard pages keep their numbers and their code. The import parses the whole file before it replaces the
-copy in `CFW_DATA`. One value per second of every signal is kept while the graphic view is open, for the charts of these pages.
+`N57_USER_LIST`, so the standard pages keep their numbers and their code. `N57Model.set` tells which file that is: 0 and 1
+come with the app, 2 and 3 are the imported `screens.txt` and `screens-2.txt`; `N57Model.imported` has a bit for each of these two. The import
+parses every file on the drive before it replaces a copy in `CFW_DATA`. One value per second of every signal is kept while the graphic view is open, for the charts of these pages.
 
 ## Web
 

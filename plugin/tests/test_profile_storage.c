@@ -47,13 +47,32 @@ int main(void){
   assert(!cfw_file_write(CFW_DATA,"screens.txt","LIVESCREENS 1\npage \"Uno\"\ntext \"A\" 0 0 2 1\npage \"Dos\"\ntext \"B\" 0 0 2 1\n",70));
   assert(!n57_screens_load(&s,&line) && s.pages==2);assert(!n57_screens_reset());
   assert(!n57_screens_load(&s,&line) && s.pages==1);
-  /* the choice: two files of the app, and the imported one while it is there */
-  {unsigned own=9;assert(!n57_screens_set(&own) && !own && !n57_screens_choose(1) && n57_screens_set(NULL)==1);
+  /* the choice: two files of the app, and the imported ones while they are there */
+  {unsigned own=9,taken=9;assert(!n57_screens_set(&own) && !own && !n57_screens_choose(1) && n57_screens_set(NULL)==1);
    assert(!n57_screens_load(&s,&line) && s.pages==1); /* the second one is missing: the first */
    assert(!cfw_file_write(CFW_USB,"screens-2.txt","LIVESCREENS 1\npage \"Dos\"\ntext \"A\" 0 0 2 1\n",42));assert(!n57_screens_load(&s,&line) && !strcmp(s.page[0].title,"Dos"));
-   assert(!n57_screens_import(&s,&line) && n57_screens_set(&own)==2 && own);assert(!n57_screens_load(&s,&line) && !strcmp(s.page[0].title,"Uno"));
-   assert(!n57_screens_choose(0) && !n57_screens_set(&own) && own);assert(!n57_screens_choose(2) && !n57_screens_reset() && !n57_screens_set(&own) && !own);
-   assert(n57_screens_choose(3)==-2 && !cfw_file_write(CFW_DATA,"screens-set.txt","7",1) && !n57_screens_set(NULL));
+   assert(!n57_screens_import(&s,&line,&taken) && taken==3 && !strcmp(s.page[0].title,"Uno") && n57_screens_set(&own)==2 && own==3);assert(!n57_screens_load(&s,&line) && !strcmp(s.page[0].title,"Uno"));
+   assert(!n57_screens_choose(3) && n57_screens_set(NULL)==3 && !n57_screens_load(&s,&line) && !strcmp(s.page[0].title,"Dos"));
+   assert(!n57_screens_choose(0) && !n57_screens_set(&own) && own==3);assert(!n57_screens_choose(2) && !n57_screens_reset() && !n57_screens_set(&own) && !own);
+   assert(n57_screens_choose(4)==-2 && !n57_screens_choose(3) && !n57_screens_set(NULL) && !cfw_file_write(CFW_DATA,"screens-set.txt","7",1) && !n57_screens_set(NULL));
+   /* only the second one on the drive: the first one that was imported stays, and the other way round */
+   assert(!n57_screens_import(&s,&line,&taken));assert(!cfw_file_remove(CFW_USB,"screens.txt") && !cfw_file_write(CFW_USB,"screens-2.txt","LIVESCREENS 1\nalert oil 110\npage \"Tres\"\ntext \"A\" 0 0 2 1\n",57));
+   assert(!n57_screens_import(&s,&line,&taken) && taken==2 && !strcmp(s.page[0].title,"Tres") && n57_screens_set(&own)==3 && own==3);
+   assert(!n57_screens_choose(2) && !n57_screens_load(&s,&line) && !strcmp(s.page[0].title,"Uno"));
+   /* the warnings of both count, the first one wins */
+   assert(!cfw_file_write(CFW_USB,"screens.txt","LIVESCREENS 1\nalert coolant 100\nalert oil 120\npage \"Uno\"\ntext \"A\" 0 0 2 1\n",74));
+   assert(!n57_screens_import(&s,&line,&taken) && s.alerts==3 && s.alert[0]==100 && s.alert[1]==120);
+   assert(!cfw_file_write(CFW_USB,"screens.txt","LIVESCREENS 1\nalert coolant 100\npage \"Uno\"\ntext \"A\" 0 0 2 1\n",60));
+   assert(!n57_screens_import(&s,&line,&taken) && s.alerts==3 && s.alert[0]==100 && s.alert[1]==110 && s.pages==1);
+   /* an error in the second one: neither is kept */
+   assert(!cfw_file_write(CFW_USB,"screens.txt","LIVESCREENS 1\npage \"Otra\"\ntext \"A\" 0 0 2 1\n",43) && !cfw_file_write(CFW_USB,"screens-2.txt","LIVESCREENS 1\nwrong\n",20));
+   assert(n57_screens_import(&s,&line,&taken)==N57_SCREENS_WORD && line==2 && taken==2 && !n57_screens_load(&s,&line) && !strcmp(s.page[0].title,"Uno"));
+   /* the second one is long: kept in parts, byte by byte */
+   {static char big[98304],got[98304];FILE *f=fopen("tests/names.txt","rb");uint32_t k,at;assert(f);k=(uint32_t)fread(big,1,sizeof big,f);fclose(f);assert(k>32768u);
+    assert(!cfw_file_remove(CFW_USB,"screens.txt") && !cfw_file_write(CFW_USB,"screens-2.txt",big,k));assert(!n57_screens_import(&s,&line,&taken) && taken==2);
+    assert(cfw_file_size(CFW_DATA,"screens-2.txt")==(long)k);for(at=0;at<k;at+=32768u)assert(cfw_file_read(CFW_DATA,"screens-2.txt",at,got+at,32768u)>0);assert(!memcmp(big,got,k));
+    assert(!cfw_file_write(CFW_USB,"screens.txt",big,k));}
+   assert(!n57_screens_reset() && !n57_screens_set(&own) && !own && cfw_file_size(CFW_DATA,"screens-2.txt")<0);
    assert(!cfw_file_remove(CFW_DATA,"screens-set.txt") && !cfw_file_remove(CFW_USB,"screens-2.txt"));}
   assert(!cfw_file_remove(CFW_USB,"screens.txt"));}
  assert(n57_settings_load(&m)<0);

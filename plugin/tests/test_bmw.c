@@ -45,8 +45,8 @@ int main(void)
  n57_bmw_reset(&b);b.loaded=1;assert(b.m.tongue==4);press("Sprache: Deutsch");n57_bmw_open(&b,N57_SETTINGS);assert(!find("Sprache: Deutsch")); /* left without choosing */
  {static const char *const row[]={"Language: English","Idioma: Espa\xc3\xb1ol","Langue: Fran\xc3\xa7""ais","Sprache: Deutsch","Lingua: Italiano","Taal: Nederlands","Idioma: Portugu\xc3\xaas","J\xc4\x99zyk: Polski"};
   for(i=0;i<N57_LANGUAGES;i++){
-   unsigned k,n;b.m.tongue=i+1u;b.m.imported=1;for(k=0;k<3;k++)b.m.limits[k]=1;
-   strcpy(b.m.screens_note,"linea 3, palabra desconocida");n=rows();assert(!strcmp(r[0].text,row[i]) && n<N57_BMW_ROWS);
+   unsigned k,n;b.m.tongue=i+1u;b.m.imported=3;for(k=0;k<3;k++)b.m.limits[k]=1;
+   strcpy(b.m.screens_note,"screens-2: linea 3, palabra desconocida");n=rows();assert(!strcmp(r[0].text,row[i]) && n<N57_BMW_ROWS);
    for(k=0;k<n;k++)assert(strlen(r[k].text)<N57_BMW_TEXT-1u); /* nothing cut */
    if(i!=1)for(k=0;k<n;k++)assert(!strstr(r[k].text,"desconocida") && !strstr(r[k].text,"Exportar registros a"));
   }

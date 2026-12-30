@@ -2,7 +2,7 @@
 #define N57_BMW_H
 #include "client.h"
 /* The pages of the monitor as BMW lists. Only text and state: no BMW calls, I/O or threads. */
-#define N57_BMW_ROWS 31u
+#define N57_BMW_ROWS 32u
 #define N57_BMW_TEXT 64u
 enum N57BmwAction {N57_BMW_NONE,N57_BMW_PEAKS,
  N57_BMW_UNIT,N57_BMW_NIGHT,N57_BMW_ECO,N57_BMW_LEAD,N57_BMW_LOG,N57_BMW_EXPORT,N57_BMW_RESET,N57_BMW_ALERT,N57_BMW_LIMIT,N57_BMW_BANK,

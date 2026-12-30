@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.19 · experimental
+
+- **Two screens of the user.** Import screens from USB takes `screens.txt` and `screens-2.txt` in one go and keeps both; Settings > Screens goes
+  between M Sport blue, M Sport amber, Screen 1 and Screen 2. Before, only `screens.txt` was read and an own `screens-2.txt` meant changing the package.
+  Both files are checked before either is kept, and a note names the second one if the error is there. With only one on the drive the other
+  screen stays. "Back to the standard screens" deletes both. "Screens: imported" is now called Screen 1. An earlier version reads the same data
+  folder and ignores the second file.
+- **Editor: Écran 1 and Écran 2.** One project holds both, each with its pages, lists, theme and undo; the alerts are common, as in the car. The second
+  one starts from M Sport amber, a copy of the first, an empty page or a file. One export writes both files, or one of them; Live Monitor gets the
+  one that is chosen, as `screens.txt`. The export tells when the drive still has a file of an earlier one.
+- **Editor: import** of a ZIP with both files, also of the ZIP of the app itself, opens the two screens. The tab « Écrans » is now called « Pages ».
+
 ## 0.9.18 · experimental
 
 - **Language, in Settings.** Automatic, which follows the CIC as before, or one of eight: English, Español, Français, Deutsch, Italiano, Nederlands,

@@ -83,7 +83,7 @@ line; its dial then has 05 to 07 only, because the shapes of `#CIC1` cover the o
 
 The header and legacy widgets are unchanged. CIC Studio accepts every S1 style. The 0.9.1 stock parser treats the extension lines as comments. The Live Monitor editor drops them all when it saves, so keep the file of CIC Studio.
 
-CIC Studio imports `CFW_DATA/cic-studio-s2/screens.txt`; Live Monitor, `CFW_DATA/n57-monitor/screens.txt`. The same file is valid in both, the second without styles or panels.
+CIC Studio imports `CFW_DATA/cic-studio-s2/screens.txt` and, since 0.9.19, `screens-2.txt` next to it; Live Monitor, `CFW_DATA/n57-monitor/screens.txt`. The same file is valid in both, the second without styles or panels.
 
 - #L2A wwHH before the pages starts a shared palette mask, 1–240 columns and 1–80 rows. Up to eight masks fit in a single pool of 7,800 bytes. All fields are hexadecimal.
 - #L2D followed by a space and up to 100 bytes of run data. In each byte the upper 3 bits are a palette index, 0 transparent and 1–4 colors. The lower 5 bits encode length minus one. Runs must fill complete rows without crossing an edge.
@@ -125,9 +125,11 @@ The final 27 bytes are nine RGB triples in order of low, middle, high, pointer, 
 `screens.txt` replaces the pages of the graphic view, the BMW lists, or both. The
 [screen editor](https://josemalm32.github.io/cic-live-monitor/editor.html) writes it, and it can also be written by hand.
 
-The file goes to `CFW_DATA/cic-studio-s2/screens.txt` on the USB drive. **Settings > Import screens from USB** checks it and keeps
-a copy in the CIC. A file with an error changes nothing: Settings shows the line and the reason. **Back to the standard
-screens** deletes the copy. **Settings > Screens** changes between the imported file and the two that come with the app, M Sport blue and
+The file goes to `CFW_DATA/cic-studio-s2/screens.txt` on the USB drive. A second one, `screens-2.txt`, may lie next to it or be there alone; both have
+this format, and an import takes what is there and keeps the other screen of the CIC. Alerts are of the car: those of both files count, and
+`screens.txt` wins. **Settings > Import screens from USB** checks it and keeps
+a copy in the CIC. An error in either file changes nothing: Settings shows the line and the reason, after `screens-2:` for the second one. **Back to the standard
+screens** deletes the copies. **Settings > Screens** changes between the imported files, Screen 1 and Screen 2, and the two that come with the app, M Sport blue and
 M Sport amber, and deletes nothing.
 
 A `shift` or a `bar` of `rpm` blinks from its red zone on: `z2`, or 86 % of the scale with a theme and 85 % without one. Since 0.9.14 it

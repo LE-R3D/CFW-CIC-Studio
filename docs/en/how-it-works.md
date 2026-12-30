@@ -28,8 +28,8 @@ flowchart LR
 
 ## The path of a screen
 
-1. The editor writes your pages to a small text file, `screens.txt`.
-2. The car checks the whole file before accepting it. With any error, nothing changes.
+1. The editor writes your pages to a small text file, `screens.txt`, and those of screen 2 to `screens-2.txt`.
+2. The car checks every file completely before accepting any. With any error, nothing changes.
 3. A copy is kept in the CIC. You can remove the stick.
 
 The editor contains the app's own drawing code, translated for the browser. That is why the preview looks like the car.

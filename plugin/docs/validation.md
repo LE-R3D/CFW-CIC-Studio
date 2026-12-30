@@ -14,6 +14,18 @@ values moving all the time. **Neither the speed nor the temperature of a real CI
 
 The S1 styles cost more a second than in 0.9.10, because twice as many pictures are drawn. They do not use the kept face of `src/face.h`.
 
+## CIC Studio S2 0.9.19 · 2026-12-30
+
+Not tried in a car. Host and SH4 build, with a simulated CFW and ECU:
+
+| Check | Result |
+|---|---|
+| `tests/verify_s2.sh --sh4` | pass |
+| Import (`tests/test_profile_storage.c`, `tests/test_main.c`) | both files, the first or the second alone, a second file above 32 KB, an error in the second one, alerts in both; the choice is kept, and the wheel goes through the four |
+| Notes and names in eight languages (`tests/test_languages.c`, `tests/test_bmw.c`) | they fit in Settings and in the BMW list, which now has at most the 32 rows that CFW takes |
+| Editor in Chromium, 1440, 1100 and 390 wide | create, edit, undo, reload, delete; export of both and of each; ZIP read back byte by byte; ZIP of the app opened; a project of 0.9.18 opens as Écran 1. Writing to the drive was tried with a simulated one |
+| The two files of the editor in the delivered `app.so`, SH4 emulation (QEMU, `outils/banc`) | one import takes both, the copies are identical, the code in the menu is the one of the editor; Screen 1 and then Screen 2 are drawn, each with its theme and titles |
+
 ## CIC Studio S2 0.9.18 · 2026-12-30
 
 In the development car, the owner found everything as described (30 December 2026). No log of that try was read, and which of the eight languages
