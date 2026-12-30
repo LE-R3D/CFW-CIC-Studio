@@ -1,0 +1,25 @@
+name: Vérification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verifier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y gcc-14-sh4-linux-gnu libc6-dev-sh4-cross
+      - run: bash outils/verifier.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: CIC-Studio
+          path: |
+            plugin/out/*-cfw.zip
+            out/CIC-Studio.html

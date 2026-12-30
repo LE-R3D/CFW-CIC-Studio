@@ -1,0 +1,47 @@
+name: Problème / Bug
+description: Quelque chose ne marche pas dans l'éditeur ou dans la voiture
+labels: [bug, à trier]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Retirez le numéro de châssis (VIN) des photos et la position GPS des journaux CSV avant de les joindre.**
+        *Remove the VIN from photos and the GPS position from CSV logs. English is welcome.*
+  - type: dropdown
+    id: ou
+    attributes:
+      label: Où est le problème ? / Where?
+      options: [L'éditeur sur ordinateur / Editor, L'application dans la voiture / App in the car, L'installation / Installation]
+    validations: {required: true}
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Que se passe-t-il, et qu'attendiez-vous ? / What happens, and what did you expect?
+    validations: {required: true}
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Comment le reproduire ? / Steps to reproduce
+      placeholder: "1. …\n2. …"
+  - type: input
+    id: version
+    attributes:
+      label: Version de CIC Studio / Version
+      placeholder: 0.9.14
+    validations: {required: true}
+  - type: input
+    id: voiture
+    attributes:
+      label: Modèle, moteur et version du CFW / Car, engine and CFW version
+      placeholder: "530d F10 2011, N57, CFW 0.12.0"
+  - type: textarea
+    id: fichiers
+    attributes:
+      label: Photo, message exact ou fichier screens.txt / Photo, exact message or screens.txt
+  - type: checkboxes
+    id: prive
+    attributes:
+      label: Vie privée / Privacy
+      options:
+        - label: J'ai retiré le VIN et la position GPS. / I removed the VIN and GPS position.
+          required: true

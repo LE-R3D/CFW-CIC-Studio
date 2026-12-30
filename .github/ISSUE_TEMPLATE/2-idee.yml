@@ -1,0 +1,13 @@
+name: Idée / Feature request
+description: Proposer une amélioration
+labels: [enhancement, à trier]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Que voudriez-vous pouvoir faire ? / What would you like to do?
+    validations: {required: true}
+  - type: textarea
+    id: exemple
+    attributes:
+      label: Exemple ou image / Example or picture
