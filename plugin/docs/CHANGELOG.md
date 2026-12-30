@@ -5,6 +5,9 @@
 - **Original emblems.** The M and ALPINA logos of the supplied screens, tests and editor templates are replaced by drawings made for this
   project (`tools/emblems.py`), with the text "CIC Sport" or "ALTITUDE". Screens that a user imported before are not touched.
 
+- **Editor: the export is for one app.** Exporter USB asks whether it is for CIC Studio or Live Monitor and writes only that folder; before, it
+  always wrote a `screens.txt` for both. Choosing the folder of the other app on the stick is refused.
+
 ## 0.9.14 · experimental
 
 After a second drive, with 0.9.13.

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Crée tes pages et listes BMW CIC Live Monitor, exporte-les sur clé USB et analyse les chronos de tes sessions CSV dans ton navigateur.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>CIC Studio 0.9.14 · Éditeur d’écrans</title>
+<title>CIC Studio 0.9.14b · Éditeur d’écrans</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='8' fill='%23131619'/%3E%3Cpath d='M7 30a16 16 0 1 1 28 0M21 25l9-12' fill='none' stroke='%23ff7b32' stroke-width='4'/%3E%3C/svg%3E">
 <style>/* The editor is dark in every theme: what it makes is seen on a black screen. The blue is that of the BMW badge. */
 :root {
@@ -572,6 +572,12 @@ dialog .button{text-decoration:none}
 #previewStyle button{min-height:25px;padding:4px 10px}
 .skincompare [aria-pressed=true],#previewStyle button[aria-pressed=true],.skinparts [aria-pressed=true]{background:#2b2e33;color:#fff}
 #stylebar+#under{margin:8px 0 15px}
+.pluginpick{border:0;padding:0;margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}.pluginpick legend{padding:0;margin-bottom:8px;font-weight:600}
+.pluginpick label{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;align-content:start;padding:12px;background:#101319;border:1px solid var(--line);border-radius:8px;cursor:pointer;min-width:0}
+.pluginpick label:hover{border-color:var(--edge)}.pluginpick label:has(:checked){border-color:#ef8843;background:#241b17}.pluginpick label:has(:focus-visible){outline:2px solid #ffad6e;outline-offset:2px}
+.pluginpick input{margin:3px 0 0;accent-color:#ef8843}.pluginpick span{grid-column:2;color:var(--soft);font-size:13px;line-height:1.45}
+.exportpart>p,.exportpart>.actions{margin:12px 0}.exportpart>p:empty{display:none}.usbtree{margin:12px 0;padding:12px;background:#101319;border-radius:6px;font:13px/1.6 ui-monospace,monospace;color:#e0e9f5;overflow-x:auto}
+@media(max-width:560px){.pluginpick{grid-template-columns:1fr}}
 .skinexport{color:#e6d3c4;font-size:14px;line-height:1.55;border-left:2px solid #ef8843;padding-left:12px}
 dialog.atelier{width:min(1190px,96vw);padding:17px 22px 14px;overflow:auto;background:#181a1d}
 dialog.atelier>header{margin-bottom:13px}
@@ -856,7 +862,7 @@ body.zoom #matchPanel{display:none}
  <p>La pente, les variations du signal et le GPS influencent les résultats. Aucune mesure de pression de freinage ou d’accélération latérale n’est déduite. Réserve les essais au circuit fermé et consulte les résultats à l’arrêt.</p></details>
  </div>
 </section>
-<footer id="bottom"><span id="status"></span><span id="credit">CIC Studio 0.9.14 · Adapté de Live Monitor 0.9.1 de <a href="https://github.com/josemalm32/cic-live-monitor" target="_blank" rel="noreferrer">josemalm32</a></span><button class="local quiet" data-icon="save" title="Télécharger CIC-Studio.html pour une utilisation sans connexion">Version hors ligne</button><button class="quiet" id="terms">Licences</button></footer>
+<footer id="bottom"><span id="status"></span><span id="credit">CIC Studio 0.9.14b · Adapté de Live Monitor 0.9.1 de <a href="https://github.com/josemalm32/cic-live-monitor" target="_blank" rel="noreferrer">josemalm32</a></span><button class="local quiet" data-icon="save" title="Télécharger CIC-Studio.html pour une utilisation sans connexion">Version hors ligne</button><button class="quiet" id="terms">Licences</button></footer>
 <template id="lic"><pre lang="en">Required Notice: Copyright (c) 2026 josemalm32 (https://github.com/josemalm32)
 
 The original N57 Monitor software is distributed under the PolyForm Noncommercial
@@ -2965,13 +2971,15 @@ const unit_src_core_usb_js=(()=>{
 const ROOT = 'CFW_DATA', NAME = 'screens.txt';
 const canWrite = () => 'showDirectoryPicker' in window;
 
-/** Asks for the drive and writes files, [folder of the module, text] of each one. Returns the folders written, null = the user closed the question. */
-async function writeUsb(files) {
+/** Asks for the drive and writes files, [folder of the module, text] of each one. others: folders of modules that are not written.
+ * Returns the folders written and, of the others, those that already have a file there. null = the user closed the question. */
+async function writeUsb(files, others = []) {
   let folder;
   try { folder = await window.showDirectoryPicker({ id: 'cic-usb', mode: 'readwrite' }); } catch (e) {
     if (e.name === 'AbortError') return null;
     throw e;
   }
+  if (others.includes(folder.name)) throw new DOMException('', 'WrongModuleError');
   // Who picks one of the folders inside the drive means the same files, or only the one of that module.
   const inside = files.filter(([id]) => id === folder.name);
   const root = inside.length || folder.name === ROOT ? folder : await folder.getDirectoryHandle(ROOT, { create: true });
@@ -2981,7 +2989,11 @@ async function writeUsb(files) {
     await file.write(text); await file.close();
     if (await (await (await target.getFileHandle(NAME)).getFile()).text() !== text) throw new DOMException('', 'DataError');
   }
-  return (inside.length ? inside : files).map(([id]) => id);
+  const left = [];
+  if (!inside.length) for (const id of others) {
+    try { await (await root.getDirectoryHandle(id)).getFileHandle(NAME); left.push(id); } catch { /* not there */ }
+  }
+  return { done: (inside.length ? inside : files).map(([id]) => id), left };
 }
 
 return {canWrite,writeUsb};
@@ -2991,6 +3003,7 @@ return {canWrite,writeUsb};
 const unit_src_files_js=(()=>{
 // Read the root layout or the folder of a module. Never unpack files on disk.
 // CIC Studio (S2 until 0.9.3) is an app of its own since 0.9.1-s2.1; Live Monitor keeps its folder, without styles.
+// An export is for one of them, never for both: each app only reads its own folder.
 const {zip,crc32}=unit_src_core_zip_js;
 const S2='cic-studio-s2',MONITOR='n57-monitor';
 const pathOf=id=>'CFW_DATA/'+id+'/screens.txt';
@@ -3230,8 +3243,15 @@ function gallery(){
  },'copy');
  show('Modèles de pages',true,note(full?'Les huit pages sont occupées. Libère une place pour en ajouter une.':'Un clic ajoute une page après celle que tu modifies.'),row(blank,button('Nouveau projet '+S.car,()=>newProject(S.car,S.ecu),'layout'),factory,reset),el('h3',{},'Projets complets avec thème · CIC Studio'),el('section',{class:'designs'},...whole),el('h3',{},'Affichage Sport · CIC Studio'),el('section',{class:'designs'},...sport),el('h3',{},'BMW 535d xDrive · N57'),el('section',{class:'designs'},...seed.pages.map(p=>tile(p,'Style CIC'))),el('h3',{},'Adaptés au profil '+S.car),el('section',{class:'designs'},...built),standard.length?el('h3',{},'Pages standard de Live Monitor'):null,el('section',{class:'designs'},...standard));
 }
-function install(direct){
- return el('ol',{class:'instructions'},el('li',{},direct?'Garde une copie du projet actuel. Écris sur la clé, ou extrais le ZIP débloqué à sa racine.':'Garde une copie du projet actuel. Débloque le ZIP, puis extrais-le à la racine de la clé USB.'),el('li',{},'Vérifie le chemin ',el('code',{},pathOf(S2)),' pour CIC Studio, ou ',el('code',{},pathOf(MONITOR)),' pour Live Monitor.'),el('li',{},'À l’arrêt, ouvre l’application installée, CIC Studio ou BMW CIC Live Monitor, puis ',el('b',{},'Réglages › Importer les écrans depuis l’USB'),' (« Settings › Import screens from USB » en anglais).'));
+/* Les deux applications qui lisent un screens.txt. Chacune ne lit que son dossier. */
+const PLUGINS=[
+ {id:S2,name:'CIC Studio',menu:'CIC Studio',zip:'CIC-Studio-ecrans.zip',text:'Rendu complet : thème, styles, logos, volets et noms personnalisés.'},
+ {id:MONITOR,name:'Live Monitor',menu:'BMW CIC Live Monitor',zip:'Live-Monitor-ecrans.zip',text:'Application de josemalm32, 0.9.1 ou plus récente. Mêmes pages, sans styles.'}];
+const TARGET='cic-export-plugin';
+const lastPlugin=()=>{let id;try{id=localStorage.getItem(TARGET)}catch{}return PLUGINS.find(p=>p.id===id)??PLUGINS[0]};
+function install(plugin,direct){
+ const where=plugin?['Vérifie le chemin ',el('code',{},pathOf(plugin.id)),'.']:['Vérifie le chemin ',el('code',{},pathOf(S2)),' pour CIC Studio, ou ',el('code',{},pathOf(MONITOR)),' pour Live Monitor.'];
+ return el('ol',{class:'instructions'},el('li',{},direct?'Garde une copie du projet actuel. Écris sur la clé, ou extrais le ZIP débloqué à sa racine.':'Garde une copie du projet actuel. Débloque le ZIP, puis extrais-le à la racine de la clé USB.'),el('li',{},...where),el('li',{},'À l’arrêt, ouvre ',plugin?el('b',{},plugin.menu):'l’application installée, CIC Studio ou BMW CIC Live Monitor',', puis ',...(plugin?.id===MONITOR?[el('b',{},'Settings › Import screens from USB'),', car Live Monitor n’est pas traduit en français.']:[el('b',{},'Réglages › Importer les écrans depuis l’USB'),' (« Settings › Import screens from USB » en anglais).'])));
 }
 function exportProject(){
  let text,stock;const skinsOn=styled(S.model);
@@ -3241,28 +3261,37 @@ function exportProject(){
  show('Export à corriger',false,el('p',{class:'bad'},fix?'Complète ou supprime la page ou liste vide.':e.message),fix?button('Afficher l’élément vide',()=>{close();fix()},'layout'):button('Voir le code',editCode,'code'));return;
  }
  remember(S.model);
- // Each module has its folder. Live Monitor gets the same pages without styles: it does not draw them.
- const files=[[S2,text],[MONITOR,stock]];
  const keys=used(),absent=keys.filter(k=>!has(k)),maybe=keys.filter(k=>has(k)&&S.signals&&!S.signals.all.has(S.live.signals.indexOf(k)));
- const msg=el('p',{class:'good',role:'status'}),ready=s=>{msg.textContent=s;msg.className='good'};
  const counts=[S.model.pages.length+' page(s)',S.model.lists.length+' liste(s)',Object.keys(S.model.alerts).length+' alerte(s)'].map(s=>s.replace('(s)',s[0]==='1'||s[0]==='0'?'':'s'));
- const why=e=>({NotAllowedError:'Chrome n’a pas reçu l’autorisation d’écrire. Recommence et choisis « Enregistrer les modifications ».',NoModificationAllowedError:'Le fichier est ouvert ailleurs ou la clé est protégée en écriture.',QuotaExceededError:'La clé est pleine.',NotFoundError:'La clé ou le dossier n’est plus là.',DataError:'Le fichier relu est différent. Recommence avant de retirer la clé.'})[e?.name]??'Écriture impossible à cet endroit.';
- const writer=(name,list,symbol,style)=>canWrite()?button(name,async e=>{const b=e.currentTarget;b.disabled=true;try{const done=await writeUsb(list);if(done)ready('Fichier écrit et relu pour '+done.map(id=>id===S2?'CIC Studio':'Live Monitor').join(' et ')+'. Éjecte la clé avant de la retirer.');else{msg.className='note';msg.textContent='Rien n’a été écrit : aucun dossier choisi.'}}catch(e){msg.className='bad';msg.textContent=why(e)+' Tu peux aussi télécharger screens.txt.'}finally{b.disabled=false}},symbol,style):null;
- const write=writer('Écrire sur la clé',files,'usb','primary');
- const zipped=(name,list,done)=>()=>{save(name,packed(list),'application/zip');ready(done+' Avant de l’ouvrir : clic droit, Propriétés, coche « Débloquer », OK. Puis « Extraire tout ».')};
- show('Exporter vers le CIC',false,el('div',{class:'valid'},icon('check'),'Configuration valide · '+counts.join(' · ')),
+ const why=e=>({WrongModuleError:'Ce dossier est celui de l’autre application. Choisis la clé elle-même, ou change d’application ci-dessus.',NotAllowedError:'Chrome n’a pas reçu l’autorisation d’écrire. Recommence et choisis « Enregistrer les modifications ».',NoModificationAllowedError:'Le fichier est ouvert ailleurs ou la clé est protégée en écriture.',QuotaExceededError:'La clé est pleine.',NotFoundError:'La clé ou le dossier n’est plus là.',DataError:'Le fichier relu est différent. Recommence avant de retirer la clé.'})[e?.name]??'Écriture impossible à cet endroit.';
+ let plugin=lastPlugin();const part=el('div',{class:'exportpart'});
+ // Everything below the choice is for the chosen application alone: its folder, its file and its steps.
+ const draw=()=>{
+  const studio=plugin.id===S2,files=[[plugin.id,studio?text:stock]],other=PLUGINS.find(p=>p!==plugin);
+  const msg=el('p',{class:'good',role:'status'}),ready=s=>{msg.textContent=s;msg.className='good'};
+  const write=canWrite()?button('Écrire sur la clé',async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await writeUsb(files,[other.id]);
+   if(r)ready('Fichier écrit et relu pour '+plugin.name+'. '+(r.left.length?'La clé garde aussi un ancien fichier pour '+other.name+' : il n’a pas été modifié et '+plugin.name+' ne le lit pas. ':'')+'Éjecte la clé avant de la retirer.');
+   else{msg.className='note';msg.textContent='Rien n’a été écrit : aucun dossier choisi.'}}catch(e){msg.className='bad';msg.textContent=why(e)+(e?.name==='WrongModuleError'?'':' Tu peux aussi télécharger screens.txt.')}finally{b.disabled=false}},'usb','primary'):null;
+  part.replaceChildren(...[
+   el('pre',{class:'usbtree','aria-label':'Dossiers sur la clé USB'},'Clé USB\n└─ CFW_DATA\n   └─ '+plugin.id+'\n      └─ screens.txt'),
+   studio?el('div',{class:'idline'},el('span',{},'Code dans CIC Studio'),el('code',{},fileTag(S.model,text))):null,
+   skinsOn?el('p',{class:'skinexport'},...(studio?[el('b',{},S.model.theme?'Le thème, les noms et les tailles demandent l’application CIC Studio 0.9.10 ou plus récente.':designLevel(S.model)==='S1'?'L’application CIC Studio est requise pour les styles.':'L’application CIC Studio est requise pour le cockpit, les logos ou les noms personnalisés.'),' Le fichier suit le choix « Sans thème » ou « Avec thème ». L’aperçu 0.9.1 ne le modifie pas.']
+    :[el('b',{},'Ce fichier est sans styles.'),' Live Monitor n’affiche ni le thème, ni les cadrans personnalisés, ni les logos, ni les volets, ni tes noms. Ton projet les garde dans l’éditeur. L’aperçu 0.9.1 montre le résultat.'])):null,
+   row(write,button('screens.txt',()=>{save('screens.txt',files[0][1]);ready('Fichier pour '+plugin.name+' téléchargé. Place-le dans '+pathOf(plugin.id).replace('/screens.txt','')+' sur la clé.')},'file'),
+    button('Télécharger le ZIP',()=>{save(plugin.zip,packed(files),'application/zip');ready('ZIP pour '+plugin.name+' téléchargé. Avant de l’ouvrir : clic droit, Propriétés, coche « Débloquer », OK. Puis « Extraire tout ».')},'save',write?'':'primary')),msg,
+   write?note('« Écrire sur la clé » est le plus simple : choisis la clé, ou un dossier du PC. Les sous-dossiers sont créés et il n’y a rien à décompresser.'):null,
+   note('Windows marque les ZIP téléchargés et peut refuser d’en sortir un fichier avec le message « potentiellement dangereux ». Fais clic droit sur le ZIP, Propriétés, « Débloquer », OK, puis « Extraire tout ».'),
+   install(plugin,!!write),note('L’export contient seulement les écrans : l’application '+plugin.name+' doit déjà être installée.'),
+   skinsOn?el('p',{class:'warn'},'N’enregistre pas ce projet dans l’éditeur de Live Monitor : il supprime les styles, les logos et les volets. Si c’est arrivé, importe le fichier ici, Studio propose de les rétablir.'):null,
+   studio?note('L’ancien module 0.9.1-s2 lisait CFW_DATA/n57-monitor et ses styles : remplace-le par CIC Studio 0.9.14. Dans Réglages, « Configuration » passe de tes écrans importés à M Sport bleu ou M Sport ambre, fournis avec l’application, sans rien effacer. « Revenir aux écrans d’origine » efface les écrans importés.'):null].filter(Boolean));
+ };
+ const pick=el('fieldset',{class:'pluginpick'},el('legend',{},'Pour quelle application ?'),...PLUGINS.map(p=>el('label',{},el('input',{type:'radio',name:'plugin',value:p.id,checked:p===plugin,onchange:()=>{plugin=p;try{localStorage.setItem(TARGET,p.id)}catch{}draw()}}),el('b',{},p.name),el('span',{},p.text))));
+ draw();
+ show('Exporter vers le CIC',false,el('div',{class:'valid'},icon('check'),'Configuration valide · '+counts.join(' · ')),pick,
  absent.length?el('p',{class:'warn'},'Non disponibles sur ce profil, affichées « -- » sur le CIC. '+absent.map(nameOf).join(', ')):null,
  maybe.length?note('Selon le calculateur, ces mesures peuvent afficher « -- ». '+maybe.map(nameOf).join(', ')):null,
  Object.keys(S.model.alerts).length?el('p',{class:'warn'},'L’import changera les alertes personnelles suivantes. '+Object.keys(S.model.alerts).map(k=>nameOf(k)+' · '+(S.model.alerts[k]||'désactivée')).join(' / ')):null,
- el('div',{class:'idline'},el('span',{},'Code dans CIC Studio'),el('code',{},fileTag(S.model,text))),
- skinsOn?el('p',{class:'skinexport'},el('b',{},S.model.theme?'Le thème, les noms et les tailles demandent l’application CIC Studio 0.9.10 ou plus récente.':designLevel(S.model)==='S1'?'L’application CIC Studio est requise pour les styles.':'L’application CIC Studio est requise pour le cockpit, les logos ou les noms personnalisés.'), ' L’import du ZIP n’installe pas l’application. Le ZIP contient aussi une version sans styles pour Live Monitor, avec un autre code. Le ZIP suit le choix « Sans thème » ou « Avec thème ». L’aperçu 0.9.1 ne le modifie pas.'):null,
- row(write,button('screens.txt',()=>{save('screens.txt',text);ready('Fichier téléchargé. Place-le dans '+pathOf(S2).replace('/screens.txt','')+' sur la clé.')},'file'),button('Télécharger le ZIP',zipped('CIC-Studio-ecrans.zip',files,'Téléchargement du ZIP lancé.'),'save',write?'':'primary')),msg,
- write?note('« Écrire sur la clé » est le plus simple : choisis la clé, ou un dossier du PC. Les sous-dossiers sont créés et il n’y a rien à décompresser.'):null,
- note('Windows marque les ZIP téléchargés et peut refuser d’en sortir un fichier avec le message « potentiellement dangereux ». Fais clic droit sur le ZIP, Propriétés, « Débloquer », OK, puis « Extraire tout ».'),
- skinsOn?el('details',{},el('summary',{},'Pour Live Monitor 0.9.1, sans styles'),row(writer('Écrire sans styles',[[MONITOR,stock]],'usb'),button('ZIP sans styles',zipped('Live-Monitor-091.zip',[[MONITOR,stock]],'ZIP sans styles téléchargé.'),'save'))):null,install(!!write),
- skinsOn?el('p',{class:'warn'},'N’enregistre pas ce projet dans l’éditeur de Live Monitor : il supprime les styles, les logos et les volets. Si c’est arrivé, importe le fichier ici, Studio propose de les rétablir.'):null,
- write?note('L’écriture directe remplace les fichiers screens.txt des deux applications sur la clé. Choisis le dossier d’une seule application pour n’écrire que le sien.'):null,
- note('L’ancien module 0.9.1-s2 lisait CFW_DATA/n57-monitor et ses styles : remplace-le par CIC Studio 0.9.14. Dans Réglages, « Configuration » passe de tes écrans importés à M Sport bleu ou M Sport ambre, fournis avec l’application, sans rien effacer. « Revenir aux écrans d’origine » efface les écrans importés.'));
+ part);
 }
 function licenses(){
  show('Sources et licences',false,el('p',{},'CIC Studio est une adaptation indépendante pour un usage non commercial. Elle utilise le modèle, les contrôles de mise en page, le moteur WebAssembly et les outils d’analyse de BMW CIC Live Monitor 0.9.1.'),el('a',{href:'https://github.com/josemalm32/cic-live-monitor',target:'_blank',rel:'noreferrer'},'Projet de josemalm32 sur GitHub'),$('lic').content.cloneNode(true));
@@ -3344,11 +3373,11 @@ function compareTarget(){
  }
  draw(S.stockPreview);
  show('Vérifier le rendu sur le CIC',true,
- el('div',{class:'idline'},el('span',{},'Code du prochain export'),el('code',{},code)),
+ el('div',{class:'idline'},el('span',{},'Code du prochain export vers CIC Studio'),el('code',{},code)),
  note(level==='STD'?'Ce projet utilise les éléments de série. Tu peux conserver Live Monitor 0.9.1.':S.model.theme?'Le thème de ce projet demande l’application CIC Studio 0.9.10. Une version plus ancienne affiche les pages sans le thème.':level==='S1'?'Ce fichier contient des styles S1. Les cadrans personnalisés demandent l’application CIC Studio.':'Les logos et les volets de ce projet demandent l’application CIC Studio.'),
  el('p',{},'Le CFW, Diagnostics, Live Monitor et CIC Studio ont chacun leur version. Dans le gestionnaire CFW, vérifie que CIC Studio est en 0.9.14. L’application s’installe à côté de Live Monitor. Un import USB installe uniquement les écrans.'),
  el('p',{},'Avec CIC Studio, reviens à la liste BMW après l’import. La première ligne doit se terminer par ',el('b',{},'| '+code),'. Standard désigne un fichier de série. Le symbole -- indique l’absence de fichier actif.'),
- el('h3',{},'Un même fichier dans les deux applications'),choices,fig,
+ el('h3',{},'Un même projet dans les deux applications'),choices,fig,
  note('Ces images de référence viennent du code C des deux modules sur ordinateur, avec les mêmes mesures simulées. Choisis Sport 535d ou Cockpit pour afficher un exemple fixe. L’aperçu de ton projet reste dans l’éditeur et il est dessiné par le même code.'),
  button('Fermer',close,'check','primary'));
  $('dialog').classList.add('matchModal');

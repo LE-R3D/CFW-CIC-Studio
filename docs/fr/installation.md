@@ -56,7 +56,7 @@ Au premier lancement, l'écran fourni est affiché. Vous pouvez changer de confi
 
 ## 5. Importer vos écrans
 
-1. Dans l'éditeur, faites **Exporter USB** ([guide complet](editeur.md#exporter-vers-la-voiture)). Le fichier doit être ici :
+1. Dans l'éditeur, faites **Exporter USB** ([guide complet](editeur.md#exporter-vers-la-voiture)). Choisissez **CIC Studio**. Le fichier doit être ici :
    `CFW_DATA/cic-studio-s2/screens.txt`.
 2. Dans la voiture : **CIC Studio > Réglages > Importer les écrans depuis l'USB**.
 3. Comparez le code de huit caractères affiché dans la voiture avec celui de l'éditeur. S'il est identique, c'est le bon fichier.
@@ -88,7 +88,8 @@ L'application est en français, en espagnol, ou en anglais pour toutes les autre
 - **Retirer CIC Studio** : dans la gestion des applications de CFW, **Options > Remove**.
 - **Retirer CFW** : utilisez `CFW-Uninstaller-<version>.zip`, fourni par josemalm32.
 
-CIC Studio s'installe à côté de BMW CIC Live Monitor et ne le remplace pas.
+CIC Studio s'installe à côté de BMW CIC Live Monitor et d'Android Auto (AAPlugin), et ne les remplace pas. Préparez Android Auto et CFW sur
+**deux clés différentes** : les deux installateurs utilisent le même nom de fichier, `copie_scr.sh`.
 
 ## En cas de problème
 
