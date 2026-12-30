@@ -4,7 +4,7 @@
 
 ![Pages with names in Russian, Arabic, Chinese and Japanese](../images/polices.png)
 
-*The same name, "oil", in Russian, Arabic, Chinese and Japanese. Pictures computed by the code of the app, not photos of the CIC.*
+*The oil gauge named in Russian, Arabic, Chinese and Japanese. Pictures computed by the code of the app, not photos of the CIC.*
 
 ## In one minute
 

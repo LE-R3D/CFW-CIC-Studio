@@ -4,7 +4,7 @@
 
 ![Pages avec des noms en russe, arabe, chinois et japonais](../images/polices.png)
 
-*Le même nom, « huile », en russe, arabe, chinois et japonais. Images calculées par le code de l'application, pas des photos du CIC.*
+*La jauge d'huile nommée en russe, arabe, chinois et japonais. Images calculées par le code de l'application, pas des photos du CIC.*
 
 ## En une minute
 
