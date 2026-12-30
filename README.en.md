@@ -67,6 +67,9 @@ The app only **reads** the ECUs. It writes, codes and clears nothing in the car.
 3. Design your pages in `CIC-Studio-<version>.html`, then **Exporter USB**. [Editor guide](docs/en/editor.md)
 4. In the car: **Vehicle Information > CIC Studio > Settings > Import screens from USB**.
 
+> ⚠️ **Updating:** uninstall CIC Studio **before every update**, and restart the CIC **after every uninstallation**.
+> [How to do it](docs/en/installation.md#update-and-uninstall)
+
 ![The editor](docs/images/editeur.png)
 
 ## Contents of the repository

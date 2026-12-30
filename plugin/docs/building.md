@@ -83,6 +83,7 @@ distribute it. Both packages include the E/F live-data catalog.
 ## Install in the car
 
 First check the car with the [CFW-CIC-USB-CHECK stick](../../docs/en/check-stick.md): it installs nothing and writes a report.
+If another version is installed, uninstall it and restart the CIC first.
 
 Copy the ZIP contents to the CFW USB stick (`plugins/cic-studio-s2/`) and insert it. The CFW installer adds or updates the app; without it
 on the stick, use **Settings > CFW > Install and manage apps**. The entry appears under **Vehicle information** (see the CFW

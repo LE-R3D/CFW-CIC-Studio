@@ -20,6 +20,7 @@ son utilisation, notamment :
 
 - vérifier vous-même que votre voiture est compatible, d'abord avec la [clé de vérification CFW-CIC-USB-CHECK](cle-verification.md), sachant qu'**une seule voiture a été essayée** ;
 - suivre les étapes d'[installation](installation.md), à l'arrêt et avec une alimentation stable ;
+- désinstaller CIC Studio avant toute mise à jour, et redémarrer le CIC après chaque désinstallation ;
 - ne rien régler en conduisant et garder votre attention sur la route ;
 - ne pas vous fier à ces valeurs pour la sécurité ou l'entretien : **les voyants et les messages d'origine de la voiture restent la référence** ;
 - respecter les lois de votre pays, et réserver les mesures de performances à un circuit fermé.

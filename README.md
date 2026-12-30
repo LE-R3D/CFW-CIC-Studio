@@ -79,6 +79,9 @@ Le module **lit** les calculateurs. Il n'écrit, ne code et n'efface rien dans l
 3. Dessinez vos pages dans `CIC-Studio-<version>.html`, puis **Exporter USB**. [Guide de l'éditeur](docs/fr/editeur.md)
 4. Dans la voiture : **Vehicle Information > CIC Studio > Réglages > Importer les écrans depuis l'USB**.
 
+> ⚠️ **Mise à jour :** désinstallez CIC Studio **avant toute nouvelle mise à jour**, et redémarrez le CIC **après chaque désinstallation**.
+> [La marche à suivre](docs/fr/installation.md#mettre-à-jour-désinstaller)
+
 ![L'éditeur](docs/images/editeur.png)
 
 ## État des essais

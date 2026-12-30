@@ -19,6 +19,7 @@ As far as the law allows, the authors and contributors are **not liable for any 
 
 - check for yourself that your car is compatible, first with the [CFW-CIC-USB-CHECK stick](check-stick.md), knowing that **only one car has been tested**;
 - follow the [installation](installation.md) steps, parked and with a stable power supply;
+- uninstall CIC Studio before every update, and restart the CIC after every uninstallation;
 - change no settings while driving, and keep your attention on the road;
 - not rely on these values for safety or maintenance: **the car's original warning lights and messages remain the reference**;
 - obey the laws of your country, and keep performance measurements to a closed circuit.

@@ -67,6 +67,8 @@ Le résultat est écrit sur la clé dans `CFWINSTALL.TXT` :
 
 ## 5. Installer CIC Studio
 
+> **Une version est déjà installée ?** Désinstallez-la et redémarrez le CIC avant de continuer : [mettre à jour](#mettre-à-jour-désinstaller).
+
 1. Extrayez `CIC-Studio-<version>.zip` à la racine de la clé. Vous devez voir **`plugins/cic-studio-s2/`**, et non un dossier dans un autre.
    Sous Windows, si l'extraction est refusée : clic droit sur le ZIP, **Propriétés**, cochez **Débloquer**, puis **OK**.
 2. Insérez la clé, voiture à l'arrêt et CIC démarré.
@@ -91,9 +93,26 @@ Les commandes, les listes, les chronos en direct et tous les réglages sont expl
 
 ## Mettre à jour, désinstaller
 
-- **Mettre à jour** : refaites l'étape 5 avec le nouveau ZIP. Vos écrans importés sont gardés.
-- **Retirer CIC Studio** : dans la gestion des applications de CFW, **Options > Remove**.
-- **Retirer CFW** : utilisez `CFW-Uninstaller-<version>.zip`, fourni par josemalm32.
+> ⚠️ **Deux règles importantes**
+>
+> 1. **Désinstallez CIC Studio avant toute nouvelle mise à jour.** N'installez pas une version par-dessus une autre.
+> 2. **Redémarrez le CIC après chaque désinstallation**, avant d'installer quoi que ce soit.
+
+**Mettre à jour CIC Studio**
+
+1. Dans la voiture : **Settings > CFW**, gestion des applications, **CIC Studio**, puis **Options > Remove**.
+2. **Redémarrez le CIC.** Si CFW ne propose pas de le faire, coupez le contact, verrouillez la voiture et attendez qu'il s'éteigne complètement,
+   puis remettez le contact.
+3. Une fois le CIC démarré, refaites l'[étape 5](#5-installer-cic-studio) avec le nouveau ZIP.
+
+Vos écrans importés et vos réglages sont dans un dossier à part, que **Remove** garde : vous les retrouvez après la mise à jour. Par prudence, gardez aussi
+votre projet sur l'ordinateur.
+
+**Désinstaller**
+
+- **CIC Studio** : les étapes 1 et 2 ci-dessus.
+- **CFW** : utilisez `CFW-Uninstaller-<version>.zip`, fourni par josemalm32. Il redémarre le CIC. Tel qu'il est fourni, il efface aussi les applications avec leurs
+  écrans et leurs réglages ; sa documentation explique comment les garder.
 
 CIC Studio s'installe à côté de BMW CIC Live Monitor et d'Android Auto (AAPlugin), et ne les remplace pas. Préparez Android Auto et CFW sur
 **deux clés différentes** : les deux installateurs utilisent le même nom de fichier, `copie_scr.sh`.
@@ -103,6 +122,7 @@ CIC Studio s'installe à côté de BMW CIC Live Monitor et d'Android Auto (AAPlu
 | Problème | À vérifier |
 |---|---|
 | L'installation échoue ou rien n'apparaît dans les menus | Le rapport de la [clé de vérification](cle-verification.md), puis `REMOTE_HMI` |
+| L'application se comporte mal après une mise à jour | Désinstallez-la, redémarrez le CIC, puis réinstallez-la ([les deux règles](#mettre-à-jour-désinstaller)) |
 | L'application n'est pas proposée | Le chemin `plugins/cic-studio-s2/` à la racine, la clé en FAT32, CFW 0.12.0 |
 | L'import ne trouve pas le fichier | Le chemin exact `CFW_DATA/cic-studio-s2/screens.txt` |
 | Un des trois écrans n'est pas importé | CIC Studio 0.9.20 ou plus récent, et les noms exacts `screens-default.txt`, `screens.txt` et `screens-2.txt` |

@@ -5,6 +5,8 @@
 Ouvrez **Vehicle Information > CIC Studio**. L'application suit la langue du CIC, ou celle que vous choisissez dans
 [Réglages](#les-réglages). Ne réglez rien en conduisant.
 
+> **Avant une mise à jour**, désinstallez CIC Studio, puis redémarrez le CIC : [la marche à suivre](installation.md#mettre-à-jour-désinstaller).
+
 ## Le menu
 
 | Ligne | Ce qu'elle ouvre |

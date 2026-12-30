@@ -5,6 +5,8 @@
 Open **Vehicle Information > CIC Studio**. The app follows the language of the CIC, or the one you choose in [Settings](#the-settings). Do not change any settings
 while driving.
 
+> **Before an update**, uninstall CIC Studio, then restart the CIC: [how to do it](installation.md#update-and-uninstall).
+
 ## The menu
 
 | Row | What it opens |
