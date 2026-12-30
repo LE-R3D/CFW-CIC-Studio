@@ -36,6 +36,8 @@ n'installe rien.
 | **INCOMPATIBLE EN L'ETAT** | N'installez pas. Corrigez ce que le rapport indique, puis recommencez |
 | Pas de redémarrage ou pas de rapport | [Pas de conclusion](cle-verification.md#si-le-cic-ne-redémarre-pas) : n'installez pas encore |
 
+La clé ne contrôle ni `REMOTE_HMI`, ni la version de `HmiMain`, ni le moteur : [c'est à vous de le faire](cle-verification.md#ce-que-vous-devez-vérifier-vous-même).
+
 Gardez ce rapport : il est demandé si vous ouvrez une **Issue** sur la voiture ou l'installation.
 
 ## 3. Activer `REMOTE_HMI`

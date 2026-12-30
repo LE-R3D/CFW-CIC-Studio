@@ -19,7 +19,6 @@ VERSION=@VERSION@
 EFS=/mnt/EFS_RO
 HDD=/mnt/hbdebug
 HBUSER=/mnt/hbuser
-HMI=/usr/Hmi/bin/HmiMain
 T=/tmp/cicverif
 USBS="/fs/usb0 /fs/usb1 /fs/usb2 /mnt/usb0 /mnt/usb1 /fs/umass0 /fs/umass1 /mnt/umass*"
 PLUG=$EFS/Hmi/data/ro/Plugins
@@ -135,54 +134,6 @@ splash_start() {
  trace "ECRAN_FIN $SOK"
 }
 
-check_hmi() {
- trace "HMI"
- # HmiMain n'est pas toujours visible : absent de la 535d d'essai (2026-12-30), où CFW fonctionne. Son absence
- # ne prouve donc rien ; c'est le dossier des plugins qui dit si CFW peut s'ajouter.
- BUILD=
- if [ -f "$HMI" ]; then BUILD=$("$V" hmibuild "$HMI" 2>/dev/null); else raw "HmiMain non visible: $HMI"; fi
- SRC=fichier
- case "$BUILD" in
-  B[01][0-9][0-9][0-9]-*) ;;
-  *)
-   BUILD=; SRC=
-   if [ -f "$HDD/aap/hmi_profile.txt" ]; then
-    read BUILD < "$HDD/aap/hmi_profile.txt"; BUILD=${BUILD%% *}
-    case "$BUILD" in B[01][0-9][0-9][0-9]-*) SRC=androidauto;; *) BUILD=;; esac
-   fi;;
- esac
- DSP=
- F="$EFS/DSP/DM642/dvd_dm642.bin"
- if [ -f "$F" ]; then
-  size_of "$F"; DSP=$SIZE
- fi
- raw "build=${BUILD:-?} source=${SRC:-aucune} dsp=${DSP:-?}"
- CODES="$CODES build=${BUILD:-?} dsp=${DSP:-?}"
- case "$BUILD" in
-  B0[0-8]*|B090[0-8]*)
-   res DOUTE BUILD "CIC HIGH, version $BUILD : plus ancienne que celles connues de CFW." "CIC HIGH, build $BUILD: older than the ones CFW knows." \
-    "demander sur la page de CFW avant d'installer." "ask on the CFW page before installing.";;
-  B0909-500-*|B091[0-2]-500-*|B100[1-8]-500-*)
-   FIRST=138
-   res OK BUILD "CIC HIGH, version $BUILD (2009-2010, prise en charge par CFW)." "CIC HIGH, build $BUILD (2009-2010, supported by CFW).";;
-  B*) res OK BUILD "CIC HIGH, version $BUILD." "CIC HIGH, build $BUILD.";;
-  *)
-   case "$DSP" in
-    2363004|2356132|2362340|2362232|3112420|3448740)
-     res OK BUILD "CIC HIGH recent (reconnu par son fichier DSP de $DSP octets)." "Newer CIC HIGH (told by its DSP file of $DSP bytes).";;
-    *)
-     FIRST=138
-     if [ "$HAVE" = 1 ]; then
-      res OK BUILD "La version du CIC ne se lit pas, ce qui est courant. CFW est deja installe sur ce CIC." "The build of the CIC cannot be read, which is common. CFW is already installed on this CIC."
-      return 0
-     fi
-     res DOUTE BUILD "La version du CIC ne se lit pas, ce qui est courant." "The build of the CIC cannot be read, which is common." \
-      "utiliser CFW 0.12.3 ou plus recent, qui gere ce cas. Sinon les applications peuvent manquer dans les menus." \
-      "use CFW 0.12.3 or newer, which handles this. Otherwise the apps can be missing in the menus.";;
-   esac;;
- esac
-}
-
 check_cfw() {
  trace "CFW"
  HAVE=0; CV=; AV=
@@ -264,7 +215,8 @@ check_ids() {
  KEEP=0
  [ -f "$CFW/menu/connector" ] && read KEEP < "$CFW/menu/connector"
  case "$KEEP" in ''|*[!0-9]*) KEEP=0;; esac
- "$V" connector $T.id auto "$FIRST" "$KEEP" 17 "$PLUG" "$HBUSER"/*/ro/Plugins > $T.ids 2>&1
+ # 138 : le premier numéro que CFW prend sur les CIC de 2009-2010, les seuls où il lui en faut.
+ "$V" connector $T.id auto 138 "$KEEP" 17 "$PLUG" "$HBUSER"/*/ro/Plugins > $T.ids 2>&1
  RC=$?
  OTHERS=; FULL=0
  while IFS= read -r LINE; do
@@ -275,8 +227,8 @@ check_ids() {
  if [ "$RC" != 0 ] && [ "$FULL" = 0 ]; then
   res DOUTE IDS "Les numeros des autres plugins n'ont pas pu etre lus." "The numbers of the other plugins could not be read."
  elif [ "$RC" != 0 ]; then
-  res NON IDS "Il n'y a pas 17 numeros de plugin libres a la suite pour CFW." "There are not 17 free plugin numbers in a row for CFW." \
-   "retirer un plugin, puis refaire la verification." "remove a plugin, then check again."
+  res DOUTE IDS "Il n'y a pas 17 numeros de plugin libres a la suite. Seuls les CIC de 2009-2010 (HmiMain B0909 a B1008) en ont besoin." "There are not 17 free plugin numbers in a row. Only CICs of 2009-2010 (HmiMain B0909 to B1008) need them." \
+   "verifier la version de HmiMain. Si elle est concernee, retirer un plugin et recommencer." "check the version of HmiMain. If it is one of these, remove a plugin and check again."
  else
   res OK IDS "Les autres plugins laissent assez de numeros libres pour CFW." "The other plugins leave enough free numbers for CFW."
  fi
@@ -310,8 +262,10 @@ report() {
  echo "$WFR"
  echo "DETAIL"
  echo "$FR"
- echo "NON CONTROLE PAR CETTE CLE"
+ echo "NON CONTROLE PAR CETTE CLE : A VERIFIER PAR L'UTILISATEUR"
  echo " - REMOTE_HMI doit etre sur aktiv : a verifier avec un logiciel de codage BMW."
+ echo " - La version de HmiMain, le programme d'affichage du CIC. Sur un CIC de 2009-2010 (B0909 a"
+ echo "   B1008), prendre CFW 0.12.3 ou plus recent."
  echo " - Le calculateur moteur, donc la liste des mesures disponibles."
  echo "Compatible veut dire que les conditions connues sont reunies, pas que tout est garanti."
  echo "Rien n'a ete installe ni modifie dans le CIC. Ce rapport ne contient ni VIN ni position GPS."
@@ -322,8 +276,10 @@ report() {
  echo "$WEN"
  echo "DETAILS"
  echo "$EN"
- echo "NOT CHECKED BY THIS STICK"
+ echo "NOT CHECKED BY THIS STICK: LEFT TO THE USER"
  echo " - REMOTE_HMI must be aktiv: check it with BMW coding software."
+ echo " - The version of HmiMain, the display program of the CIC. On a CIC of 2009-2010 (B0909 to"
+ echo "   B1008), take CFW 0.12.3 or newer."
  echo " - The engine ECU, and so the list of the measures you will get."
  echo "Compatible means that the known conditions are met, not that everything is guaranteed."
  echo "Nothing was installed or changed in the CIC. This report has no VIN and no GPS position."
@@ -340,7 +296,7 @@ save() {
 }
 
 main() {
- FIRST=0; FREE=; USED=; AV=; HAVE=0
+ FREE=; USED=; AV=; HAVE=0
  clean
  # Un essai coupé avant la fin a laissé sa trace : l'affichage n'est pas retenté s'il en est la cause.
  SKIP=0; LAST=
@@ -356,7 +312,6 @@ main() {
  splash_start
  prog "30 LECTURE DU CIC / READING THE CIC"
  check_cfw
- check_hmi
  prog "50 FLASH, DISQUE / FLASH, HARD DISK"
  check_flash
  check_hdd

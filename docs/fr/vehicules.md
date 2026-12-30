@@ -59,7 +59,8 @@ Il faut réunir ces trois points :
 1. un **CIC HIGH**. Sur une voiture d'origine, c'est la « Navigation Professional », option **609** dans un décodeur de VIN. L'option 609
    existe aussi avec le NBT, qui n'est pas compatible : regardez aussi la date de production ;
 2. **`REMOTE_HMI` actif** (voir l'[installation](installation.md)) ;
-3. **CFW 0.12.0**.
+3. **CFW 0.12.0**. Vérifiez aussi vous-même la version de `HmiMain`, le programme d'affichage du CIC : de B0909 à B1008 (2009-2010), prenez CFW 0.12.3 ou
+   plus récent.
 
 Périodes où BMW montait le CIC, d'après [BimmerTech](https://www.bimmer-tech.net/blog/item/54-bmw-cic-nbt-nbtevo). Ces dates sont
 indicatives et changent selon le pays :

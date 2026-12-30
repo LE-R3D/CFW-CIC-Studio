@@ -44,16 +44,19 @@ Sans rapport, il n'y a **pas de conclusion**, ni bonne ni mauvaise.
 
 | Point | Condition |
 |---|---|
-| Version du CIC | Connue de CFW. Souvent, elle ne se lit pas : la clé se sert alors d'autres indices, et le rapport le dit |
-| Flash | Le dossier des plugins BMW existe, avec 64 Kio libres. CFW refuse de s'installer en dessous |
+| Menus BMW et flash | Le dossier des plugins BMW existe, avec 64 Kio libres. CFW refuse de s'installer en dessous |
 | Disque dur | 4 Mio libres pour CFW, CIC Studio et leur copie provisoire |
 | Autres plugins | Il reste assez de numéros libres pour CFW |
 | Affichage | Un vrai essai par-dessus l'écran BMW, en 1280 × 480 ou 800 × 480 |
 | Déjà installé | Les versions de CFW et de CIC Studio, s'ils sont là |
 
-Elle ne contrôle **pas** :
+## Ce que vous devez vérifier vous-même
+
+La clé ne contrôle **pas** ces trois points, et le rapport le rappelle :
 
 - **`REMOTE_HMI`** : vérifiez-le avec un logiciel de codage ([installation](installation.md)) ;
+- **`HmiMain`**, le programme d'affichage du CIC : c'est à vous de vérifier sa version. Sur un CIC de 2009-2010 (versions B0909 à B1008), prenez
+  CFW 0.12.3 ou plus récent, sinon les applications peuvent manquer dans les menus ;
 - **le moteur**, donc la liste des mesures disponibles. Voyez les [véhicules](vehicules.md).
 
 ## Pourquoi elle est sans danger pour vos réglages

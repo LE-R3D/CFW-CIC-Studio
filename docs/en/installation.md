@@ -36,6 +36,8 @@ nothing.
 | **NOT COMPATIBLE AS IT IS** | Do not install. Fix what the report names, then check again |
 | No restart or no report | [No conclusion](check-stick.md#if-the-cic-does-not-restart): do not install yet |
 
+The stick checks neither `REMOTE_HMI`, nor the version of `HmiMain`, nor the engine: [that is up to you](check-stick.md#what-you-have-to-check-yourself).
+
 Keep this report: you are asked for it if you open an **Issue** about the car or the installation.
 
 ## 3. Enable `REMOTE_HMI`

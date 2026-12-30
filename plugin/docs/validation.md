@@ -2,7 +2,7 @@
 
 ## CFW-CIC-USB-CHECK 1.2 · 2026-12-30
 
-Not tried in a car. The figures of the report of 1.1 from the 535d, without a visible HmiMain or a log, now give "compatible"
+Not tried in a car. The figures of the report of 1.1 from the 535d, without a log and with HmiMain no longer looked at, now give "compatible"
 (`test_535d`). All the tests pass with pdksh 5.2.14.
 
 ## Check stick 1.1 · 2026-12-30

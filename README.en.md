@@ -52,6 +52,7 @@ The emblems shown are original drawings made for this project.
 ## What you need
 
 - A **CIC HIGH** with `REMOTE_HMI` enabled.
+- The version of `HmiMain`, the display program of the CIC, **checked by yourself**: the stick does not read it. [Why](docs/en/check-stick.md#what-you-have-to-check-yourself)
 - **[CFW](https://github.com/josemalm32/cic-plugin-framework) 0.12.0** by josemalm32, installed first. It is not supplied here.
 - A check with the **[check stick](docs/en/check-stick.md)**, before installing anything.
 - A FAT32 USB stick.

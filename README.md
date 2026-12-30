@@ -65,6 +65,7 @@ L'historique complet des versions est dans [`plugin/docs/CHANGELOG.md`](plugin/d
 
 - Un contrôle avec la **[clé de vérification](docs/fr/cle-verification.md)**, avant toute installation.
 - Un **CIC HIGH** avec `REMOTE_HMI` actif.
+- La version de `HmiMain`, le programme d'affichage du CIC, **vérifiée par vous-même** : la clé ne la lit pas. [Pourquoi](docs/fr/cle-verification.md#ce-que-vous-devez-vérifier-vous-même)
 - **[CFW](https://github.com/josemalm32/cic-plugin-framework) 0.12.0** de josemalm32, à installer d'abord. Il n'est pas fourni ici.
 - Une clé USB en FAT32.
 

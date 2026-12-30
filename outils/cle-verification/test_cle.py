@@ -14,7 +14,6 @@ KSH = os.environ.get('KSH') or shutil.which('mksh') or shutil.which('ksh') or sh
 OUTIL = r'''#!/bin/sh
 case "$1" in
  verify) [ -f "$BENCH/verify_bad" ] && case "$3" in */RAPPORT-*) exit 1;; esac; cmp -s "$2" "$3";;
- hmibuild) read B < "$2"; case "$B" in B*) echo "${B%% *}";; *) echo illisible >&2; exit 1;; esac;;
  connector) [ -f "$BENCH/ids" ] && while read L; do echo "$L"; done < "$BENCH/ids"
   echo 0 > "$2"; [ ! -f "$BENCH/ids_full" ];;
  sysreboot) echo reboot >> "$BENCH/reboots"; [ ! -f "$BENCH/reboot_fail" ];;
@@ -55,10 +54,8 @@ class Cle(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.t, True)
         self.usb, self.cic, self.bench, self.ram = (self.t / n for n in ('usb', 'cic', 'bench', 'ram'))
         for d in (self.usb / 'VERIFICATION', self.bench / 'bin', self.ram, self.cic / 'hbuser',
-                  self.cic / 'EFS_RO/Hmi/data/ro/Plugins/CarPlay', self.cic / 'EFS_RO/DSP/DM642', self.cic / 'hbdebug'):
+                  self.cic / 'EFS_RO/Hmi/data/ro/Plugins/CarPlay', self.cic / 'hbdebug'):
             d.mkdir(parents=True)
-        (self.cic / 'EFS_RO/DSP/DM642/dvd_dm642.bin').write_bytes(b'0' * 2363004)
-        (self.cic / 'HmiMain').write_text('illisible\n')
         pay = self.usb / 'VERIFICATION'
         (self.bench / 'imite').write_text(OUTIL)
         (self.bench / 'imite').chmod(0o755)
@@ -71,7 +68,7 @@ class Cle(unittest.TestCase):
         text = construire.script().decode()
         for old, new in (('PATH=/bin:', f'PATH={self.bench}/bin:/bin:'), ('EFS=/mnt/EFS_RO\n', f'EFS={self.cic}/EFS_RO\n'),
                          ('HDD=/mnt/hbdebug\n', f'HDD={self.cic}/hbdebug\n'), ('HBUSER=/mnt/hbuser\n', f'HBUSER={self.cic}/hbuser\n'),
-                         ('HMI=/usr/Hmi/bin/HmiMain\n', f'HMI={self.cic}/HmiMain\n'), ('T=/tmp/cicverif\n', f'T={self.ram}/cv\n')):
+                         ('T=/tmp/cicverif\n', f'T={self.ram}/cv\n')):
             self.assertEqual(text.count(old), 1, old)
             text = text.replace(old, new)
         text = re.sub(r'\nUSBS="[^"]*"', '\nUSBS=""', text)
@@ -141,8 +138,6 @@ class Cle(unittest.TestCase):
         for name, prepare, env, attendu in (
             ('flash', lambda: 0, {'FLASH': '63'}, 'Flash : 63 Kio libres seulement'),
             ('disque', lambda: 0, {'DISQUE': '4095'}, 'Disque dur : 4095 Kio libres seulement'),
-            ('ids', lambda: (self.bench / 'ids_full').write_text('') or (self.bench / 'ids').write_text('CONNECTOR_NO_FREE_RANGE\n'), {},
-             'pas 17 numeros'),
             ('plugins', lambda: shutil.rmtree(self.cic / 'EFS_RO/Hmi'), {}, 'dossier des plugins BMW'),
             ('hdd', lambda: shutil.rmtree(self.cic / 'hbdebug'), {}, "s'installe n'existe pas"),
         ):
@@ -160,9 +155,7 @@ class Cle(unittest.TestCase):
         for name, prepare, attendu in (
             ('ecran', lambda: (self.bench / 'ecran_ko').write_text(''), "L'essai d'affichage"),
             ('df', lambda: (self.bench / 'df_ko').write_text(''), 'flash : illisible'),
-            ('version', lambda: (self.cic / 'EFS_RO/DSP/DM642/dvd_dm642.bin').unlink(), 'CFW 0.12.3'),
-            ('sans HmiMain', lambda: ((self.cic / 'HmiMain').unlink(), (self.cic / 'EFS_RO/DSP/DM642/dvd_dm642.bin').unlink()), 'ne se lit pas'),
-            ('ancien', lambda: (self.cic / 'HmiMain').write_text('B0808-500-0920E Build x\n'), 'plus ancienne'),
+            ('ids', lambda: ((self.bench / 'ids_full').write_text(''), (self.bench / 'ids').write_text('CONNECTOR_NO_FREE_RANGE\n')), 'pas 17 numeros'),
             ('coupe', lambda: (self.usb / 'VERIFICATION/EN-COURS.TXT').write_text('DEBUT\nECRAN\n'), 'Affichage non essaye'),
         ):
             with self.subTest(name):
@@ -174,16 +167,6 @@ class Cle(unittest.TestCase):
                 self.assertIn('RESULTAT : A CONFIRMER', tete)
                 self.assertIn(attendu, tete)
 
-    def test_versions(self):
-        for build in ('B0909-500-0920E', 'B1112-500-1130E'):
-            with self.subTest(build):
-                self.doCleanups()
-                self.setUp()
-                (self.cic / 'HmiMain').write_text(build + ' Build x\n')
-                self.lance()
-                self.assertIn('RESULTAT : COMPATIBLE', self.rapport())
-                self.assertIn(f'version {build}', self.rapport())
-
     def test_deja_installe(self):
         self.cfw()
         self.lance(FLASH='10', DISQUE='100')
@@ -194,10 +177,8 @@ class Cle(unittest.TestCase):
         self.assertNotIn("mettre CFW a jour d'abord", r)
 
     def test_535d(self):
-        # Rapport de la 535d F11 du 2026-12-30 : pas de HmiMain visible, pas de journal, et CFW 0.12.0 qui marche.
+        # Rapport de la 535d F11 du 2026-12-30 : pas de journal, et CFW 0.12.0 qui marche.
         self.cfw()
-        (self.cic / 'HmiMain').unlink()
-        (self.cic / 'EFS_RO/DSP/DM642/dvd_dm642.bin').unlink()
         (self.cic / 'hbdebug/cicfw/logs/framework.log').unlink()
         (self.cic / 'hbdebug/cicfw/runtime.so').write_bytes(b'0' * 64316)
         (self.bench / 'ids').write_text('PLUGIN_ID 5 PIM\nPLUGIN_ID 124 A4AApp\nPLUGIN_ID 0 AAP\nPLUGIN_ID 0 CAP\n')
@@ -205,7 +186,7 @@ class Cle(unittest.TestCase):
         r = self.rapport()
         self.assertIn('RESULTAT : COMPATIBLE\n', r)
         self.assertIn('CFW est deja installe (version 0.12.0)', r)
-        self.assertIn('HmiMain non visible', r)
+        self.assertIn("A VERIFIER PAR L'UTILISATEUR", r)
         self.assertEqual(self.lignes('reboots'), ['reboot'])
 
     def test_cfw_ancien(self):
@@ -276,7 +257,8 @@ class Cle(unittest.TestCase):
         for cible in re.findall(r'(?<![<0-9&])[0-9]?>>?\s*([^\s;)]+)', text):
             self.assertRegex(cible.strip('"'), r'^(/dev/null|&[12]|\$(T\.|PROG|TRACE|SERR|JOURNAL))', cible)
         for ligne in re.findall(r'\b(?:cp|mv|rm|chmod)\b[^;&|]*', text):
-            self.assertFalse(re.search(r'\$(EFS|HDD|HBUSER|HMI|PLUG|CFW)\b|/mnt', ligne), ligne)
+            self.assertFalse(re.search(r'\$(EFS|HDD|HBUSER|PLUG|CFW)\b|/mnt', ligne), ligne)
+        self.assertNotIn('/usr/Hmi', text)  # HmiMain est à vérifier par l'utilisateur
         # L'écran de CFW coupe après 63 signes.
         for ligne in re.findall(r'(?:prog|stop \d+) "(?:\d+ )?([^"]*)"', text):
             ligne = ligne.replace('$SCR', 'NON COMPATIBLE / NOT COMPATIBLE').replace('$NNN', '001').replace('$MAX', '20')

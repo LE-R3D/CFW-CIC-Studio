@@ -43,16 +43,19 @@ Without a report there is **no conclusion**, good or bad.
 
 | Point | Condition |
 |---|---|
-| Build of the CIC | Known to CFW. Often it cannot be read: the stick then uses other signs, and the report says so |
-| Flash | The BMW plugin folder exists, with 64 KiB free. CFW refuses to install below that |
+| BMW menus and flash | The BMW plugin folder exists, with 64 KiB free. CFW refuses to install below that |
 | Hard disk | 4 MiB free for CFW, CIC Studio and their temporary copy |
 | Other plugins | Enough free numbers are left for CFW |
 | Display | A real test of drawing over the BMW screen, at 1280 × 480 or 800 × 480 |
 | Already installed | The versions of CFW and CIC Studio, if they are there |
 
-It does **not** check:
+## What you have to check yourself
+
+The stick does **not** check these three points, and the report says so:
 
 - **`REMOTE_HMI`**: check it with coding software ([installation](installation.md));
+- **`HmiMain`**, the display program of the CIC: checking its version is up to you. On a CIC of 2009-2010 (versions B0909 to B1008), take
+  CFW 0.12.3 or newer, otherwise the apps can be missing in the menus;
 - **the engine**, and so the list of the measures you will get. See the [vehicles](vehicles.md).
 
 ## Why your settings are safe

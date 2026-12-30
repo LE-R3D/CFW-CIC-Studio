@@ -20,7 +20,7 @@ Le CIC ne redemarre pas ?
    JOURNAL.TXT absent : le CIC n'a pas lance la cle. copie_scr.sh doit etre a la racine et non dans un dossier,
    la cle en FAT32, et inseree quand le CIC est deja demarre.
 
-La cle ne controle ni REMOTE_HMI ni le moteur. "Compatible" veut dire que les conditions connues sont
+La cle ne controle ni REMOTE_HMI, ni la version de HmiMain, ni le moteur : c'est a vous de le faire. "Compatible" veut dire que les conditions connues sont
 reunies, pas que tout est garanti. Le rapport ne contient ni VIN ni position GPS.
 Vous utilisez cette cle sous votre seule responsabilite.
 
@@ -47,7 +47,7 @@ The CIC does not restart?
    No JOURNAL.TXT: the CIC did not start the stick. copie_scr.sh must be at the root and not in a folder, the
    stick FAT32, and inserted when the CIC has already started.
 
-The stick checks neither REMOTE_HMI nor the engine. "Compatible" means that the known conditions are met, not
+The stick checks neither REMOTE_HMI, nor the version of HmiMain, nor the engine: that is up to you. "Compatible" means that the known conditions are met, not
 that everything is guaranteed. The report has no VIN and no GPS position.
 You use this stick at your own risk.
 
