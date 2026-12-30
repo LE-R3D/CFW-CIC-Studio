@@ -121,7 +121,7 @@ CFW chose its slower way of sending (`overlay path: GF blit`) in 7 of 20 opening
 ## CIC Studio S2 0.9.16 · 2026-12-30
 
 Host, SH4 build and browser, with simulated data. It ran in the car for ten minutes without an error in its
-log; the size of the curves was confirmed there later, with 0.9.20. The owner
+log; the size of the curves was confirmed there later. The owner
 drove with 0.9.15 and confirmed: the pages kept, the return to the same page with quick values from the multimedia and navigation screens, the
 DSC states ON, DTC and OFF, the rev bar before the red zone, the gap in the charts, the cameras and PDC. Not confirmed yet: the switch from
 Android Auto, and the log on a stick.
