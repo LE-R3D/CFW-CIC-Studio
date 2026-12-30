@@ -1680,7 +1680,8 @@ const shapes=new Map(),drawn=new Map(),ZWJ='\u200d';
   if(base!==last)shapes.set(base,[]);last=base;const list=shapes.get(base),n=list.push(s)-1;
   drawn.set(s,(n===1||n===3?ZWJ:'')+base+(n>1?ZWJ:''))}};
  joined(0xfb56,0xfb59);joined(0xfb7a,0xfb7d);joined(0xfb8a,0xfb8b);joined(0xfb8e,0xfb95);joined(0xfbfc,0xfbff);joined(0xfe80,0xfefc)}
-const right=c=>/[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(c),strong=c=>/[\p{L}\p{N}]/u.test(c);
+/* Les chiffres arabes et persans se lisent de gauche à droite, comme 105. */
+const right=c=>!/[\u0660-\u0669\u06f0-\u06f9]/.test(c)&&/[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(c),strong=c=>/[\p{L}\p{N}]/u.test(c);
 function link(s){
  const letters=[...s.replace(/[\u064b-\u065f\u0670]/g,'')],out=[];
  for(let i=0;i<letters.length;i++){const two=letters[i]+(letters[i+1]??'');if(letters[i]==='ل'&&shapes.has(two)){out.push(two);i++}else out.push(letters[i])}

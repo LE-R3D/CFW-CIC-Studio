@@ -7,6 +7,7 @@
 
 - **Editor: the export is for one app.** Exporter USB asks whether it is for CIC Studio or Live Monitor and writes only that folder; before, it
   always wrote a `screens.txt` for both. Choosing the folder of the other app on the stick is refused.
+- **Editor: Arabic and Persian digits** in names are no longer reversed (٢٤ was drawn as ٤٢).
 
 ## 0.9.14 · experimental
 
