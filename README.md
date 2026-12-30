@@ -21,7 +21,7 @@ voiture avec les valeurs du moteur en direct.
 | Guide | Vous y trouverez |
 |---|---|
 | [Véhicules testés et compatibles](docs/fr/vehicules.md) | La voiture d'essai, et comment vérifier la vôtre |
-| [Clé de vérification](docs/fr/cle-verification.md) | Une clé USB qui contrôle la compatibilité du CIC sans rien installer |
+| [CFW-CIC-USB-CHECK, la clé de vérification](docs/fr/cle-verification.md) | Une clé USB qui contrôle la compatibilité du CIC sans rien installer |
 | [Installation](docs/fr/installation.md) | Toutes les étapes, les réglages et les problèmes courants |
 | [Guide de l'éditeur HTML](docs/fr/editeur.md) | Chaque fonction, avec des captures |
 | [Russe, arabe, chinois, japonais](docs/fr/polices.md) | Comment ces écritures arrivent sur le CIC, et leurs limites |
@@ -72,7 +72,7 @@ Le module **lit** les calculateurs. Il n'écrit, ne code et n'efface rien dans l
 
 ## En bref
 
-1. **Vérifiez d'abord votre voiture** avec `CIC-Studio-verification-<version>.zip`, sur une clé USB vide. Elle n'installe rien et écrit un rapport : continuez
+1. **Vérifiez d'abord votre voiture** avec `CFW-CIC-USB-CHECK-<version>.zip`, sur une clé USB vide. Elle n'installe rien et écrit un rapport : continuez
    s'il répond « compatible ». [Clé de vérification](docs/fr/cle-verification.md)
 2. Activez `REMOTE_HMI`, installez CFW, puis `CIC-Studio-<version>.zip` depuis une clé USB. [Étapes détaillées](docs/fr/installation.md)
 3. Dessinez vos pages dans `CIC-Studio-<version>.html`, puis **Exporter USB**. [Guide de l'éditeur](docs/fr/editeur.md)

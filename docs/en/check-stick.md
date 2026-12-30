@@ -1,18 +1,17 @@
-# Check stick
+# CFW-CIC-USB-CHECK, the check stick
 
 [Français](../fr/cle-verification.md) · [Back to the start page](../../README.en.md)
 
-This USB stick tells whether **CFW** and **CIC Studio** can be installed in your car, **without installing anything**.
+**CFW-CIC-USB-CHECK** is a USB stick that tells whether **CFW** and **CIC Studio** can be installed in your car, **without installing anything**.
 
-> **Not confirmed in a car yet.** Version 1.0 did not start in the test car: take **1.1** or newer. That one passed tests on a computer, with an
-> imitated CIC. You use it at your own risk: read the
-> [disclaimer](disclaimer.md).
+> **Tried in one car only**, a 535d F11 where CFW already worked: the check ran and the report was written. Take version **1.2** or newer: 1.0 did not
+> start, and 1.1 wrongly said "not compatible" in that car. You use the stick at your own risk: read the [disclaimer](disclaimer.md).
 
 ## Using it
 
 1. Take an **empty** stick, **FAT32**. Do not mix it with the installation stick of CFW or Android Auto: they use the same file name,
    `copie_scr.sh`.
-2. Extract **all** of `CIC-Studio-verification-<version>.zip` to the root: `copie_scr.sh`, `LISEZMOI.txt` and the `VERIFICATION/` folder. The ZIP
+2. Extract **all** of `CFW-CIC-USB-CHECK-<version>.zip` to the root: `copie_scr.sh`, `LISEZMOI.txt` and the `VERIFICATION/` folder. The ZIP
    is on the **Releases** page, or with the author while that page is empty.
 3. Car standing still, ignition on, CIC fully started and showing a BMW menu: insert the stick.
 4. A "CIC PLUGIN FRAMEWORK" screen appears. It is the display test: CFW is not being installed.
@@ -44,7 +43,7 @@ Without a report there is **no conclusion**, good or bad.
 
 | Point | Condition |
 |---|---|
-| Head unit | The display program of a CIC HIGH is there, and CFW knows its build |
+| Build of the CIC | Known to CFW. Often it cannot be read: the stick then uses other signs, and the report says so |
 | Flash | The BMW plugin folder exists, with 64 KiB free. CFW refuses to install below that |
 | Hard disk | 4 MiB free for CFW, CIC Studio and their temporary copy |
 | Other plugins | Enough free numbers are left for CFW |

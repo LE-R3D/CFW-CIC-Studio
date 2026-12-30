@@ -143,7 +143,6 @@ class Cle(unittest.TestCase):
             ('disque', lambda: 0, {'DISQUE': '4095'}, 'Disque dur : 4095 Kio libres seulement'),
             ('ids', lambda: (self.bench / 'ids_full').write_text('') or (self.bench / 'ids').write_text('CONNECTOR_NO_FREE_RANGE\n'), {},
              'pas 17 numeros'),
-            ('hmi', lambda: (self.cic / 'HmiMain').unlink(), {}, 'HmiMain'),
             ('plugins', lambda: shutil.rmtree(self.cic / 'EFS_RO/Hmi'), {}, 'dossier des plugins BMW'),
             ('hdd', lambda: shutil.rmtree(self.cic / 'hbdebug'), {}, "s'installe n'existe pas"),
         ):
@@ -162,6 +161,7 @@ class Cle(unittest.TestCase):
             ('ecran', lambda: (self.bench / 'ecran_ko').write_text(''), "L'essai d'affichage"),
             ('df', lambda: (self.bench / 'df_ko').write_text(''), 'flash : illisible'),
             ('version', lambda: (self.cic / 'EFS_RO/DSP/DM642/dvd_dm642.bin').unlink(), 'CFW 0.12.3'),
+            ('sans HmiMain', lambda: ((self.cic / 'HmiMain').unlink(), (self.cic / 'EFS_RO/DSP/DM642/dvd_dm642.bin').unlink()), 'ne se lit pas'),
             ('ancien', lambda: (self.cic / 'HmiMain').write_text('B0808-500-0920E Build x\n'), 'plus ancienne'),
             ('coupe', lambda: (self.usb / 'VERIFICATION/EN-COURS.TXT').write_text('DEBUT\nECRAN\n'), 'Affichage non essaye'),
         ):
@@ -189,9 +189,24 @@ class Cle(unittest.TestCase):
         self.lance(FLASH='10', DISQUE='100')
         r = self.rapport()
         self.assertIn('RESULTAT : A CONFIRMER', r)
-        self.assertIn('version 0.12.0 d', r)
+        self.assertIn('(version 0.12.0)', r)
         self.assertIn('CIC Studio est deja installe (version 0.9.20)', r)
         self.assertNotIn("mettre CFW a jour d'abord", r)
+
+    def test_535d(self):
+        # Rapport de la 535d F11 du 2026-12-30 : pas de HmiMain visible, pas de journal, et CFW 0.12.0 qui marche.
+        self.cfw()
+        (self.cic / 'HmiMain').unlink()
+        (self.cic / 'EFS_RO/DSP/DM642/dvd_dm642.bin').unlink()
+        (self.cic / 'hbdebug/cicfw/logs/framework.log').unlink()
+        (self.cic / 'hbdebug/cicfw/runtime.so').write_bytes(b'0' * 64316)
+        (self.bench / 'ids').write_text('PLUGIN_ID 5 PIM\nPLUGIN_ID 124 A4AApp\nPLUGIN_ID 0 AAP\nPLUGIN_ID 0 CAP\n')
+        self.lance(FLASH='303', DISQUE='128224')
+        r = self.rapport()
+        self.assertIn('RESULTAT : COMPATIBLE\n', r)
+        self.assertIn('CFW est deja installe (version 0.12.0)', r)
+        self.assertIn('HmiMain non visible', r)
+        self.assertEqual(self.lignes('reboots'), ['reboot'])
 
     def test_cfw_ancien(self):
         self.cfw('0.11.6', None)

@@ -1,5 +1,12 @@
 # Changelog
 
+## CFW-CIC-USB-CHECK 1.2 · experimental
+
+- The check stick is now called CFW-CIC-USB-CHECK, also the ZIP.
+- Fixed: 1.1 said "not compatible" in the test car, where CFW works. It took the missing file `/usr/Hmi/bin/HmiMain` as proof that the head unit is not
+  a CIC HIGH, but a script cannot see that file in every CIC. The folder of the BMW plugins decides now, and the build is told by other signs.
+- The version of CFW is also found when its log is not there, and the report has no empty line where the CIC gives no date.
+
 ## Check stick 1.1 · experimental
 
 - Fixed: 1.0 did nothing in the car, without a trace on the stick. Its script had a function called `stop`, which the ksh of the CIC (pdksh) refuses

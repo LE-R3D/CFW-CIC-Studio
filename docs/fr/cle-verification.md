@@ -1,18 +1,18 @@
-# Clé de vérification
+# CFW-CIC-USB-CHECK, la clé de vérification
 
 [English](../en/check-stick.md) · [Retour à l'accueil](../../README.md)
 
-Cette clé USB dit si **CFW** et **CIC Studio** peuvent s'installer dans votre voiture, **sans rien installer**.
+**CFW-CIC-USB-CHECK** est une clé USB qui dit si **CFW** et **CIC Studio** peuvent s'installer dans votre voiture, **sans rien installer**.
 
-> **Pas encore confirmée dans une voiture.** La version 1.0 n'a pas démarré dans la voiture d'essai : prenez la **1.1** ou plus récente. Celle-ci
-> a passé des tests sur ordinateur, avec un CIC imité. Vous l'utilisez sous votre seule
+> **Essayée dans une seule voiture**, une 535d F11 où CFW fonctionnait déjà : le contrôle s'est fait et le rapport a été écrit. Prenez la version **1.2** ou
+> plus récente : la 1.0 ne démarrait pas, et la 1.1 disait à tort « incompatible » sur cette voiture. La clé s'utilise sous votre seule
 > responsabilité : lisez l'[avertissement](avertissement.md).
 
 ## L'utiliser
 
 1. Prenez une clé en **FAT32**, **vide**. Ne la mélangez pas avec la clé d'installation de CFW ou d'Android Auto : elles utilisent le même
    fichier `copie_scr.sh`.
-2. Extrayez **tout** `CIC-Studio-verification-<version>.zip` à la racine : `copie_scr.sh`, `LISEZMOI.txt` et le dossier `VERIFICATION/`. Le
+2. Extrayez **tout** `CFW-CIC-USB-CHECK-<version>.zip` à la racine : `copie_scr.sh`, `LISEZMOI.txt` et le dossier `VERIFICATION/`. Le
    ZIP est sur la page **Releases**, ou auprès de l'auteur tant que cette page est vide.
 3. Voiture à l'arrêt, contact mis, CIC complètement démarré et sur un menu BMW : insérez la clé.
 4. Un écran « CIC PLUGIN FRAMEWORK » s'affiche. C'est l'essai d'affichage : CFW ne s'installe pas.
@@ -44,7 +44,7 @@ Sans rapport, il n'y a **pas de conclusion**, ni bonne ni mauvaise.
 
 | Point | Condition |
 |---|---|
-| Autoradio | Le programme d'affichage du CIC HIGH est là, et sa version est connue de CFW |
+| Version du CIC | Connue de CFW. Souvent, elle ne se lit pas : la clé se sert alors d'autres indices, et le rapport le dit |
 | Flash | Le dossier des plugins BMW existe, avec 64 Kio libres. CFW refuse de s'installer en dessous |
 | Disque dur | 4 Mio libres pour CFW, CIC Studio et leur copie provisoire |
 | Autres plugins | Il reste assez de numéros libres pour CFW |

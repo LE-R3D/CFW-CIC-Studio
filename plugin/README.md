@@ -5,7 +5,7 @@ official release of that project. PolyForm Noncommercial license, see `LICENSE.m
 
 - **Its own app**: `cic-studio-s2`, version 0.9.20. It is installed next to the official Live Monitor and replaces nothing.
   Screens and logs go in `CFW_DATA/cic-studio-s2/` on the stick.
-- **Before installing**: check the car with the [check stick](../docs/en/check-stick.md), which installs nothing.
+- **Before installing**: check the car with the [CFW-CIC-USB-CHECK stick](../docs/en/check-stick.md), which installs nothing.
 - **CFW 0.12.0**, isolated app, framework ABI 7, pinned SDK.
 - S1 styles, compact logos and eight panels: Sport, xDrive, temperatures, turbo, timing, shortcuts, DPF and injection.
 - **Themes** Carbone, Horizon and Nuit for all the pages, and a night mode in Settings.

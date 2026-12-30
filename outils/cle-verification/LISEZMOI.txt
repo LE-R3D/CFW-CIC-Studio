@@ -1,4 +1,4 @@
-CLE DE VERIFICATION POUR CFW ET CIC STUDIO, version @VERSION@
+CFW-CIC-USB-CHECK : CLE DE VERIFICATION POUR CFW ET CIC STUDIO, version @VERSION@
 (English below)
 
 Elle dit si CFW et CIC Studio peuvent s'installer dans votre voiture. Elle n'installe rien : elle lit
@@ -26,7 +26,7 @@ Vous utilisez cette cle sous votre seule responsabilite.
 
 ----------------------------------------------------------------------------------------------------
 
-CHECK STICK FOR CFW AND CIC STUDIO, version @VERSION@
+CFW-CIC-USB-CHECK: CHECK STICK FOR CFW AND CIC STUDIO, version @VERSION@
 
 It tells whether CFW and CIC Studio can be installed in your car. It installs nothing: it reads the CIC
 and only writes to the stick.

@@ -1,8 +1,16 @@
 # Validation status
 
+## CFW-CIC-USB-CHECK 1.2 · 2026-12-30
+
+Not tried in a car. The figures of the report of 1.1 from the 535d, without a visible HmiMain or a log, now give "compatible"
+(`test_535d`). All the tests pass with pdksh 5.2.14.
+
 ## Check stick 1.1 · 2026-12-30
 
-Not tried in a car. The tests of 1.0 pass again, now with pdksh 5.2.14, and also with `mksh`. pdksh turns 1.0 down with `syntax error: '(' unexpected`
+**In the car (535d F11, CFW and CIC Studio 0.9.20 installed)**, from its report: the script ran to the end, the test of the display worked at
+1280 × 480, 303 KiB were free in the flash and 128224 KiB on the hard disk, and the report was written and read back. Its answer, "not compatible", was wrong: corrected in 1.2.
+
+On a computer, the tests of 1.0 pass again, now with pdksh 5.2.14, and also with `mksh`. pdksh turns 1.0 down with `syntax error: '(' unexpected`
 and accepts the installer of CFW, as in the car. A script with an error in it leaves the error in `JOURNAL.TXT`.
 
 ## Check stick 1.0 · 2026-12-30

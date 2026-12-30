@@ -1,5 +1,5 @@
 #!/bin/ksh
-# Clé de vérification pour CFW et CIC Studio. Le CIC lance ce fichier, codé, quand la clé est
+# CFW-CIC-USB-CHECK : clé de vérification pour CFW et CIC Studio. Le CIC lance ce fichier, codé, quand la clé est
 # insérée et que le CIC a fini de démarrer.
 #
 # Il LIT le CIC et n'écrit que dans /tmp (mémoire vive) et sur la clé. Rien n'est installé : ni
@@ -83,6 +83,12 @@ free_kb() {
  done < $T.df
  raw "df $1 free=${FREE:-?} used=${USED:-?}"
 }
+# size_of FICHIER : SIZE en octets, vide si illisible
+size_of() {
+ SIZE=
+ set -- $(ls -l "$1" 2>/dev/null)
+ case "$5" in *[!0-9]*|"") ;; *) SIZE=$5;; esac
+}
 splash_end() {
  [ -n "$SPLPID" ] || return 0
  N=0
@@ -131,12 +137,10 @@ splash_start() {
 
 check_hmi() {
  trace "HMI"
- if [ ! -f "$HMI" ]; then
-  res NON HMI "Le programme d'affichage du CIC HIGH (HmiMain) n'est pas la." "The display program of a CIC HIGH (HmiMain) is not there." \
-   "aucun : CFW ne connait pas cet autoradio." "nothing: CFW does not know this head unit."
-  return 0
- fi
- BUILD=$("$V" hmibuild "$HMI" 2>/dev/null)
+ # HmiMain n'est pas toujours visible : absent de la 535d d'essai (2026-12-30), où CFW fonctionne. Son absence
+ # ne prouve donc rien ; c'est le dossier des plugins qui dit si CFW peut s'ajouter.
+ BUILD=
+ if [ -f "$HMI" ]; then BUILD=$("$V" hmibuild "$HMI" 2>/dev/null); else raw "HmiMain non visible: $HMI"; fi
  SRC=fichier
  case "$BUILD" in
   B[01][0-9][0-9][0-9]-*) ;;
@@ -150,8 +154,7 @@ check_hmi() {
  DSP=
  F="$EFS/DSP/DM642/dvd_dm642.bin"
  if [ -f "$F" ]; then
-  set -- $(ls -l "$F" 2>/dev/null)
-  case "$5" in *[!0-9]*|"") ;; *) DSP=$5;; esac
+  size_of "$F"; DSP=$SIZE
  fi
  raw "build=${BUILD:-?} source=${SRC:-aucune} dsp=${DSP:-?}"
  CODES="$CODES build=${BUILD:-?} dsp=${DSP:-?}"
@@ -169,7 +172,11 @@ check_hmi() {
      res OK BUILD "CIC HIGH recent (reconnu par son fichier DSP de $DSP octets)." "Newer CIC HIGH (told by its DSP file of $DSP bytes).";;
     *)
      FIRST=138
-     res DOUTE BUILD "CIC HIGH, mais sa version ne se lit pas." "CIC HIGH, but its build cannot be read." \
+     if [ "$HAVE" = 1 ]; then
+      res OK BUILD "La version du CIC ne se lit pas, ce qui est courant. CFW est deja installe sur ce CIC." "The build of the CIC cannot be read, which is common. CFW is already installed on this CIC."
+      return 0
+     fi
+     res DOUTE BUILD "La version du CIC ne se lit pas, ce qui est courant." "The build of the CIC cannot be read, which is common." \
       "utiliser CFW 0.12.3 ou plus recent, qui gere ce cas. Sinon les applications peuvent manquer dans les menus." \
       "use CFW 0.12.3 or newer, which handles this. Otherwise the apps can be missing in the menus.";;
    esac;;
@@ -188,7 +195,10 @@ check_cfw() {
     case "$LINE" in *"attach"*"CFW "[0-9]*) CV=${LINE##*CFW }; CV=${CV%%[!0-9.]*};; esac
    done < "$CFW/logs/framework.log"
   fi
-  if [ -n "$CV" ]; then say "[INFO]  CFW est deja installe (version $CV d'apres son journal)." "[INFO]  CFW is already installed (version $CV, from its log)."
+  size_of "$CFW/runtime.so"
+  raw "runtime.so=${SIZE:-?}"
+  if [ -z "$CV" ] && [ "$SIZE" = 64316 ]; then CV=0.12.0; fi   # journal absent : la taille de cette version
+  if [ -n "$CV" ]; then say "[INFO]  CFW est deja installe (version $CV)." "[INFO]  CFW is already installed (version $CV)."
   else say "[INFO]  CFW est deja installe." "[INFO]  CFW is already installed."; fi
   case "$CV" in
    0.[0-9]|0.[0-9].*|0.1[01]|0.1[01].*) say "        CIC Studio demande CFW 0.12.0 ou plus recent : mettre CFW a jour d'abord." "        CIC Studio asks for CFW 0.12.0 or newer: update CFW first.";;
@@ -290,9 +300,9 @@ check_screen() {
 }
 
 report() {
- echo "VERIFICATION CFW ET CIC STUDIO / CFW AND CIC STUDIO CHECK"
+ echo "CFW-CIC-USB-CHECK : VERIFICATION POUR CFW ET CIC STUDIO / CHECK FOR CFW AND CIC STUDIO"
  echo "Cle / stick $VERSION - rapport / report $NNN"
- echo "$DAY"
+ [ -n "$DAY" ] && echo "$DAY"
  echo ""
  echo "================ FRANCAIS ================"
  echo ""
@@ -345,9 +355,9 @@ main() {
  [ -n "$LAST" ] && raw "controle precedent interrompu apres: $LAST"
  splash_start
  prog "30 LECTURE DU CIC / READING THE CIC"
+ check_cfw
  check_hmi
  prog "50 FLASH, DISQUE / FLASH, HARD DISK"
- check_cfw
  check_flash
  check_hdd
  prog "70 PLUGINS"

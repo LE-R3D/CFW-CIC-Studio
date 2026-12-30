@@ -25,7 +25,7 @@ Un dépôt est un dossier en ligne qui garde toutes les versions de tous ses fic
 ## Le chemin d'un problème
 
 1. Un utilisateur remplit le formulaire dans **Issues**. Si le problème vient de la voiture ou de l'installation, il y joint le rapport de la
-   [clé de vérification](fr/cle-verification.md).
+   [clé de vérification CFW-CIC-USB-CHECK](fr/cle-verification.md).
 2. Le problème est trié : bug, question ou idée. S'il manque une information, comme ce rapport, elle est demandée.
 3. La correction est préparée dans une branche et testée en simulation.
 4. Une **pull request** la présente. Le propriétaire l'accepte avec le bouton **Merge**, ou demande un changement.

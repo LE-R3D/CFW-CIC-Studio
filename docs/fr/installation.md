@@ -2,7 +2,7 @@
 
 [English](../en/installation.md) · [Retour à l'accueil](../../README.md)
 
-L'installation se fait en quatre temps : **vérifier la voiture avec la [clé de vérification](cle-verification.md)**, la préparer, installer **CFW** (la base qui permet d'ajouter des applications), puis installer
+L'installation se fait en quatre temps : **vérifier la voiture avec la [clé de vérification CFW-CIC-USB-CHECK](cle-verification.md)**, la préparer, installer **CFW** (la base qui permet d'ajouter des applications), puis installer
 **CIC Studio**. L'éditeur, lui, ne s'installe pas : c'est une page web.
 
 > **Avant de commencer.** Vous modifiez le logiciel d'un autoradio, sous votre seule responsabilité : lisez l'[avertissement](avertissement.md). Restez à l'arrêt, branchez une alimentation stable sur la
@@ -13,7 +13,7 @@ L'installation se fait en quatre temps : **vérifier la voiture avec la [clé de
 | Élément | Où le trouver |
 |---|---|
 | Un CIC HIGH compatible | À contrôler d'abord avec la clé de vérification, étape 2 |
-| `CIC-Studio-verification-<version>.zip` | Page **Releases** de ce dépôt, ou l'auteur tant que cette page est vide |
+| `CFW-CIC-USB-CHECK-<version>.zip` | Page **Releases** de ce dépôt, ou l'auteur tant que cette page est vide |
 | `REMOTE_HMI` actif | À coder une fois, voir l'étape 3 |
 | Deux clés USB en **FAT32** | Une pour la vérification, une pour l'installation. Ou une seule, vidée entre les deux |
 | `CFW-0.12.0-usb.zip` | [CFW de josemalm32](https://github.com/josemalm32/cic-plugin-framework) |
@@ -25,7 +25,7 @@ L'installation se fait en quatre temps : **vérifier la voiture avec la [clé de
 **Ne sautez pas cette étape.** La [clé de vérification](cle-verification.md) contrôle le CIC, la place libre, les autres plugins et l'affichage. Elle
 n'installe rien.
 
-1. Extrayez `CIC-Studio-verification-<version>.zip` à la racine d'une clé **vide**.
+1. Extrayez `CFW-CIC-USB-CHECK-<version>.zip` à la racine d'une clé **vide**.
 2. À l'arrêt, CIC complètement démarré, insérez la clé et attendez que le CIC redémarre.
 3. Ouvrez `RAPPORT-001.TXT` sur un ordinateur :
 

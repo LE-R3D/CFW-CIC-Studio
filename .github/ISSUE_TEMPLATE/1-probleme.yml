@@ -8,8 +8,8 @@ body:
         **Retirez le numéro de châssis (VIN) des photos et la position GPS des journaux CSV avant de les joindre.**
         *Remove the VIN from photos and the GPS position from CSV logs. English is welcome.*
 
-        **Problème d'installation ou dans la voiture ?** Passez d'abord la [clé de vérification](https://github.com/LE-R3D/CFW-CIC-Studio/blob/main/docs/fr/cle-verification.md) : elle n'installe rien et son rapport répond souvent à la question.
-        *Trouble with the installation or in the car? Run the [check stick](https://github.com/LE-R3D/CFW-CIC-Studio/blob/main/docs/en/check-stick.md) first: it installs nothing and its report often gives the answer.*
+        **Problème d'installation ou dans la voiture ?** Passez d'abord la [clé de vérification CFW-CIC-USB-CHECK](https://github.com/LE-R3D/CFW-CIC-Studio/blob/main/docs/fr/cle-verification.md) : elle n'installe rien et son rapport répond souvent à la question.
+        *Trouble with the installation or in the car? Run the [CFW-CIC-USB-CHECK stick](https://github.com/LE-R3D/CFW-CIC-Studio/blob/main/docs/en/check-stick.md) first: it installs nothing and its report often gives the answer.*
   - type: dropdown
     id: ou
     attributes:
@@ -19,7 +19,7 @@ body:
   - type: dropdown
     id: verification
     attributes:
-      label: Résultat de la clé de vérification / Result of the check stick
+      label: Résultat de CFW-CIC-USB-CHECK, la clé de vérification / Result of the check stick
       options:
         - Compatible / Compatible
         - À confirmer / To confirm

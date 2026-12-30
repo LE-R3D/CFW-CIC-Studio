@@ -13,7 +13,7 @@ import zipfile
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
-VERSION = '1.1'
+VERSION = '1.2'
 CFW = {
     'cfwtool': '7dd5f84e5022e0f37f7d6f0b4095039f5e541ad04171e676515a2f4076e65f9f',
     'cfwsplash': 'c40875829a28c37b566cf5b8af89f831fc85aeb5c3f9ad9314b5826b12bad537',
@@ -60,7 +60,7 @@ def main() -> None:
         raise SystemExit(__doc__)
     dest = Path(sys.argv[2])
     dest.mkdir(parents=True, exist_ok=True)
-    target = dest / f'CIC-Studio-verification-{VERSION}.zip'
+    target = dest / f'CFW-CIC-USB-CHECK-{VERSION}.zip'
     with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as z:
         for name, data in sorted(fichiers(sys.argv[1]).items()):
             info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))

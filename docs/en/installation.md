@@ -2,7 +2,7 @@
 
 [Français](../fr/installation.md) · [Back to the start page](../../README.en.md)
 
-There are four stages: **check the car with the [check stick](check-stick.md)**, prepare it, install **CFW** (the base that makes extra apps possible), then install **CIC Studio**. The editor
+There are four stages: **check the car with the [CFW-CIC-USB-CHECK stick](check-stick.md)**, prepare it, install **CFW** (the base that makes extra apps possible), then install **CIC Studio**. The editor
 needs no installation: it is a web page.
 
 > **Before you start.** You are changing the software of a head unit, under your sole responsibility: read the [disclaimer](disclaimer.md). Stay parked, connect a stable power supply to the
@@ -13,7 +13,7 @@ needs no installation: it is a web page.
 | Item | Where to get it |
 |---|---|
 | A compatible CIC HIGH | Check it first with the check stick, step 2 |
-| `CIC-Studio-verification-<version>.zip` | **Releases** page of this repository, or the author while that page is empty |
+| `CFW-CIC-USB-CHECK-<version>.zip` | **Releases** page of this repository, or the author while that page is empty |
 | `REMOTE_HMI` enabled | Coded once, see step 3 |
 | Two **FAT32** USB sticks | One for the check, one for the installation. Or a single one, emptied in between |
 | `CFW-0.12.0-usb.zip` | [CFW by josemalm32](https://github.com/josemalm32/cic-plugin-framework) |
@@ -25,7 +25,7 @@ needs no installation: it is a web page.
 **Do not skip this step.** The [check stick](check-stick.md) checks the CIC, the free space, the other plugins and the display. It installs
 nothing.
 
-1. Extract `CIC-Studio-verification-<version>.zip` to the root of an **empty** stick.
+1. Extract `CFW-CIC-USB-CHECK-<version>.zip` to the root of an **empty** stick.
 2. Parked, with the CIC fully started, insert the stick and wait for the CIC to restart.
 3. Open `RAPPORT-001.TXT` on a computer:
 

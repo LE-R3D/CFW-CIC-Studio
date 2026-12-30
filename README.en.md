@@ -20,7 +20,7 @@ Your own driving screens on the BMW CIC: gauges, bars, charts and lists, designe
 | Guide | What you will find |
 |---|---|
 | [Tested and compatible vehicles](docs/en/vehicles.md) | The test car, and how to check yours |
-| [Check stick](docs/en/check-stick.md) | A USB stick that checks the CIC without installing anything |
+| [CFW-CIC-USB-CHECK, the check stick](docs/en/check-stick.md) | A USB stick that checks the CIC without installing anything |
 | [Installation](docs/en/installation.md) | Every step, the settings and common problems |
 | [HTML editor guide](docs/en/editor.md) | Every feature, with pictures and the French button names translated |
 | [Russian, Arabic, Chinese, Japanese](docs/en/fonts.md) | How these scripts get onto the CIC, and their limits |
@@ -60,7 +60,7 @@ The app only **reads** the ECUs. It writes, codes and clears nothing in the car.
 
 ## In short
 
-1. **Check your car first** with `CIC-Studio-verification-<version>.zip`, on an empty USB stick. It installs nothing and writes a report: go on if it says
+1. **Check your car first** with `CFW-CIC-USB-CHECK-<version>.zip`, on an empty USB stick. It installs nothing and writes a report: go on if it says
    "compatible". [Check stick](docs/en/check-stick.md)
 2. Enable `REMOTE_HMI`, install CFW, then `CIC-Studio-<version>.zip` from a USB stick. [Detailed steps](docs/en/installation.md)
 3. Design your pages in `CIC-Studio-<version>.html`, then **Exporter USB**. [Editor guide](docs/en/editor.md)
