@@ -3,13 +3,17 @@
 #include "n57/ui.h"
 #include <cicfw/app.h>
 #include <assert.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 static uint32_t now=1000;
 uint32_t cfw_time_ms(void){return now;}
 void cfw_lock(void){}
 void cfw_unlock(void){}
-void cfw_log(const char *f,...){(void)f;}
+static char told[200];static unsigned answer; /* the last "switch:" line; ms until the fake collector sends a value */
+void cfw_log(const char *f,...){va_list v;if(strncmp(f,"switch: away",12))return;va_start(v,f);vsnprintf(told,sizeof told,f,v);va_end(v);}
+static void value(uint32_t stamp);
+void cfw_sleep_ms(uint32_t ms){now+=ms;if(answer){answer=answer>ms?answer-ms:0;if(!answer)value(now);}}
 static CfwJobFn work,done;static unsigned jobs;
 int cfw_job(CfwJobFn w,CfwJobFn d,void *a){(void)a;work=w;done=d;++jobs;return 0;}
 int cfw_job_cancelled(void){return 0;}
@@ -54,6 +58,7 @@ void n57_ui_update(N57Ui *u,const N57Model *m,uint32_t t){(void)u;(void)t;++draw
 void n57_ui_fps(N57Ui *u,unsigned t){(void)u;(void)t;}
 
 static const CfwApp *a;static char asked[N57_WIRE_MAX];
+static void value(uint32_t stamp){char p[N57_WIRE_MAX];snprintf(p,sizeof p,"N57/1 S 0 2500 %lu 1",(unsigned long)stamp);n57_link_send(N57_TO_VIEW,p);}
 static void run(unsigned ms)
 {
  char p[N57_WIRE_MAX];
@@ -168,6 +173,19 @@ static void test_switch(void)
  /* Away for five minutes: the same session, and the view opens by itself on the page it had. */
  n=jobs;full=-1;a->visible(0);run(300000);assert(n57_collect_wanted() && !strcmp(asked,"N57/1 PAGE 4 0 0"));
  a->hmi(CFW_HMI_LIST);assert(full==1);a->visible(1);run(3000);assert(jobs==n && seen.page==N57_PAGES+1 && seen.available && !strcmp(seen.identity,"DDE / Test"));
+ /* The values are read while CFW still opens the screen, and the first picture has them. */
+ a->visible(0);run(30000);assert(!strcmp(asked,"N57/1 PAGE 4 0 0"));a->hmi(CFW_HMI_LIST);run(400);
+ assert(strcmp(asked,"N57/1 PAGE 4 0 0") && !strncmp(asked,"N57/1 PAGE ",11));value(now);run(800);
+ n=drawn;a->visible(1);now+=20;a->tick(20);assert(drawn==n+1 && n57_valid(&seen,N57_RPM,now));
+ now+=1500;a->tick(1500);assert(strstr(told,"cfw_ms=1200 picture_ms=1220 value_ms=1220 wait_ms=0 engine=kept"));
+ /* A camera was in front: nobody asked before, so the first picture waits for them, and not for ever. */
+ run(3000);a->visible(0);run(30000);a->visible(1);answer=40;n=now;a->tick(20);assert(now-n==100 && n57_valid(&seen,N57_RPM,now));
+ now+=800;a->tick(800);assert(strstr(told,"cfw_ms=0 picture_ms=600 value_ms=600 wait_ms=100"));
+ run(3000);a->visible(0);run(30000);a->visible(1);n=now;a->tick(20);assert(now-n==300 && !n57_valid(&seen,N57_RPM,now));
+ value(now);run(100);assert(n57_valid(&seen,N57_RPM,now) && strstr(told,"wait_ms=300"));
+ /* CFW did not open the screen: nothing is read for it any more. */
+ run(3000);a->visible(0);run(3000);a->hmi(CFW_HMI_LIST);run(5000);assert(strcmp(asked,"N57/1 PAGE 4 0 0"));run(1500);assert(!strcmp(asked,"N57/1 PAGE 4 0 0"));
+ a->visible(1);run(3000);
  /* Closed with BACK: the list stays, also the next time it is shown. */
  full=-1;press(2);assert(full==0);a->visible(0);run(3000);a->hmi(CFW_HMI_LIST);assert(full==0);run(3000);a->hmi(CFW_HMI_LIST);assert(full==0);
  /* The list comes as part of leaving, or the view had only just come: it does not pull the user back. */

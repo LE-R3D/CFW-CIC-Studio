@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.17 · experimental
+
+- **The first picture has its values.** Coming back to the graphic view, the values used to appear with the second picture, and CFW sends the first
+  two whole: in the car that was about 1 s later, and more with the CIC busy. Now they are read while CFW still opens the screen. When it opens
+  at once, as after a camera, the first picture waits for them: 0.3 s at the most.
+- `switch:` lines: `picture_ms` and `value_ms` now say when the picture had been sent. CFW rests 0.3 s at the most after a frame, not as long as it
+  took, so 0.9.15 and 0.9.16 gave too little for a long first picture (its true time is about their `value_ms` less 300). New: `wait_ms`.
+- `perf:` lines: the page, and `render`, the part of `draw` that is not sending the picture. `draw` is right above 300 ms too.
+
 ## 0.9.16 · experimental
 
 - **The curves of a chart can be made bigger inside it** (`#L3H`): the part of the height that they fill, 30 to 95 %, and the thickness of their

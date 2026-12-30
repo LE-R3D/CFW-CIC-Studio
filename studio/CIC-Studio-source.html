@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Crée tes pages et listes BMW CIC Live Monitor, exporte-les sur clé USB et analyse les chronos de tes sessions CSV dans ton navigateur.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>CIC Studio 0.9.16 · Éditeur d’écrans</title>
+<title>CIC Studio 0.9.17 · Éditeur d’écrans</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='8' fill='%23131619'/%3E%3Cpath d='M7 30a16 16 0 1 1 28 0M21 25l9-12' fill='none' stroke='%23ff7b32' stroke-width='4'/%3E%3C/svg%3E">
 <style>/* The editor is dark in every theme: what it makes is seen on a black screen. The blue is that of the BMW badge. */
 :root {
@@ -862,7 +862,7 @@ body.zoom #matchPanel{display:none}
  <p>La pente, les variations du signal et le GPS influencent les résultats. Aucune mesure de pression de freinage ou d’accélération latérale n’est déduite. Réserve les essais au circuit fermé et consulte les résultats à l’arrêt.</p></details>
  </div>
 </section>
-<footer id="bottom"><span id="status"></span><span id="credit">CIC Studio 0.9.16 · Adapté de Live Monitor 0.9.1 de <a href="https://github.com/josemalm32/cic-live-monitor" target="_blank" rel="noreferrer">josemalm32</a></span><button class="local quiet" data-icon="save" title="Télécharger CIC-Studio.html pour une utilisation sans connexion">Version hors ligne</button><button class="quiet" id="terms">Licences</button></footer>
+<footer id="bottom"><span id="status"></span><span id="credit">CIC Studio 0.9.17 · Adapté de Live Monitor 0.9.1 de <a href="https://github.com/josemalm32/cic-live-monitor" target="_blank" rel="noreferrer">josemalm32</a></span><button class="local quiet" data-icon="save" title="Télécharger CIC-Studio.html pour une utilisation sans connexion">Version hors ligne</button><button class="quiet" id="terms">Licences</button></footer>
 <template id="lic"><pre lang="en">Required Notice: Copyright (c) 2026 josemalm32 (https://github.com/josemalm32)
 
 The original N57 Monitor software is distributed under the PolyForm Noncommercial
@@ -3294,7 +3294,7 @@ function exportProject(){
    note('Windows marque les ZIP téléchargés et peut refuser d’en sortir un fichier avec le message « potentiellement dangereux ». Fais clic droit sur le ZIP, Propriétés, « Débloquer », OK, puis « Extraire tout ».'),
    install(plugin,!!write),note('L’export contient seulement les écrans : l’application '+plugin.name+' doit déjà être installée.'),
    skinsOn?el('p',{class:'warn'},'N’enregistre pas ce projet dans l’éditeur de Live Monitor : il supprime les styles, les logos et les volets. Si c’est arrivé, importe le fichier ici, Studio propose de les rétablir.'):null,
-   studio?note('L’ancien module 0.9.1-s2 lisait CFW_DATA/n57-monitor et ses styles : remplace-le par CIC Studio 0.9.16. Dans Réglages, « Configuration » passe de tes écrans importés à M Sport bleu ou M Sport ambre, fournis avec l’application, sans rien effacer. « Revenir aux écrans d’origine » efface les écrans importés.'):null].filter(Boolean));
+   studio?note('L’ancien module 0.9.1-s2 lisait CFW_DATA/n57-monitor et ses styles : remplace-le par CIC Studio 0.9.17. Dans Réglages, « Configuration » passe de tes écrans importés à M Sport bleu ou M Sport ambre, fournis avec l’application, sans rien effacer. « Revenir aux écrans d’origine » efface les écrans importés.'):null].filter(Boolean));
  };
  const pick=el('fieldset',{class:'pluginpick'},el('legend',{},'Pour quelle application ?'),...PLUGINS.map(p=>el('label',{},el('input',{type:'radio',name:'plugin',value:p.id,checked:p===plugin,onchange:()=>{plugin=p;try{localStorage.setItem(TARGET,p.id)}catch{}draw()}}),el('b',{},p.name),el('span',{},p.text))));
  draw();
@@ -3386,7 +3386,7 @@ function compareTarget(){
  show('Vérifier le rendu sur le CIC',true,
  el('div',{class:'idline'},el('span',{},'Code du prochain export vers CIC Studio'),el('code',{},code)),
  note(level==='STD'?'Ce projet utilise les éléments de série. Tu peux conserver Live Monitor 0.9.1.':S.model.theme?'Le thème de ce projet demande l’application CIC Studio 0.9.10. Une version plus ancienne affiche les pages sans le thème.':level==='S1'?'Ce fichier contient des styles S1. Les cadrans personnalisés demandent l’application CIC Studio.':'Les logos et les volets de ce projet demandent l’application CIC Studio.'),
- el('p',{},'Le CFW, Diagnostics, Live Monitor et CIC Studio ont chacun leur version. Dans le gestionnaire CFW, vérifie que CIC Studio est en 0.9.16. L’application s’installe à côté de Live Monitor. Un import USB installe uniquement les écrans.'),
+ el('p',{},'Le CFW, Diagnostics, Live Monitor et CIC Studio ont chacun leur version. Dans le gestionnaire CFW, vérifie que CIC Studio est en 0.9.17. L’application s’installe à côté de Live Monitor. Un import USB installe uniquement les écrans.'),
  el('p',{},'Avec CIC Studio, reviens à la liste BMW après l’import. La première ligne doit se terminer par ',el('b',{},'| '+code),'. Standard désigne un fichier de série. Le symbole -- indique l’absence de fichier actif.'),
  el('h3',{},'Un même projet dans les deux applications'),choices,fig,
  note('Ces images de référence viennent du code C des deux modules sur ordinateur, avec les mêmes mesures simulées. Choisis Sport 535d ou Cockpit pour afficher un exemple fixe. L’aperçu de ton projet reste dans l’éditeur et il est dessiné par le même code.'),

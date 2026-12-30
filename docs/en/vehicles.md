@@ -35,6 +35,7 @@ multimedia and navigation screens are confirmed there.
 
 - **Version 0.9.15**: the faster return from Android Auto.
 - **Version 0.9.16**: the size of the curves.
+- **Version 0.9.17**: the values in the first picture on coming back.
 - **Cylinder corrections 5 and 6**, added in 0.9.7.
 
 ### Not available in this car
