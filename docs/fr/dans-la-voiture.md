@@ -23,6 +23,10 @@ rien en conduisant.
 
 Les onglets en bas montrent vos pages, puis **Réglages**. Des tirets `--` remplacent une valeur absente ou trop ancienne.
 
+Si Android Auto, la carte ou un menu BMW a recouvert cette vue, elle **se rouvre seule** sur la même page quand vous revenez dans CIC Studio. Après
+**Retour**, vous restez dans le menu. Pendant dix minutes, le retour n'attend pas une nouvelle identification du moteur ; rien n'est demandé à la
+voiture en attendant, sauf si le journal CSV est actif.
+
 Les **pages intégrées** de Live Monitor (Conduite, Moteur, FAP ou Essence, Courbes) ont des commandes en plus. Elles n'apparaissent que si votre
 projet les contient ([Modèles > Pages standard](editeur.md#pages-et-modèles)) :
 

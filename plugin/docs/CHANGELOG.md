@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.15 · experimental
 
 - **Original emblems.** The M and ALPINA logos of the supplied screens, tests and editor templates are replaced by drawings made for this
   project (`tools/emblems.py`), with the text "CIC Sport" or "ALTITUDE". Screens that a user imported before are not touched.
@@ -16,7 +16,6 @@
 - **`switch:` lines in the log** (Settings > CFW > Logging): seconds away, time CFW took to open the screen (`cfw_ms`, only when the app asked
   for it), until the first picture was sent (`picture_ms`) and until the first value (`value_ms`), and whether the session was kept.
 - Charts show a gap for the time in which another screen was in front.
-
 - **Editor: the export is for one app.** Exporter USB asks whether it is for CIC Studio or Live Monitor and writes only that folder; before, it
   always wrote a `screens.txt` for both. Choosing the folder of the other app on the stick is refused.
 - **Editor: Arabic and Persian digits** in names are no longer reversed (٢٤ was drawn as ٤٢).

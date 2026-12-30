@@ -90,7 +90,7 @@ PYTHONPATH=tests python3 -m unittest test_host test_screens test_build test_web
 python3 tools/build.py --host-test
 if [[ "$SH4" == "--sh4" ]]; then
   python3 tools/build.py
-  python3 tools/verify_package.py out/cic-studio-s2-0.9.14-cfw.zip
+  python3 tools/verify_package.py out/cic-studio-s2-0.9.15-cfw.zip
   # Outside of the calls that Live Monitor also makes, only memory may be a strong import.
   if command -v readelf >/dev/null;then
     readelf --dyn-syms -W out/release/plugins/cic-studio-s2/app.so | awk '$7=="UND" && $5=="GLOBAL"{print $8}' | sort >out/host/imports.txt

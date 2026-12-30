@@ -33,6 +33,8 @@ La voiture a roulé avec plusieurs versions, jusqu'à la 0.9.13.
 ### Ce qui reste à confirmer dans cette voiture
 
 - **Version 0.9.14** : la barre de régime qui prévient avant la zone rouge, et l'état du DSC lu dans l'ICM.
+- **Version 0.9.15** : le retour plus rapide sur CIC Studio après Android Auto, la carte ou un menu BMW, et la vue graphique qui se rouvre
+  seule.
 - **Corrections des cylindres 5 et 6**, ajoutées en 0.9.7.
 
 ### Ce qui n'est pas disponible sur cette voiture

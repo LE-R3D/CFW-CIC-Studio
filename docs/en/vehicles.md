@@ -33,6 +33,8 @@ The car has been driven with several versions, up to 0.9.13.
 ### Still to be confirmed in this car
 
 - **Version 0.9.14**: the rev bar that warns before the red zone, and the DSC state read from the ICM.
+- **Version 0.9.15**: the faster return to CIC Studio after Android Auto, the map or a BMW menu, and the graphic view that opens again by
+  itself.
 - **Cylinder corrections 5 and 6**, added in 0.9.7.
 
 ### Not available in this car

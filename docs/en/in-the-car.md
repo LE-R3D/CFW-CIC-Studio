@@ -23,6 +23,10 @@ while driving.
 
 The tabs at the bottom show your pages, then **Settings**. Dashes `--` replace a value that is missing or too old.
 
+If Android Auto, the map or a BMW menu covered this view, it **opens again by itself** on the same page when you come back to CIC Studio. After
+**Back** you stay in the menu. For ten minutes, coming back does not wait for the engine to be identified again; nothing is asked of the car
+meanwhile, unless the CSV log is on.
+
 The **built-in pages** of Live Monitor (Driving, Engine, DPF or Petrol, Charts) have extra controls. They only appear if your project contains them
 ([Modèles > Pages standard](editor.md#pages-and-templates)):
 
