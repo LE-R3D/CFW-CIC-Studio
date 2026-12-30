@@ -81,12 +81,14 @@ class Cle(unittest.TestCase):
         return {str(p): (p.lstat().st_mtime_ns, p.lstat().st_mode, p.read_bytes() if p.is_file() else b'')
                 for p in sorted(self.cic.rglob('*'))}
 
-    def lance(self, code=0, **env):
+    def lance(self, code=0, propre=True, **env):
         avant = self.etat()
         p = subprocess.run([KSH, str(self.usb / 'copie_scr.sh')], env={**os.environ, 'BENCH': str(self.bench), **env},
                            capture_output=True, text=True, timeout=30)
         self.assertEqual(p.returncode, code, p.stdout + p.stderr)
         self.assertEqual(p.stdout + p.stderr, '')
+        if propre:
+            self.assertEqual((self.usb / 'VERIFICATION/JOURNAL.TXT').read_text().splitlines()[1:], ['CONTROLES / CHECKS'])
         self.assertEqual(self.etat(), avant, 'le CIC a changé')
         self.assertEqual(list(self.ram.iterdir()), [], 'restes en mémoire')
 
@@ -214,7 +216,7 @@ class Cle(unittest.TestCase):
         self.lance(code=84)
         self.assertEqual(self.lignes('reboots'), [])
         self.assertEqual(sorted(p.name for p in self.usb.rglob('*') if p.is_file()),
-                         ['EN-COURS.TXT', 'cfwsplash', 'cfwtool', 'copie_scr.sh'])
+                         ['EN-COURS.TXT', 'JOURNAL.TXT', 'cfwsplash', 'cfwtool', 'copie_scr.sh'])
 
     def test_redemarrage_refuse_reessaye(self):
         (self.bench / 'reboot_fail').write_text('')
@@ -236,6 +238,13 @@ class Cle(unittest.TestCase):
         self.lance(code=81)
         self.assertEqual(self.rapports(), [])
 
+    def test_script_refuse_laisse_une_trace(self):
+        p = self.usb / 'copie_scr.sh'
+        p.write_text(p.read_text().replace('\nmain() {', '\nmain() { fi', 1))
+        self.lance(code=1, propre=False)
+        self.assertIn('syntax error', (self.usb / 'VERIFICATION/JOURNAL.TXT').read_text())
+        self.assertEqual(self.lignes('reboots'), [])
+
     def test_script(self):
         text = construire.script().decode('ascii')
         self.assertEqual(construire.coder(construire.coder(text.encode())), text.encode())
@@ -245,9 +254,12 @@ class Cle(unittest.TestCase):
         for mot in ('mount', 'mkdir', 'sed', 'cat', 'printf', 'grep', 'awk', 'touch', 'slay', 'dd', 'moip'):
             self.assertFalse(re.search(rf'(^|[;&|(]|\bthen|\bdo)\s*{mot}\b', text, re.M), mot)
         self.assertFalse(re.search(r'>>\s*"?\$(T|PROG|SERR|OWN)\b', text), 'pas d\'ajout dans /dev/shmem')
+        # Voiture, 2026-12-30 : « stop() » est refusé par le ksh du CIC, où stop est un alias. Rien ne s'est lancé.
+        alias = {'autoload', 'functions', 'hash', 'history', 'integer', 'local', 'login', 'newgrp', 'nohup', 'r', 'stop', 'suspend', 'type'}
+        self.assertFalse(alias & set(re.findall(r'(?m)^(\w+)\(\)', text)))
         # Écritures : seulement sur la clé et en mémoire vive.
         for cible in re.findall(r'(?<![<0-9&])[0-9]?>>?\s*([^\s;)]+)', text):
-            self.assertRegex(cible.strip('"'), r'^(/dev/null|&1|\$(T\.|PROG|TRACE|SERR))', cible)
+            self.assertRegex(cible.strip('"'), r'^(/dev/null|&[12]|\$(T\.|PROG|TRACE|SERR|JOURNAL))', cible)
         for ligne in re.findall(r'\b(?:cp|mv|rm|chmod)\b[^;&|]*', text):
             self.assertFalse(re.search(r'\$(EFS|HDD|HBUSER|HMI|PLUG|CFW)\b|/mnt', ligne), ligne)
         # L'écran de CFW coupe après 63 signes.

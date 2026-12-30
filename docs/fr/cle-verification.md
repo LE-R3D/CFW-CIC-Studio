@@ -4,7 +4,8 @@
 
 Cette clé USB dit si **CFW** et **CIC Studio** peuvent s'installer dans votre voiture, **sans rien installer**.
 
-> **Pas encore essayée dans une voiture.** Elle a passé des tests sur ordinateur, avec un CIC imité. Vous l'utilisez sous votre seule
+> **Pas encore confirmée dans une voiture.** La version 1.0 n'a pas démarré dans la voiture d'essai : prenez la **1.1** ou plus récente. Celle-ci
+> a passé des tests sur ordinateur, avec un CIC imité. Vous l'utilisez sous votre seule
 > responsabilité : lisez l'[avertissement](avertissement.md).
 
 ## L'utiliser
@@ -26,7 +27,8 @@ Cette clé USB dit si **CFW** et **CIC Studio** peuvent s'installer dans votre v
 | `DEJA FAIT` | Ce résultat est déjà sur la clé. Pour recommencer, effacez le fichier `RAPPORT-001.TXT` |
 | `RAPPORT NON ECRIT` | La clé est pleine, protégée ou abîmée : prenez-en une autre |
 | `20 RAPPORTS, VIDER LA CLE` | Effacez les anciens rapports |
-| Rien | Le contrôle n'a pas eu lieu ou n'a pas pu écrire. Essayez une autre clé en FAT32 |
+| Rien, mais `VERIFICATION/JOURNAL.TXT` est sur la clé | Le CIC a lu la clé, puis s'est arrêté. Joignez `JOURNAL.TXT` et `EN-COURS.TXT` à votre message |
+| Rien, et pas de `JOURNAL.TXT` | Le CIC n'a pas lancé la clé : `copie_scr.sh` doit être à la racine et non dans un dossier, la clé en FAT32, et insérée une fois le CIC démarré |
 
 Sans rapport, il n'y a **pas de conclusion**, ni bonne ni mauvaise.
 

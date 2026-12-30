@@ -13,7 +13,7 @@ import zipfile
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
-VERSION = '1.0'
+VERSION = '1.1'
 CFW = {
     'cfwtool': '7dd5f84e5022e0f37f7d6f0b4095039f5e541ad04171e676515a2f4076e65f9f',
     'cfwsplash': 'c40875829a28c37b566cf5b8af89f831fc85aeb5c3f9ad9314b5826b12bad537',

@@ -9,7 +9,7 @@
 #   3. redémarrage du CIC, seulement si le rapport relu est identique.
 # Un résultat déjà présent sur la clé ne redémarre pas le CIC une deuxième fois : pas de boucle.
 #
-# ksh du CIC : pas de « case » dans $( ), pas de mkdir -p, ni sed, ni cat, ni printf. Les textes du
+# ksh du CIC (pdksh) : pas de fonction du nom d'un de ses alias (stop, local, type, r...), pas de « case » dans $( ), pas de mkdir -p, ni sed, ni cat, ni printf. Les textes du
 # rapport et de l'écran sont en ASCII, sans barre oblique inverse. /tmp y est /dev/shmem, qui n'a pas de
 # dossiers et n'est pas fait pour ajouter à la fin d'un fichier : le rapport grandit dans des variables.
 PATH=/bin:/usr/bin:/sbin:/usr/sbin:/opt/bin:/mnt/EFS_RO/opt/bin:/mnt/EFS_RO/bin:/proc/boot
@@ -39,6 +39,19 @@ CODES=
 FR=; EN=; RAW=; WFR=; WEN=
 NL="
 "
+
+# Avant les fonctions : si le ksh refuse la suite, la clé garde quand même une trace et l'erreur.
+USB=
+for U in "${0%/*}" $USBS; do
+ if [ -f "$U/VERIFICATION/cfwtool" ]; then USB=$U; break; fi
+done
+[ -n "$USB" ] || exit 0
+PAY=$USB/VERIFICATION
+TRACE=$PAY/EN-COURS.TXT
+JOURNAL=$PAY/JOURNAL.TXT
+echo "CLE LUE PAR LE CIC / STICK READ BY THE CIC, $VERSION" > "$JOURNAL" || exit 80
+sync
+exec 2>> "$JOURNAL"
 
 flush() { /bin/sync 2>/dev/null; sync 2>/dev/null; }
 prog() { echo "$*" > "$PROG"; }
@@ -85,8 +98,8 @@ finish() {
  clean
  flush
 }
-# stop CODE "ecran" : fin sans redémarrage
-stop() {
+# arret CODE "ecran" : fin sans redémarrage
+arret() {
  trace "ARRET $1"
  prog "ERR $2"
  exit "$1"
@@ -317,13 +330,6 @@ save() {
 }
 
 main() {
- USB=
- for U in "$1" $USBS; do
-  if [ -f "$U/VERIFICATION/cfwtool" ]; then USB=$U; break; fi
- done
- [ -n "$USB" ] || exit 0
- PAY=$USB/VERIFICATION
- TRACE=$PAY/EN-COURS.TXT
  FIRST=0; FREE=; USED=; AV=; HAVE=0
  clean
  # Un essai coupé avant la fin a laissé sa trace : l'affichage n'est pas retenté s'il en est la cause.
@@ -333,7 +339,7 @@ main() {
   if [ "$LAST" = ECRAN ]; then SKIP=1; fi
   rm -f "$TRACE"
  fi
- echo "DEBUT $VERSION" 2>/dev/null > "$TRACE" || exit 80
+ echo "DEBUT $VERSION" > "$TRACE" || exit 80
  flush
  cp "$PAY/cfwtool" "$V" && chmod 755 "$V" && "$V" verify "$V" "$PAY/cfwtool" || { trace "ARRET 81 cfwtool"; exit 81; }
  [ -n "$LAST" ] && raw "controle precedent interrompu apres: $LAST"
@@ -353,7 +359,7 @@ main() {
 
  prog "85 ECRITURE DU RAPPORT / WRITING THE REPORT"
  trace "RAPPORT"
- echo "$VERSION$CODES" > $T.fp || stop 82 "MEMOIRE / MEMORY"
+ echo "$VERSION$CODES" > $T.fp || arret 82 "MEMOIRE / MEMORY"
  # Même résultat, déjà écrit en entier sur cette clé : pas de nouveau redémarrage.
  N=0; NEW=
  while [ "$N" -lt "$MAX" ]; do
@@ -368,12 +374,12 @@ main() {
    fi
   elif [ -z "$NEW" ]; then NEW=$NNN; fi
  done
- [ -n "$NEW" ] || stop 83 "$MAX RAPPORTS, VIDER LA CLE / $MAX REPORTS, EMPTY THE STICK"
+ [ -n "$NEW" ] || arret 83 "$MAX RAPPORTS, VIDER LA CLE / $MAX REPORTS, EMPTY THE STICK"
  NNN=$NEW
  REP="$USB/RAPPORT-$NNN.TXT"
  rm -f "$PAY/R$NNN.ID" "$PAY/R$NNN.NEW"
  DAY=$(date 2>/dev/null)
- report > $T.rep || stop 82 "MEMOIRE / MEMORY"
+ report > $T.rep || arret 82 "MEMOIRE / MEMORY"
  # L'identifiant d'abord : un redémarrage n'arrive jamais sans lui.
  if save $T.rep "$PAY/R$NNN.NEW" && save $T.fp "$PAY/R$NNN.ID" && mv -f "$PAY/R$NNN.NEW" "$REP" && rm -f "$TRACE" &&
   flush && "$V" verify $T.rep "$REP" && "$V" verify $T.fp "$PAY/R$NNN.ID"; then
@@ -384,12 +390,13 @@ main() {
   exit 0
  fi
  rm -f "$PAY/R$NNN.NEW" "$PAY/R$NNN.ID" "$REP"
- stop 84 "RAPPORT NON ECRIT / REPORT NOT WRITTEN"
+ arret 84 "RAPPORT NON ECRIT / REPORT NOT WRITTEN"
 }
+echo "CONTROLES / CHECKS" >&2
 # Tout est lu avant de commencer : retirer la clé ne coupe pas le script au milieu.
 trap finish EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
-main "${0%/*}" 2>/dev/null
+main
 exit

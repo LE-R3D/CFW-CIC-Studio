@@ -4,7 +4,8 @@
 
 This USB stick tells whether **CFW** and **CIC Studio** can be installed in your car, **without installing anything**.
 
-> **Not tried in a car yet.** It passed tests on a computer, with an imitated CIC. You use it at your own risk: read the
+> **Not confirmed in a car yet.** Version 1.0 did not start in the test car: take **1.1** or newer. That one passed tests on a computer, with an
+> imitated CIC. You use it at your own risk: read the
 > [disclaimer](disclaimer.md).
 
 ## Using it
@@ -26,7 +27,8 @@ This USB stick tells whether **CFW** and **CIC Studio** can be installed in your
 | `ALREADY DONE` | This result is already on the stick. To do it again, delete the file `RAPPORT-001.TXT` |
 | `REPORT NOT WRITTEN` | The stick is full, protected or damaged: take another one |
 | `20 REPORTS, EMPTY THE STICK` | Delete the old reports |
-| Nothing | The check did not run or could not write. Try another FAT32 stick |
+| Nothing, but `VERIFICATION/JOURNAL.TXT` is on the stick | The CIC read the stick, then stopped. Add `JOURNAL.TXT` and `EN-COURS.TXT` to your message |
+| Nothing, and no `JOURNAL.TXT` | The CIC did not start the stick: `copie_scr.sh` must be at the root and not in a folder, the stick FAT32, and inserted once the CIC has started |
 
 Without a report there is **no conclusion**, good or bad.
 

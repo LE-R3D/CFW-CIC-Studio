@@ -1,8 +1,15 @@
 # Validation status
 
+## Check stick 1.1 · 2026-12-30
+
+Not tried in a car. The tests of 1.0 pass again, now with pdksh 5.2.14, and also with `mksh`. pdksh turns 1.0 down with `syntax error: '(' unexpected`
+and accepts the installer of CFW, as in the car. A script with an error in it leaves the error in `JOURNAL.TXT`.
+
 ## Check stick 1.0 · 2026-12-30
 
-Not tried in a car. The delivered script was run on a computer with `mksh`, on an imitated CIC (`outils/cle-verification/test_cle.py`):
+**In the car (535d F11): no reaction and nothing written to the stick.** Cause and correction in 1.1. What follows was on a computer.
+
+The delivered script was run on a computer with `mksh`, on an imitated CIC (`outils/cle-verification/test_cle.py`):
 
 | Check | Result |
 |---|---|

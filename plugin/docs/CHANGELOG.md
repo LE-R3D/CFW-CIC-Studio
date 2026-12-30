@@ -1,5 +1,13 @@
 # Changelog
 
+## Check stick 1.1 · experimental
+
+- Fixed: 1.0 did nothing in the car, without a trace on the stick. Its script had a function called `stop`, which the ksh of the CIC (pdksh) refuses
+  because it is one of its aliases; the shell used for the tests accepts it. The whole script was turned down before its first line.
+- The stick now writes `VERIFICATION/JOURNAL.TXT` before anything else, with the errors of the shell, so that a silent stop can be told from a
+  stick that the CIC did not read.
+- The tests run with pdksh 5.2.14.
+
 ## Check stick 1.0 · experimental
 
 A USB stick of its own (`outils/cle-verification`), next to the app, whose version does not change.

@@ -15,7 +15,10 @@ le CIC et n'ecrit que sur la cle.
 
 Le CIC ne redemarre pas ?
  - "DEJA FAIT" a l'ecran : le meme resultat est deja sur la cle. Pour recommencer, effacez RAPPORT-001.TXT.
- - Sinon il n'y a pas de rapport valable, donc pas de conclusion : essayez une autre cle en FAT32.
+ - Sinon il n'y a pas de rapport valable, donc pas de conclusion. Regardez le dossier VERIFICATION :
+   JOURNAL.TXT present : le CIC a lu la cle. Envoyez JOURNAL.TXT et EN-COURS.TXT, ils disent ou il s'est arrete.
+   JOURNAL.TXT absent : le CIC n'a pas lance la cle. copie_scr.sh doit etre a la racine et non dans un dossier,
+   la cle en FAT32, et inseree quand le CIC est deja demarre.
 
 La cle ne controle ni REMOTE_HMI ni le moteur. "Compatible" veut dire que les conditions connues sont
 reunies, pas que tout est garanti. Le rapport ne contient ni VIN ni position GPS.
@@ -39,7 +42,10 @@ and only writes to the stick.
 
 The CIC does not restart?
  - "ALREADY DONE" on the screen: the same result is already on the stick. To do it again, delete RAPPORT-001.TXT.
- - Otherwise there is no valid report, so no conclusion: try another FAT32 stick.
+ - Otherwise there is no valid report, so no conclusion. Look into the VERIFICATION folder:
+   JOURNAL.TXT is there: the CIC has read the stick. Send JOURNAL.TXT and EN-COURS.TXT, they tell where it stopped.
+   No JOURNAL.TXT: the CIC did not start the stick. copie_scr.sh must be at the root and not in a folder, the
+   stick FAT32, and inserted when the CIC has already started.
 
 The stick checks neither REMOTE_HMI nor the engine. "Compatible" means that the known conditions are met, not
 that everything is guaranteed. The report has no VIN and no GPS position.
