@@ -1,0 +1,19 @@
+LIVESCREENS 1
+#L3T 0100002d0a09011f2a36080b100d3d781f86d88ad4ff5cb8f5e6f6ff7f8c98
+page "Usual"
+chart rpm,coolant 0 0 8 6
+number oil 8 0 4 3
+page "Tall"
+chart rpm,coolant 0 0 8 6
+#L3C 60 100 a a
+#L3H 5F05
+number oil 8 0 4 6
+page "Half"
+chart rpm,boost,power 0 0 8 6
+#L3C 60 100 a a -
+#L3H 3204
+gauge rpm 8 0 4 6
+page "Line"
+chart torque,power 0 0 12 3
+#L3H 0008
+number oil 0 3 6 3

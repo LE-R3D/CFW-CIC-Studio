@@ -57,6 +57,16 @@ static void theme(void)
   for(k=0;k<sizeof good/sizeof *good;k++){snprintf(text,sizeof text,"LIVESCREENS 1\npage \"A\"\nchart rpm,boost,oil 0 0 6 3\n%s\n",good[k]);assert(!parse(text) && pages.page[0].widget[0].axis.active);}
   for(k=0;k<sizeof bad/sizeof *bad;k++){snprintf(text,sizeof text,"LIVESCREENS 1\npage \"A\"\nchart rpm,boost,oil 0 0 6 3\n%s\n",bad[k]);assert(parse(text) && !pages.pages);}
   assert(parse("LIVESCREENS 1\npage \"A\"\ngauge rpm 0 0 4 4\n#L3C 60 100 a\n"));}
+ {/* the height and the line of its curves, after its scales */
+#define CHART "LIVESCREENS 1\npage \"A\"\nchart rpm,boost 0 0 6 3\n"
+#define SCALES "#L3C 60 100 a a\n"
+  static const char *const wrong[]={CHART "#L3H 5A00\n",CHART SCALES "#L3H 1D00\n",CHART SCALES "#L3H 6000\n",CHART SCALES "#L3H 5009\n",
+   CHART SCALES "#L3H 0000\n",CHART SCALES "#L3H 50\n",CHART SCALES "#L3H 5004\n#L3H 5004\n","LIVESCREENS 1\n#L3H 5004\n" "page \"A\"\nchart rpm 0 0 6 3\n",
+   "LIVESCREENS 1\npage \"A\"\ngauge rpm 0 0 4 4\n#L3H 0004\n"};
+  assert(!parse(CHART SCALES "#L3H 5F08\n") && pages.page[0].widget[0].axis.tall==95 && pages.page[0].widget[0].axis.thick==8);
+  assert(!parse(CHART "#L3H 0004\n") && !pages.page[0].widget[0].axis.active && pages.page[0].widget[0].axis.thick==4);
+  for(i=0;i<sizeof wrong/sizeof *wrong;i++)if(parse(wrong[i])<=0 || pages.pages){fprintf(stderr,"accepted: %s",wrong[i]);assert(0);}
+ }
  puts("themes: three files, night line and rejection tests OK");
 }
 /* What an element has of its own: after it or after its style, once, within range. */

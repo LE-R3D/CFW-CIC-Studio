@@ -66,6 +66,13 @@ kW. The numbers have the colour of their curve: the first one on the left, the o
 their scale the same way share it. Numbers that would take more than half of the width are drawn smaller. Older versions and Live Monitor
 read a comment.
 
+### Size of the curves (since 0.9.16)
+
+`#L3H hhtt` after a `chart` and its `#L3C`, both in hexadecimal. `hh`: the part of the height that the curves with a scale `a` fill, 1E to
+5F (30 to 95 %), 00 as before; it needs `#L3C`. `tt`: the thickness of the line, 01 to 08 pixels, 00 as before (2). The scale closes in on the
+values, but not on less than 1 % of the range of the measure, so that noise is not blown up. Curves with a scale of their own or the usual one
+keep it. Older versions and Live Monitor read a comment.
+
 ### Shape of a dial or a bar (since 0.9.10)
 
 `#L3D ss` after a gauge, a bar or a shift widget: 01 blocks, 02 ribbon, 03 twin lines, 04 thin lines, 05 beads, 06 crescent, 07 slanted.

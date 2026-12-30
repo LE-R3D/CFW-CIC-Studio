@@ -28,13 +28,13 @@
 | Cylinder corrections 1 to 4 | Live values |
 | Importing screens made in the editor | Works |
 
-The car has been driven with several versions, up to 0.9.13.
+The car has been driven with several versions, up to 0.9.15. The rev bar that warns before the red zone, the DSC state and the quick return from the
+multimedia and navigation screens are confirmed there.
 
 ### Still to be confirmed in this car
 
-- **Version 0.9.14**: the rev bar that warns before the red zone, and the DSC state read from the ICM.
-- **Version 0.9.15**: the faster return to CIC Studio after Android Auto, the map or a BMW menu, and the graphic view that opens again by
-  itself.
+- **Version 0.9.15**: the faster return from Android Auto.
+- **Version 0.9.16**: the size of the curves.
 - **Cylinder corrections 5 and 6**, added in 0.9.7.
 
 ### Not available in this car

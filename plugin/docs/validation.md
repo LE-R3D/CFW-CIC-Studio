@@ -14,6 +14,20 @@ values moving all the time. **Neither the speed nor the temperature of a real CI
 
 The S1 styles cost more a second than in 0.9.10, because twice as many pictures are drawn. They do not use the kept face of `src/face.h`.
 
+## CIC Studio S2 0.9.16 · 2026-12-30
+
+Host, SH4 build and browser, with simulated data. **0.9.16 itself was not checked on a real CIC or in a vehicle.** The owner
+drove with 0.9.15 and confirmed: the pages kept, the return to the same page with quick values from the multimedia and navigation screens, the
+DSC states ON, DTC and OFF, the rev bar before the red zone, the gap in the charts, the cameras and PDC. Not confirmed yet: the switch from
+Android Auto, and the log on a stick.
+
+| Check | Result |
+|---|---|
+| `tests/verify_s2.sh --sh4` | pass |
+| Charts of `tests/curves.txt`, 800 and 1280 pixels, with and without the drawing calls of the host | partial and full pictures identical |
+| The same file read by CIC Studio 0.9.15 and Live Monitor 0.9.1 | accepted, the line is a comment |
+| Editor in Chromium: sliders, reload, code window, export for each app, phone width | pass |
+
 ## CIC Studio S2 0.9.15 · 2026-12-30
 
 Host, build, browser and SH4 emulation (QEMU, simulated ECU). **0.9.15 itself was not checked on a real CIC or in a vehicle.** The owner

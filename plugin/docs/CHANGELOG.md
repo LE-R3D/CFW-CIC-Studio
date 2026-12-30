@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.16 · experimental
+
+- **The curves of a chart can be made bigger inside it** (`#L3H`): the part of the height that they fill, 30 to 95 %, and the thickness of their
+  line, 1 to 8 pixels. The chart keeps its place on the page. Without the line a chart looks as before, and older versions ignore it.
+- **Editor**: two sliders for it in the properties of a chart, « Hauteur des courbes » and « Épaisseur du trait », and « Taille d’origine » to go
+  back. The export for Live Monitor leaves the line out.
+
 ## 0.9.15 · experimental
 
 - **Original emblems.** The M and ALPINA logos of the supplied screens, tests and editor templates are replaced by drawings made for this
