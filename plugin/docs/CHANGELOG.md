@@ -7,6 +7,15 @@
 - **`dde.profile` is gone** from the app and the repository: it held the identification answer of one real ECU, and only served that car.
   Live Monitor dropped it in 0.9.4. The 85 built-in profiles are the same.
 - The package contains `LICENSE.md` and `NOTICE.md`.
+- **Faster switching from Android Auto, the map or a BMW menu.** Once the ECU is identified, the session is held for ten minutes away
+  from the pages instead of 20 s: coming back no longer identifies the ECU again nor paints the page twice. No request is sent to the car in the
+  meantime unless the CSV log is on, so CFW still gives its own session back after 15 s. An ECU that does not answer is let go after 20 s, as before.
+  In the SH4 simulation, 25 s away: values after about 40 ms and not 400, and 146 ms of processor in the first 4 s and not 514.
+- **The graphic view opens again by itself**, on the page it had, when the user comes back to CIC Studio after another screen covered it.
+  After BACK the list stays, as before.
+- **`switch:` lines in the log** (Settings > CFW > Logging): seconds away, time CFW took to open the screen (`cfw_ms`, only when the app asked
+  for it), until the first picture was sent (`picture_ms`) and until the first value (`value_ms`), and whether the session was kept.
+- Charts show a gap for the time in which another screen was in front.
 
 ## 0.9.14 · experimental
 

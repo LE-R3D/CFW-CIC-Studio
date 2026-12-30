@@ -157,6 +157,30 @@ static void test_s2_cockpit(void)
  puts("S2: app/file markers, immediate mask updates, page-scoped xDrive, chronos and shortcuts OK");
 }
 
+/* Android Auto, the map or a menu of BMW take the screen and give it back. */
+static void test_switch(void)
+{
+ unsigned n;
+ strcpy(file[0],"LIVESCREENS 1\npage \"One\"\nnumber oil 0 0 2 2\npage \"Two\"\nnumber rpm 0 0 2 2\n");
+ assert(!a->start());full=-1;a->select(0);assert(full==1);a->visible(1);
+ n57_link_send(N57_TO_VIEW,"N57/1 CAP fffff 0 DDE / Test");n57_link_send(N57_TO_VIEW,"N57/1 T ECU identificada / valores de solo lectura");
+ run(3000);press(12);run(40);assert(seen.page==N57_PAGES+1);
+ /* Away for five minutes: the same session, and the view opens by itself on the page it had. */
+ n=jobs;full=-1;a->visible(0);run(300000);assert(n57_collect_wanted() && !strcmp(asked,"N57/1 PAGE 4 0 0"));
+ a->hmi(CFW_HMI_LIST);assert(full==1);a->visible(1);run(3000);assert(jobs==n && seen.page==N57_PAGES+1 && seen.available && !strcmp(seen.identity,"DDE / Test"));
+ /* Closed with BACK: the list stays, also the next time it is shown. */
+ full=-1;press(2);assert(full==0);a->visible(0);run(3000);a->hmi(CFW_HMI_LIST);assert(full==0);run(3000);a->hmi(CFW_HMI_LIST);assert(full==0);
+ /* The list comes as part of leaving, or the view had only just come: it does not pull the user back. */
+ a->select(0);a->visible(1);run(3000);full=-1;a->visible(0);run(400);a->hmi(CFW_HMI_LIST);run(5000);a->hmi(CFW_HMI_LIST);assert(full==-1);
+ a->select(0);a->visible(1);run(600);full=-1;a->visible(0);run(5000);a->hmi(CFW_HMI_LIST);assert(full==-1);
+ /* Something else was chosen in the meantime. */
+ a->select(0);a->visible(1);run(3000);a->visible(0);run(3000);a->select(1);full=-1;a->hmi(CFW_HMI_LIST);assert(full==-1);
+ /* The ECU stopped answering: nobody goes on asking for it in the background. */
+ a->select(0);a->visible(1);n57_link_send(N57_TO_VIEW,"N57/1 T Conexion ECU perdida / reintentando identificacion");run(3000);
+ a->visible(0);run(20100);assert(!n57_collect_wanted());end_job();
+ a->stop();file[0][0]=0;
+ puts("switch: session held, view reopened on its page, never after BACK, silent ECU let go OK");
+}
 
 int main(void)
 {
@@ -184,7 +208,7 @@ int main(void)
  run(10000);a->select(4);assert(!strcmp(title,"Settings") && marked && jobs==1 && sets==2);
  n=saves;a->select(1);assert(saves==n+1 && strstr(settings,"units_cv 0"));
  a->hmi(CICFW_HMI_CHECK);assert(sets==3 && checked);run(40);assert(strstr(asked,"LOG 1") || strstr(asked,"PAGE"));
- a->hmi(CFW_HMI_LIST);run(20100);assert(!n57_collect_wanted());
+ a->hmi(CFW_HMI_LIST);run(20100);assert(n57_collect_wanted());run(580000);assert(!n57_collect_wanted());
  /* Asked for again before the collector has ended: it starts over with the settings kept. */
  a->select(2);assert(!strcmp(title,"Engine") || !strcmp(title,"Motor"));assert(jobs==1 && n57_collect_wanted());
  n57_collect_run(0);end_job();assert(jobs==2 && n57_collect_wanted());
@@ -193,7 +217,7 @@ int main(void)
  a->select(0);assert(full==1);assert(!a->open(0,1280,480));a->visible(1);
  run(100);assert(drawn && !strncmp(asked,"N57/1 PAGE 0 ",13) && jobs==2 && !seen.units_cv);
  assert(press(8)==1 && full==1);press(2);assert(full==1);press(2);assert(full==0); /* detail, then out */
- a->visible(0);a->hmi(CFW_HMI_LIST);n=drawn;run(20100);assert(drawn==n && !n57_collect_wanted());
+ a->visible(0);a->hmi(CFW_HMI_LIST);n=drawn;run(20100);assert(drawn==n && !n57_collect_wanted()); /* no ECU identified in this session */
  end_job();assert(jobs==2);
  a->select(0);a->visible(1);assert(jobs==3);a->visible(0);a->hmi(CFW_HMI_LIST);
  /* Screens of the user. */
@@ -262,7 +286,7 @@ int main(void)
    a->visible(0);a->hmi(CFW_HMI_LIST);second=0;choice=0;}
  }
  a->stop();assert(!n57_collect_wanted());
- end_job();test_performance();test_s2_cockpit();
+ end_job();test_performance();test_s2_cockpit();test_switch();
  (void)work;
  puts("main: list, BMW pages, covered page, session kept and restarted, settings, graphic view OK");return 0;
 }

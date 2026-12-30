@@ -11,7 +11,10 @@
 #include "performance.h"
 #include "s2_state.h"
 
-#define KEEP_MS 20000u    /* back in the list, the engine stays connected for the next page */
+#define KEEP_MS 20000u    /* away from its pages: how long an ECU that does not answer goes on being asked */
+#define HOLD_MS 600000u   /* the same once it is identified: nothing is asked then, and the next page has its values at once */
+#define AWAY_MS 1500u     /* the BMW list this soon after the graphic view: part of leaving, not a return */
+#define SEEN_MS 2000u     /* the graphic view was in front for less: it is not opened again by itself */
 #define PAINT_MS 500u     /* BMW rows */
 #define FRAME_MS 33u      /* graphic view; needle easing runs at this rate */
 #define FAST_MS 19u       /* the same, while drawing takes little: every turn of CFW, which comes about each 20 ms */
@@ -34,6 +37,8 @@ static unsigned sent_page,sent_bank;
 static N57Mask sent_mask;
 static struct {unsigned pending,n,peak,merged;uint32_t key,ms;} nav;
 static struct {uint32_t since;unsigned frames,drew,ms,most,kpx;} perf;
+/* Switching between the graphic view and the rest of the CIC. back: it lost the screen without being closed by the user. */
+static struct {uint32_t open,left,asked,first;unsigned back,closing,frames,kept,told;} sw;
 static N57Screens screens;              /* pages and lists of the user; all zero = the usual ones */
 #define PAGES (N57_USER_LISTS+1u)
 /* BMW pages in the order of the menu: the lists of the user take the place of the three with values. */
@@ -81,6 +86,13 @@ static void stop_reading(void)
  reading=0;n57_collect_run(0);
 }
 
+/* The collector is idle while no view is in front: it holds what it knows of the ECU and sends no request. One that is
+ * still looking for the ECU does ask, so it ends soon. */
+static uint32_t keep_ms(void)
+{
+ const char *s=bmw.m.status;
+ return bmw.m.available && (!strncmp(s,"ECU identificada",16) || !strncmp(s,"Registros exportados",20))?HOLD_MS:KEEP_MS;
+}
 /* Nothing is read for a view that is not in front, except a log in progress. */
 static void ask(uint32_t now)
 {
@@ -212,20 +224,29 @@ static void open_page(unsigned page)
  cfw_hmi_screen(&s);
  show_page(1);paint_ms=cfw_time_ms();
 }
+static void open_view(void)
+{
+ sw.asked=cfw_time_ms();if(!sw.asked)sw.asked=1;
+ cfw_hmi_fullscreen(1);
+}
+static void close_view(void)
+{
+ sw.closing=1;cfw_hmi_fullscreen(0);
+}
 static void open_graphic(void)
 {
  N57Model *m=&bmw.m;
  listed=0;m->page=n57_first_page(m);m->selected=m->detail=m->moved=0;
  m->history_count=m->history_head=0;
  if(m->available)while(!(m->available>>m->selected&1u))m->selected++;
- cfw_hmi_fullscreen(1);
+ open_view();
 }
 /* A list in letters that the font of BMW may lack. */
 static void open_drawn(unsigned page)
 {
  N57Model *m=&bmw.m;
  listed=m->page=page;m->selected=m->detail=m->moved=m->most=0;
- cfw_hmi_fullscreen(1);
+ open_view();
 }
 /* ---- Performances. Native text rows, passive speed only. ---- */
 #define PERF_PICK 4u
@@ -294,7 +315,7 @@ static void select_performance(unsigned row)
 static void select_row(int row)
 {
  if(row<0)return;
- touched=1;
+ touched=1;sw.back=0;
  if(view==PERFORMANCE){if(shown)select_performance((unsigned)row);return;}
  if(view==BMW){
   unsigned action;
@@ -330,6 +351,9 @@ static void hmi(uint32_t id)
  if(id==CFW_HMI_LIST){
   if(view==BMW || view==PERFORMANCE){leave_front();view=LIST;}
   show_list();
+  /* Back from another menu, Android Auto or the map: the view that was in front, on its page, without a press in the list. */
+  if(sw.back && (uint32_t)(cfw_time_ms()-sw.left)>=AWAY_MS)open_view();
+  sw.back=0;
  }else if(id==CFW_HMI_HIDDEN){if(view==BMW || view==PERFORMANCE)leave_front();}
  else if(id==CFW_HMI_SHOWN){
   if(view==BMW){shown=1;read_engine();show_page(1);}
@@ -365,9 +389,32 @@ static void visible(int on)
 {
  uint32_t now=cfw_time_ms();
  if(on){
+  sw.kept=running && reading;sw.open=now;sw.frames=sw.told=sw.back=sw.closing=0;
   view=GRAPHIC;shown=1;read_engine();if(listed)bmw.m.page=listed;
   memset(&perf,0,sizeof perf);perf.since=now;frame_ms=now-FRAME_MS;
- }else {leave_front();view=LIST;}
+ }else {
+  if(view==GRAPHIC && shown){
+   sw.back=!sw.closing && (uint32_t)(now-sw.open)>=SEEN_MS;sw.left=now;sw.asked=0;
+   cfw_log("switch: %s after %lu ms",sw.closing?"closed":"covered",(unsigned long)(now-sw.open));
+  }
+  sw.closing=0;leave_front();view=LIST;
+ }
+}
+/* How long the graphic view took to come back, for the log. CFW opens the screen between asked and open; the first picture is
+ * sent whole. The value is the first one of the ECU that the page shows. */
+static void switched(uint32_t now,uint32_t elapsed)
+{
+ unsigned i;N57Mask need;
+ if(sw.told)return;
+ if(++sw.frames==1){sw.first=now;return;}
+ if(sw.frames==2)sw.first+=elapsed/2u; /* CFW rests as long as the picture took */
+ need=n57_needed(&bmw.m)&bmw.m.available;
+ for(i=0;i<N57_SIGNALS && !((need>>i&1u) && n57_valid(&bmw.m,i,now));i++){}
+ if(i==N57_SIGNALS && (uint32_t)(now-sw.open)<10000u)return;
+ sw.told=1;
+ cfw_log("switch: away=%lu s cfw_ms=%lu picture_ms=%lu value_ms=%ld engine=%s",sw.left?(unsigned long)((sw.open-sw.left)/1000u):0ul,
+         sw.asked?(unsigned long)(sw.open-sw.asked):0ul,(unsigned long)(sw.first-sw.open),i<N57_SIGNALS?(long)(now-sw.open):-1l,
+         sw.kept?"kept":"new");
 }
 static int key(const CicFwKeyEventV1 *k)
 {
@@ -378,7 +425,7 @@ static int key(const CicFwKeyEventV1 *k)
  if(k->pressed && k->key==CICFW_KEY_PUSH && oldpanel==6){
   /* The 0.12 app API cannot launch an independent BMW plugin. Return
    * to the BMW list, leaving the collector and session lifecycle intact. */
-  cfw_hmi_fullscreen(0);return 1;
+  close_view();return 1;
  }
  if(k->pressed && k->key==CICFW_KEY_PUSH && oldpanel==5){
   m->fast=!m->fast;frame_ms=cfw_time_ms()-FRAME_MS;return 1;
@@ -400,7 +447,7 @@ static int key(const CicFwKeyEventV1 *k)
    nav.pending=1;nav.key=now;
   }
  }
- if(command==N57_CMD_EXIT)cfw_hmi_fullscreen(0);
+ if(command==N57_CMD_EXIT)close_view();
  else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK || command==N57_CMD_SET)change_screens(command,(m->set+1u)%(2u+!!m->imported));
  else if(command!=N57_CMD_NONE)n57_client_command(m,&bmw.client,command);
  if(cv!=m->units_cv || night!=m->night || eco!=m->eco || lead!=m->lead || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
@@ -414,7 +461,7 @@ static void draw(uint32_t now,uint32_t elapsed)
  /* CFW rests after a frame as long as it took, sending it to the screen included. */
  if(perf.drew && baked)perf.drew=baked=0;
  if(perf.drew){unsigned ms=elapsed/2u;perf.ms+=ms;if(ms>perf.most)perf.most=ms;perf.drew=0;}
- n57_tick(&bmw.m,now);
+ n57_tick(&bmw.m,now);switched(now,elapsed);
  if(s2_current(&bmw.m)==5)s2_results(&bmw.m,now);
  if(nav.pending){
   lv_disp_t *d=lv_disp_get_default();
@@ -455,7 +502,7 @@ static int start(void)
 {
  unsigned line=0;int rc=n57_screens_load(&screens,&line);
  if(rc>0)cfw_log("screens: line %u, %s",line,n57_screens_error(rc));
- view=LIST;shown=0;perf_reset();memset(&nav,0,sizeof nav);
+ view=LIST;shown=0;memset(&sw,0,sizeof sw);perf_reset();memset(&nav,0,sizeof nav);
  bmw.m.set=n57_screens_set(&bmw.m.imported);bmw.m.screens=&screens;n57_bmw_reset(&bmw);show_list();
  return 0;
 }
@@ -466,7 +513,7 @@ static void tick(uint32_t elapsed)
  if(reading && running){
   while((n=n57_link_recv(N57_TO_VIEW,packet))>0)if(!s2_accept(&bmw.m,packet))n57_client_packet(&bmw.m,&bmw.client,packet,(size_t)n);
   ask(now);
-  if((!shown || (view==PERFORMANCE && !bmw.m.logging)) && (uint32_t)(now-closed_ms)>=KEEP_MS)stop_reading();
+  if((!shown || (view==PERFORMANCE && !bmw.m.logging)) && (uint32_t)(now-closed_ms)>=keep_ms())stop_reading();
  }
  if(view==GRAPHIC && shown)draw(now,elapsed);
  else if(view==PERFORMANCE && shown && (uint32_t)(now-paint_ms)>=PAINT_MS){show_performance(0);paint_ms=now;}

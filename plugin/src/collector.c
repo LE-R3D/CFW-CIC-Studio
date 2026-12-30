@@ -311,7 +311,7 @@ void n57_collect(void *unused)
    last_log=now;
   }
   /* Back-to-back jobs while any is due; idle polling otherwise. */
-  cfw_sleep_ms(worked?2u:20u);
+  cfw_sleep_ms(worked?2u:ready && !need && !m.logging?60u:20u); /* no value is wanted: another screen is in front */
  }
  n57_session_close(&diag);n57_log_close(&log);
 }
