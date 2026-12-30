@@ -49,8 +49,8 @@ Cette page utilise la vitesse donnée par le CIC. Elle n'interroge pas le moteur
 - freinages : 100-0, 200-100, 80-0 et 130-0 km/h ;
 - pour chaque plage : temps, distance et g moyens.
 
-Les mesures ne se font que pendant que la page est affichée, ou une page de chronos du cockpit. Leur précision n'a pas encore été contrôlée dans
-une voiture.
+Les mesures se font pendant que cette page ou la vue graphique est affichée, pas dans les listes ni les menus BMW. Leur précision n'a pas encore
+été contrôlée dans une voiture.
 
 Appuyez sur la ligne **Derniers temps** ou **Meilleurs temps** pour passer de l'un à l'autre. Une étoile `*` signale une mesure moins précise.
 **Effacer cette session** demande une confirmation et ne marche qu'à l'arrêt. Si la voiture ne donne pas sa vitesse au CIC, la page l'indique.

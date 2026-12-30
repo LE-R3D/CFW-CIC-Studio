@@ -49,7 +49,7 @@ This page uses the speed given by the CIC. It does not query the engine and need
 - braking: 100-0, 200-100, 80-0 and 130-0 km/h;
 - for each range: time, distance and average g.
 
-It only measures while this page, or a timing page of the cockpit, is shown. Its accuracy has not been checked in a car yet.
+It measures while this page or the graphic view is shown, not in the BMW lists or menus. Its accuracy has not been checked in a car yet.
 
 Press the **Last times** or **Best times** row to switch between them. A star `*` marks a less precise measurement. **Clear this session** asks for
 confirmation and only works when stopped. If the car does not give its speed to the CIC, the page says so.
