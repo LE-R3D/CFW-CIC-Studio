@@ -34,7 +34,7 @@ The car has been driven with several versions, up to 0.9.18, and 0.9.20 is insta
 multimedia and navigation screens are confirmed there, and so is the choice of the language (0.9.18).
 
 **Return from another application, from the log of 0.9.17:** the first picture comes 4.4 to 5.2 s after the request. CFW takes 1.1 to 1.8 s of that to open the
-screen. In 8 returns, the values were in the first picture 5 times and came 0.4 s later the other 3 times. 0.9.17 saves half a second at most, and not at
+screen. In 8 returns, cameras included, the values were in the first picture 5 times and came 0.4 s later the other 3 times. 0.9.17 saves half a second at most, and not at
 every return.
 
 ### Still to be confirmed in this car
