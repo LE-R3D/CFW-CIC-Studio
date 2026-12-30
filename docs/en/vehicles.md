@@ -33,11 +33,13 @@
 The car has been driven with several versions, up to 0.9.18, and 0.9.20 is installed in it. The rev bar that warns before the red zone, the DSC state and the quick return from the
 multimedia and navigation screens are confirmed there, and so is the choice of the language (0.9.18).
 
+**Return from another application, from the log of 0.9.17:** the first picture comes 4.4 to 5.2 s after the request. CFW takes 1.1 to 1.8 s of that to open the
+screen. In 8 returns, the values were in the first picture 5 times and came 0.4 s later the other 3 times. 0.9.17 saves half a second at most, and not at
+every return.
+
 ### Still to be confirmed in this car
 
-- **Version 0.9.15**: the faster return from Android Auto.
 - **Version 0.9.16**: the size of the curves.
-- **Version 0.9.17**: the values in the first picture on coming back.
 - **Cylinder corrections 5 and 6**, added in 0.9.7.
 
 ### Not available in this car

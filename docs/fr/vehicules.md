@@ -33,11 +33,13 @@
 La voiture a roulé avec plusieurs versions, jusqu'à la 0.9.18, et la 0.9.20 y est installée. La barre de régime qui prévient avant la zone rouge, l'état du DSC et le retour rapide depuis le
 multimédia et la navigation y sont confirmés, ainsi que le choix de la langue (0.9.18).
 
+**Retour depuis une autre application, d'après le journal de la 0.9.17 :** la première image arrive 4,4 à 5,2 s après la demande. Le CFW en prend 1,1 à 1,8 pour
+ouvrir l'écran. Sur 8 retours, les valeurs étaient dans la première image 5 fois, et 0,4 s plus tard les 3 autres fois. La 0.9.17 fait gagner une demi-seconde
+au mieux, pas à chaque retour.
+
 ### Ce qui reste à confirmer dans cette voiture
 
-- **Version 0.9.15** : le retour plus rapide depuis Android Auto.
 - **Version 0.9.16** : la taille des courbes.
-- **Version 0.9.17** : les valeurs présentes dès la première image au retour.
 - **Corrections des cylindres 5 et 6**, ajoutées en 0.9.7.
 
 ### Ce qui n'est pas disponible sur cette voiture
