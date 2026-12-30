@@ -57,7 +57,7 @@ Lists in Latin letters are still real BMW lists.
 | Size of the file | 96 KB, of which 16 KB without the drawings of the letters |
 
 - **CIC Studio only.** Live Monitor cannot show these letters. The editor leaves them out of the export for Live Monitor.
-- **Your names only.** The settings, the units and the usual names stay in English, French or Spanish.
+- **Your names only.** The settings, the units and the usual names follow the language of the app, one of eight chosen in Settings.
 - **Very large sizes.** The letters are drawn at 32 pixels. Enlarged a lot, they get a little blurred.
 - **Signs shared by Chinese and Japanese.** One drawing is kept for each sign in a project.
 - **Arabic.** Short vowels (diacritics) are removed. Write numbers with 0 to 9: up to and including version 0.9.14, Eastern digits (٠ to ٩)
@@ -75,6 +75,7 @@ Lists in Latin letters are still real BMW lists.
 ## What was checked
 
 The automatic tests draw names in seven languages, with and without a theme, at both screen widths, and the module built for the CIC was
-tried in simulation. **No specific report about these scripts in a real car has been recorded yet.**
+tried in simulation. **The owner of the test car has seen these
+scripts displayed on their CIC** (30 December 2026).
 
 Format of the `#L3G` and `#L3L` lines: [`plugin/docs/screens.md`](../../plugin/docs/screens.md#names-and-sizes-since-098).

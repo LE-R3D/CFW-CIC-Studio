@@ -41,7 +41,8 @@ typedef struct {
  unsigned char shape;                  /* drawing of the ring of a dial or of a bar, (#L3D); 0 = the usual one */
  /* Of a chart (#L3C): the seconds it covers, the size of its numbers in hundredths (0 = none) and, per curve, its scale:
   * 0 the usual one, 1 as the values go, 2 lo to hi. */
- struct N57Axis {unsigned char active,size,mode[3];unsigned short seconds;float lo[3],hi[3];} axis;
+ /* tall (#L3H): the part of the height, in hundredths, that a curve of mode 1 fills, 0 = as usual; thick: its line in pixels, 0 = 2. */
+ struct N57Axis {unsigned char active,size,mode[3],tall,thick;unsigned short seconds;float lo[3],hi[3];} axis;
  unsigned char zoom[3];                /* value, name and unit, in hundredths of their usual size; 0 = as usual */
 } N57Widget;
 typedef struct {

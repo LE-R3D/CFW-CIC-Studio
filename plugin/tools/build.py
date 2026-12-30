@@ -127,7 +127,12 @@ def package(binaries,sdk,sdk_info,private_profile=None,dev=False):
     version = fields['version']
     if f'#define N57_VERSION "{version}"' not in (ROOT/'include/n57/core.h').read_text():
         raise ValueError('N57_VERSION differs from plugin.ini')
-    receipt={'app':fields['name'],'version':version,'menu':fields['menu'],'state':'BUILD_ONLY_NOT_VEHICLE_VALIDATED',
+    # Nothing in CFW reads the receipt. The car is the one the app is developed with; this very build is checked by tests only
+    # until last_version_driven names it.
+    car=json.loads((ROOT/'packaging/vehicle.json').read_text(encoding='utf8'))
+    receipt={'app':fields['name'],'version':version,'menu':fields['menu'],'state':car['state'],
+             'last_version_driven':car['last_version_driven'],'this_version_driven':car['last_version_driven']==version,
+             'development_vehicle':car['development_vehicle'],
              'private_profile':bool(private_profile),
              'diagnosis_transport':'PROFILE_GATED_READ_ONLY',
              'cfw':sdk_info,'cfw_sdk':'unpinned-development' if dev else 'pinned','dependencies':LOCK,'files':{p.name:{'bytes':p.stat().st_size,'sha256':sha(p)} for p in sorted(target.iterdir())}}

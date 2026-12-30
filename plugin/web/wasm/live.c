@@ -50,8 +50,8 @@ void live_engine(int diesel,unsigned low,unsigned high)
  strcpy(model.identity,diesel?"DDE / D73N57B0":"DME / MSD80");
  n57_available(&model,(N57Mask)high<<32|low);
 }
-/* 0 English, 1 Spanish, 2 French. */
-void live_language(int language){model.spanish=language==1;model.french=language==2;}
+/* In the order of src/text.h: 0 English, 1 Spanish, 2 French... */
+void live_language(int language){model.cic=(unsigned)language;}
 /* 0..4 = usual page, 5 and more = page of the file, 32 and more = its lists on the whole screen, with a row selected. */
 void live_page(unsigned page){model.page=page;}
 void live_row(unsigned row){model.selected=row;}

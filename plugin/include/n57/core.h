@@ -2,11 +2,12 @@
 #define N57_CORE_H
 #include <stddef.h>
 #include <stdint.h>
-#define N57_VERSION "0.9.15"
+#define N57_VERSION "0.9.18"
 #define N57_HISTORY 301
 #define N57_PAGES 5
 #define N57_LAYOUTS 4 /* Driving page: gauges, digital, bars, minimal */
-#define N57_SETTINGS_ITEMS 15
+#define N57_SETTINGS_ITEMS 16
+#define N57_LANGUAGES 8 /* in the order of src/text.h */
 #define N57_WIRE_MAX 192
 enum N57Signal {
  N57_RPM, N57_COOLANT, N57_OIL, N57_MAP, N57_BARO, N57_TORQUE,
@@ -72,7 +73,7 @@ typedef struct {
  N57Place place;
  const struct N57Screens *screens;unsigned screens_serial; /* pages of the user (screens.h) or NULL; serial changes with them */
  char screens_note[64];                                   /* what came of the last import */
- unsigned spanish,french; /* neither: English */
+ unsigned cic,tongue; /* language of the CIC; the one chosen in Settings, from 1, or 0 to follow the CIC */
 } N57Model;
 extern const N57Definition n57_definition[N57_SIGNALS];
 void n57_init(N57Model *m, int demo);
@@ -86,6 +87,10 @@ void n57_available(N57Model *m,N57Mask mask);
 extern const char *const n57_lead_name[5]; /* of N57Model.lead/2 */
 #define N57_QUICK (1ULL<<61) /* in the mask of PAGE: a rev bar is in front, engine speed is read without a pause */
 int n57_rev_bar(const N57Model *m);
+unsigned n57_language(const N57Model *m); /* the one in use, 0 to N57_LANGUAGES-1 */
+unsigned n57_cic_language(uint32_t id); /* of mmi.language; English for a number that nobody has seen in a car */
+extern const char *const n57_language_name[N57_LANGUAGES]; /* each in its own language */
+void n57_language_row(const N57Model *m,char *out,size_t cap); /* the row of Settings */
 extern const char *const n57_set_name[3]; /* of N57Model.set */
 unsigned n57_setting_visible(const N57Model *m,unsigned index);
 unsigned n57_visible(const N57Model *m,unsigned page);

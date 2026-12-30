@@ -115,7 +115,7 @@ static void user_chart(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int 
  lv_obj_set_style_border_width(c,0,0);lv_obj_set_style_pad_all(c,0,0);
  lv_obj_set_style_line_width(c,1,LV_PART_MAIN);lv_obj_set_style_line_opa(c,LV_OPA_COVER,LV_PART_MAIN);
  lv_obj_set_style_line_color(c,lv_color_hex(LINE),LV_PART_MAIN);
- lv_obj_set_style_line_width(c,2,LV_PART_ITEMS);lv_obj_set_style_line_opa(c,LV_OPA_COVER,LV_PART_ITEMS);
+ lv_obj_set_style_line_width(c,w->axis.thick?w->axis.thick:2,LV_PART_ITEMS);lv_obj_set_style_line_opa(c,LV_OPA_COVER,LV_PART_ITEMS);
  lv_obj_set_style_size(c,0,LV_PART_INDICATOR);
  s->points=w->axis.active?w->axis.seconds+1u:N57_HISTORY;
  s->every=(w->axis.active?box.right-box.left:width-18)<=(int)s->points?2u:1u; /* LVGL needs more pixels than points */

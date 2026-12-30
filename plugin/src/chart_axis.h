@@ -34,6 +34,17 @@ static void ax_nice(float *lo,float *hi,int rows)
   if(from+step*(float)rows>=b-step*0.001f){*lo=from;*hi=from+step*(float)rows;return;}
  }
 }
+/* From lo to hi with no more room than asked for: a step of two digits, which is less round. unit: the least that the numbers have room for. */
+static void ax_close(float *lo,float *hi,int rows,float unit)
+{
+ float step=(*hi-*lo)/(float)rows,a=*lo;long n;
+ while(step/unit>=100)unit*=10;
+ n=(long)(a/unit);if((float)n*unit>a)n--;
+ a=(float)n*unit;
+ n=(long)((*hi-a)/(float)rows/unit);while(a+(float)n*unit*(float)rows<*hi-unit*0.001f)n++;
+ if(unit<0.5f && n%10==0)n++; /* the step tells how many decimals the numbers have */
+ *lo=a;*hi=a+(float)n*unit*(float)rows;
+}
 /* Room for the widest number of a curve. */
 static int ax_width(const N57Widget *w,unsigned i,const lv_font_t *f)
 {
@@ -42,7 +53,8 @@ static int ax_width(const N57Widget *w,unsigned i,const lv_font_t *f)
   float all=w->axis.hi[i]-w->axis.lo[i];
   ax_number(b,sizeof b,w->axis.lo[i]+all*(float)k/4,all/4);lv_txt_get_size(&z,b,f,0,0,LV_COORD_MAX,LV_TEXT_FLAG_NONE);if(z.x>most)most=z.x;
  }else{
-  strcpy(b,d->max>999?"8888":d->max>99?d->min<0?"-888":"888":d->min<0?"-8.8":"88.8");
+  if(w->axis.tall && w->axis.mode[i]==1)strcpy(b,d->max>999?"8888":d->max>99?"888.8":d->min<0?"-8.88":"88.88");
+  else strcpy(b,d->max>999?"8888":d->max>99?d->min<0?"-888":"888":d->min<0?"-8.8":"88.8");
   lv_txt_get_size(&z,b,f,0,0,LV_COORD_MAX,LV_TEXT_FLAG_NONE);most=z.x;
  }
  return most+2;
@@ -102,7 +114,7 @@ static void ax_scale(const N57Ui *u,const N57Model *m,const N57Widget *w,N57User
   unsigned id=w->signal[i];float per=(float)shown(m,id,1),lo=0,hi=0;int rows=s->marks?s->marks:4,first=1,row;
   if(w->axis.mode[i]!=1){lo=w->axis.mode[i]?w->axis.lo[i]:ax_usual(id,0);hi=w->axis.mode[i]?w->axis.hi[i]:ax_usual(id,1);lo*=per;hi*=per;}
   else{
-   float least=(float)(n57_definition[id].max-n57_definition[id].min)*0.02f*per;
+   float least=(float)(n57_definition[id].max-n57_definition[id].min)*(w->axis.tall?0.01f:0.02f)*per;
    for(k=i;k<w->count;k++)if(s->axis_of[k]==i)for(j=0;j<=w->axis.seconds;j++){
     float v=ax_value(u,w->signal[k],j);if(v==N57_NO_VALUE)continue;
     v*=per;if(first || v<lo)lo=v;if(first || v>hi)hi=v;first=0;
@@ -110,9 +122,13 @@ static void ax_scale(const N57Ui *u,const N57Model *m,const N57Widget *w,N57User
    if(first){if(s->hi[i]>s->lo[i])continue;lo=ax_usual(id,0)*per;hi=ax_usual(id,1)*per;}
    else{
     /* It grows at once and gets smaller only when half of it is empty, so it does not dance. */
-    if(s->hi[i]>s->lo[i] && lo>=s->lo[i] && hi<=s->hi[i] && ((hi-lo)*2>=s->hi[i]-s->lo[i] || s->hi[i]-s->lo[i]<=least*2.6f))continue;
+    if(s->hi[i]>s->lo[i] && lo>=s->lo[i] && hi<=s->hi[i] && ((hi-lo)*(w->axis.tall?133.0f/(float)w->axis.tall:2)>=s->hi[i]-s->lo[i] || s->hi[i]-s->lo[i]<=least*(w->axis.tall?133.0f/(float)w->axis.tall:2.6f)))continue;
     if(hi-lo<least){float mid=(lo+hi)/2;int plus=lo>=0;lo=mid-least/2;hi=mid+least/2;if(plus && lo<0){hi-=lo;lo=0;}}
-    ax_nice(&lo,&hi,rows);
+    if(w->axis.tall){
+     float more=(hi-lo)*(100.0f/(float)w->axis.tall-1)/2;int plus=lo>=0;
+     lo-=more;hi+=more;if(plus && lo<0){hi-=lo;lo=0;}
+     ax_close(&lo,&hi,rows,n57_definition[id].max>999?1:n57_definition[id].max>99?0.1f:0.01f);
+    }else ax_nice(&lo,&hi,rows);
    }
   }
   s->lo[i]=lo;s->hi[i]=hi;

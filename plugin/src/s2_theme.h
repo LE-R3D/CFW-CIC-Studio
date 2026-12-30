@@ -132,8 +132,7 @@ static const char *th_words(const N57Widget *w,const char *s,char out[N57_NAME])
  if(!w->own.active || !w->own.name)return s;
  if(w->own.name==1)return "";
  for(i=0;s[i] && i<N57_NAME-1u;i++){
-  unsigned char c=(unsigned char)s[i],before=i?(unsigned char)s[i-1]:0;
-  out[i]=(char)((c>='a' && c<='z') || (before==0xc3 && c>=0xa0 && c!=0xb7 && c!=0xbf)?c-32:c);
+  out[i]=(char)upper((unsigned char)s[i],i?(unsigned char)s[i-1]:0);
  }
  out[i]=0;return out;
 }
@@ -412,25 +411,6 @@ static void th_level(ThBar *b,float to)
 /* ---- pieces of a page: decoration when th.bake, objects when th.live ---- */
 static const char *th_unit(const N57Model *m,unsigned id)
 {const char *s=unit_text(m,id);return !strcmp(s,"C")?"°C":!strcmp(s,"C/s")?"°C/s":s;}
-/* In the order of the languages of text.h. The theme font has the accents. */
-static const char *th_name(unsigned id)
-{
- static const char *const names[3][34]={
-  {"RPM","Coolant","Oil","Intake","Atmosphere","Torque","Target boost","Rail","Target rail","Intake air","Air flow",
-   "Injection","Exhaust","DPF inlet","DPF pressure","Soot","Ash","Regeneration","Since regen.","Pedal","Cylinder 1",
-   "Cylinder 2","Cylinder 3","Cylinder 4","Cylinder 5","Cylinder 6","Ignition","Lambda 1","Lambda 2","Throttle",
-   "Wastegate","Low pressure","Boost","Power"},
-  {"RPM","Refrigerante","Aceite","Admisión","Atmosférica","Par motor","Turbo objetivo","Rail","Rail objetivo",
-   "Aire admisión","Caudal aire","Inyección","Escape","Entrada DPF","Presión DPF","Hollín","Ceniza","Regeneración",
-   "Desde regen.","Acelerador","Cilindro 1","Cilindro 2","Cilindro 3","Cilindro 4","Cilindro 5","Cilindro 6","Avance",
-   "Lambda 1","Lambda 2","Mariposa","Wastegate","Baja presión","Turbo","Potencia"},
-  {"Régime","Eau","Huile","Admission","Atmosphère","Couple","Cible turbo","Rail","Cible rail","Air admis","Débit d'air",
-   "Injection","Échappement","Entrée FAP","Pression FAP","Suies","Cendres","Régénération","Depuis régén.","Pédale",
-   "Cylindre 1","Cylindre 2","Cylindre 3","Cylindre 4","Cylindre 5","Cylindre 6","Avance","Lambda 1","Lambda 2",
-   "Papillon","Wastegate","Basse pression","Turbo","Puissance"}
- };
- return id<34u?names[language][id]:"";
-}
 static lv_obj_t *th_value(N57Ui *u,int x,int y,int w,int align,const lv_font_t *f,unsigned c)
 {
  lv_obj_t *o=raw_label(u->screen,"--",x,y+tp_shift(f),w,tp_font(f),th_ink(c));
@@ -462,16 +442,17 @@ static void th_track(int slot,int x,int y,int w,int h,int steps,float z2,int blo
  }
  if(th.live){b->x=x;b->y=y;b->w=w;b->h=h;b->steps=steps;b->lean=lean;b->at=0;b->lit=s;b->back=th_back_colour(t);b->on=s!=NULL;}
 }
-/* The texts of files and panels are ASCII, for the fonts of LVGL. This font can write the usual ones properly. */
+/* This page can write accents: the theme font does. */
+static int th_writes(void){return !th.plain && (th.front || th.bake);}
+/* The titles of the files are ASCII, for the fonts of LVGL. This font can write the usual ones properly. */
 static const char *th_accents(const char *s)
 {
  static const char *const words[][3]={
-  {"\002","Acces","Accès"},{"\002","Reglages","Réglages"},{"\002","Temperatures","Températures"},{"\002","Regeneration","Régénération"},
+  {"\002","Reglages","Réglages"},{"\002","Temperatures","Températures"},{"\002","Regeneration","Régénération"},
   {"\002","Echappement","Échappement"},{"\002","Regime","Régime"},{"\002","Filtre a particules","Filtre à particules"},
-  {"\001","Admision","Admisión"},{"\001","Inyeccion","Inyección"},{"\001","Filtro de particulas","Filtro de partículas"},
-  {"\001","Ultimos tiempos","Últimos tiempos"},{"\001","Volver por el menu BMW","Volver por el menú BMW"}};
+  {"\001","Admision","Admisión"},{"\001","Inyeccion","Inyección"},{"\001","Filtro de particulas","Filtro de partículas"}};
  unsigned i;
- if(!th.plain && (th.front || th.bake))for(i=0;i<sizeof words/sizeof *words;i++)if((unsigned)words[i][0][0]==language && !strcmp(s,words[i][1]))return words[i][2];
+ if(th_writes())for(i=0;i<sizeof words/sizeof *words;i++)if((unsigned)words[i][0][0]==language && !strcmp(s,words[i][1]))return words[i][2];
  return s;
 }
 static void th_show(lv_obj_t *o,const lv_font_t *font,unsigned rgb,char text[128])
@@ -487,13 +468,12 @@ static void th_show(lv_obj_t *o,const lv_font_t *font,unsigned rgb,char text[128
 /* The word of torque or power, which changes while the car drives the engine. Any other name is part of the decoration. */
 static void th_label(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int align,const lv_font_t *f,px c,const char *name,int room)
 {
- static const char *const down[3][2]={{"Engine braking","Recovery"},{"Freno motor","Recuperación"},{"Frein moteur","Récupération"}};
  unsigned id=w->signal[0];int mode=th_back(id,s->min);static char kept[N57_USER_WIDGETS][2][N57_NAME];unsigned p=id==N57_POWER,k;char ascii[N57_NAME];
  s->back_from=mode!=BACK_SIGN && mode!=BACK_NONE?(s->max-s->min)*0.25f:0;s->zero=mode==BACK_ZERO;
  if(mode>=BACK_SIGN || !*name){th_text(x,y,align,f,c,name);return;}
  if(!th.live)return;
  k=(unsigned)(s-u->widget);if(k>=N57_USER_WIDGETS)return;
- snprintf(kept[k][0],N57_NAME,"%s",name);snprintf(kept[k][1],N57_NAME,"%s",th_words(w,tx_name(w,1,down[language][p]),ascii));
+ snprintf(kept[k][0],N57_NAME,"%s",name);snprintf(kept[k][1],N57_NAME,"%s",th_words(w,tx_name(w,1,word_down[language][p]),ascii));
  for(p=0;p<2;p++){if(th.plain){tp_ascii(kept[k][p],ascii,sizeof ascii);snprintf(kept[k][p],N57_NAME,"%s",ascii);}s->names[p]=kept[k][p];}
  s->name_font[0]=f;s->name_font[1]=th_fit(f,s->names[1],room);s->name_y=y;
  s->name=th_value(u,align==1?x-room/2:align==2?x-room:x,y,room,align,f,c);lv_label_set_text(s->name,s->names[0]);
@@ -526,7 +506,7 @@ static void th_sample(const N57Model *m,unsigned id,const N57UserUi *s,char out[
 static const lv_font_t *const th_digits[]={&th_font_124,&th_font_78,&th_font_46,&th_font_30,&th_font_22,&th_font_18};
 static void th_cell(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,int slot,int x,int y,int W,int H)
 {
- unsigned id=w->signal[0];char sample[24],words[N57_NAME];const char *unit=w->own.active && w->own.unit?"":th_unit(m,id),*name=th_words(w,tx_name(w,0,th_name(id)),words);px ink=th_own(w,OWN_NAME,TH_GREY),digits=th_own(w,OWN_VALUE,TH_WHITE);
+ unsigned id=w->signal[0];char sample[24],words[N57_NAME];const char *unit=w->own.active && w->own.unit?"":th_unit(m,id),*name=th_words(w,tx_name(w,0,word_name(id)),words);px ink=th_own(w,OWN_NAME,TH_GREY),digits=th_own(w,OWN_VALUE,TH_WHITE);
  int isbar=w->kind==N57_W_BAR,flat=H<76,full=W,i,vw,uw,room,tot,left,vy,uy,thick=0;const lv_font_t *f,*nf,*uf;
  float z2=1.1f;
  if(id==N57_REGEN){strcpy(sample,"Inactive");i=3;unit="";}else{th_sample(m,id,s,sample);i=0;}
@@ -567,7 +547,7 @@ static void th_cell(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,i
 }
 static void th_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,int k,int x,int y,int W,int H)
 {
- unsigned id=w->signal[0];int size=W<H?W:H,r=size/2-4,cx=x+W/2,cy=y+H/2,div,decimals=0,i,small=r<120;char text[24],words[N57_NAME];const char *name=th_words(w,tx_name(w,0,th_name(id)),words);
+ unsigned id=w->signal[0];int size=W<H?W:H,r=size/2-4,cx=x+W/2,cy=y+H/2,div,decimals=0,i,small=r<120;char text[24],words[N57_NAME];const char *name=th_words(w,tx_name(w,0,word_name(id)),words);
  float z2=w->zoned?(((float)shown(m,id,w->zone[1])-s->min)/(s->max-s->min)):1.1f,inner;ThRing *g;ThDial *d=th.dial+k;const lv_font_t *f;
  div=divisions(s->max-s->min,small?4:5,&decimals);
  if(th.live)d->on=0;
@@ -678,27 +658,11 @@ static int th_drive(int cx,int y0,int H,int from,int rows)
  }
  return y<H;
 }
-static const char *const th_block_names[3][8][5]={
- {{"Sport","Boost","Oil","Coolant","RPM"},{"xDrive","DSC state","Front target","VTG protection",""},
-  {"Temperatures","Oil","Coolant","Intake air","DPF inlet"},{"Turbo","Boost","Absolute pressure","Absolute target","Air flow"},
-  {"Timing","0-100","100-200","100-0","Peak braking"},{"Shortcuts","Up","Down","iDrive press","Android Auto"},
-  {"DPF","Regeneration","Soot","Pressure drop","Since regeneration"},
-  {"Injection","Rail pressure","Cylinders 1 / 2","Cylinders 3 / 4","Cylinders 5 / 6"}},
- {{"Sport","Turbo","Aceite","Refrigerante","RPM"},{"xDrive","Estado DSC","Objetivo del.","Protección VTG",""},
-  {"Temperaturas","Aceite","Refrigerante","Aire admisión","Entrada DPF"},{"Turbo","Sobrepresión","Presión absoluta","Objetivo absoluto","Caudal aire"},
-  {"Tiempos","0-100","100-200","100-0","Pico frenada"},{"Accesos","Arriba","Abajo","Pulsar iDrive","Android Auto"},
-  {"DPF","Regeneración","Hollín","Presión diferencial","Desde regeneración"},
-  {"Inyección","Presión rail","Cilindros 1 / 2","Cilindros 3 / 4","Cilindros 5 / 6"}},
- {{"Sport","Turbo","Huile","Eau","Régime"},{"xDrive","État DSC","Consigne AV","Protection VTG",""},
-  {"Températures","Huile","Eau","Air admis","Entrée FAP"},{"Turbo","Suralimentation","Pression absolue","Cible absolue","Débit d'air"},
-  {"Chronos","0-100","100-200","100-0","Pic de frein"},{"Accès","Haut","Bas","Appui iDrive","Android Auto"},
-  {"FAP","Régénération","Suies","Pression différentielle","Depuis régénération"},
-  {"Injection","Pression rail","Cylindres 1 / 2","Cylindres 3 / 4","Cylindres 5 / 6"}}};
 /* The centre panel. The texts of s2_render_block go to the same labels as before. The front axle values of the xDrive panel can be
  * left out; with rear drive they do not exist, nor does the protection of the transfer case. */
 static void th_block(N57Ui *u,const N57Widget *w,int x,int y,int W,int H)
 {
- const char *const *usual=th_block_names[language][w->panel-1];const char *names[5];int i,xd=w->panel==2,car=xd && th.t->car && W>=360,shown=0,k=0;px accent=th.t->c[C_ACCENT];
+ const char *const *usual=word_block[language][w->panel-1];const char *names[5];int i,xd=w->panel==2,car=xd && th.t->car && W>=360,shown=0,k=0;px accent=th.t->c[C_ACCENT];
  int show[4];unsigned big=w->zoom[0],little=w->zoom[1];
  for(i=0;i<5;i++)names[i]=tx_name(w,(unsigned)i,usual[i]);
  if(xd && th_sdrive(th.t) && !w->label[0])names[0]="sDrive";
@@ -760,7 +724,7 @@ static void th_chart(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int W,
 {
  unsigned i;lv_obj_t *c;
  for(i=0;i<w->count;i++){
-  unsigned color=th_curve(i);char words[N57_NAME];const char *name=th_words(w,tx_name(w,i,th_name(w->signal[i])),words);const lv_font_t *f=th_sized(&th_font_22,w->zoom[1],name,(W-20)/w->count-6);
+  unsigned color=th_curve(i);char words[N57_NAME];const char *name=th_words(w,tx_name(w,i,word_name(w->signal[i])),words);const lv_font_t *f=th_sized(&th_font_22,w->zoom[1],name,(W-20)/w->count-6);
   if(w->zoom[1])f=tx_fit(f,name,0,32);
   th_text(x+10+(int)i*(W-20)/w->count,y+4+(w->zoom[1]?(25-f->line_height)/2:0),0,f,color,name);
  }

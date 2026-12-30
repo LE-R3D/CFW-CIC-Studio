@@ -3,13 +3,17 @@
 #include "n57/ui.h"
 #include <cicfw/app.h>
 #include <assert.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 static uint32_t now=1000;
 uint32_t cfw_time_ms(void){return now;}
 void cfw_lock(void){}
 void cfw_unlock(void){}
-void cfw_log(const char *f,...){(void)f;}
+static char told[200];static unsigned answer; /* the last "switch:" line; ms until the fake collector sends a value */
+void cfw_log(const char *f,...){va_list v;if(strncmp(f,"switch: away",12))return;va_start(v,f);vsnprintf(told,sizeof told,f,v);va_end(v);}
+static void value(uint32_t stamp);
+void cfw_sleep_ms(uint32_t ms){now+=ms;if(answer){answer=answer>ms?answer-ms:0;if(!answer)value(now);}}
 static CfwJobFn work,done;static unsigned jobs;
 int cfw_job(CfwJobFn w,CfwJobFn d,void *a){(void)a;work=w;done=d;++jobs;return 0;}
 int cfw_job_cancelled(void){return 0;}
@@ -54,6 +58,7 @@ void n57_ui_update(N57Ui *u,const N57Model *m,uint32_t t){(void)u;(void)t;++draw
 void n57_ui_fps(N57Ui *u,unsigned t){(void)u;(void)t;}
 
 static const CfwApp *a;static char asked[N57_WIRE_MAX];
+static void value(uint32_t stamp){char p[N57_WIRE_MAX];snprintf(p,sizeof p,"N57/1 S 0 2500 %lu 1",(unsigned long)stamp);n57_link_send(N57_TO_VIEW,p);}
 static void run(unsigned ms)
 {
  char p[N57_WIRE_MAX];
@@ -75,7 +80,7 @@ static void test_performance(void)
 {
  unsigned i,old_jobs=jobs,old_saves=saves,n;
  static const unsigned char invalid[]={0,9,0,'X',0,0,0,0};
- a->language(1);assert(!a->start() && at("Performance")==5);
+ a->language(2);assert(!a->start() && at("Performance")==5);
  a->select(5);assert(!strcmp(title,"Performance") && !strcmp(row[0],"CIC speed unavailable") && !strcmp(row[13],"Reset only when stopped"));
  a->language(4);assert(!strcmp(row[3],"Pico frenada  --"));a->hmi(CFW_HMI_LIST);assert(at("Prestaciones")==5);
  a->language(6);assert(!strcmp(row[0],"Vue graphique | --") && !strcmp(row[1],"Conduite") && !strcmp(row[3],"FAP / Essence") &&
@@ -119,7 +124,7 @@ static void test_performance(void)
  a->select(at("Performances"));report_speed(110);run(500);
  assert(at("0-100   --")==5);
  a->language(4);assert(!strcmp(title,"Performances") && rows==14); /* the title is sent when the page opens */
- a->hmi(CFW_HMI_LIST);assert(rows==6 && at("Prestaciones")==5);a->language(1);
+ a->hmi(CFW_HMI_LIST);assert(rows==6 && at("Prestaciones")==5);a->language(2);
  assert(jobs==old_jobs && saves==old_saves && !n57_collect_wanted());
  a->stop();
  puts("Performances: simulated CFW events, all rows, last/best, reset, invalid data and visibility OK");
@@ -168,6 +173,21 @@ static void test_switch(void)
  /* Away for five minutes: the same session, and the view opens by itself on the page it had. */
  n=jobs;full=-1;a->visible(0);run(300000);assert(n57_collect_wanted() && !strcmp(asked,"N57/1 PAGE 4 0 0"));
  a->hmi(CFW_HMI_LIST);assert(full==1);a->visible(1);run(3000);assert(jobs==n && seen.page==N57_PAGES+1 && seen.available && !strcmp(seen.identity,"DDE / Test"));
+ /* The values are read while CFW still opens the screen, and the first picture has them. */
+ a->visible(0);run(30000);assert(!strcmp(asked,"N57/1 PAGE 4 0 0"));a->hmi(CFW_HMI_LIST);run(400);
+ assert(strcmp(asked,"N57/1 PAGE 4 0 0") && !strncmp(asked,"N57/1 PAGE ",11));value(now);run(800);
+ n=drawn;a->visible(1);now+=20;a->tick(20);assert(drawn==n+1 && n57_valid(&seen,N57_RPM,now));
+ now+=1500;a->tick(1500);assert(strstr(told,"cfw_ms=1200 picture_ms=1220 value_ms=1220 read_ms=420 wait_ms=0 engine=kept"));
+ /* A camera was in front: nobody asked before, so the first picture waits for them, and not for ever. */
+ run(3000);a->visible(0);run(10000);a->visible(1);answer=40;n=now;a->tick(20);assert(now-n==100 && n57_valid(&seen,N57_RPM,now));
+ now+=800;a->tick(900);assert(strstr(told,"cfw_ms=0 picture_ms=600 value_ms=600 read_ms=40 wait_ms=100"));
+ run(3000);a->visible(0);run(10000);a->visible(1);n=now;a->tick(20);assert(now-n==300 && !n57_valid(&seen,N57_RPM,now));
+ value(now);run(100);assert(n57_valid(&seen,N57_RPM,now) && strstr(told,"wait_ms=300"));
+ /* Longer away: CFW has given the session of the car back, and no wait is short enough. */
+ run(3000);a->visible(0);run(15000);a->visible(1);n=now;a->tick(20);assert(now==n);value(now);run(100);assert(strstr(told,"wait_ms=0"));
+ /* CFW did not open the screen: nothing is read for it any more. */
+ run(3000);a->visible(0);run(3000);a->hmi(CFW_HMI_LIST);run(5000);assert(strcmp(asked,"N57/1 PAGE 4 0 0"));run(1500);assert(!strcmp(asked,"N57/1 PAGE 4 0 0"));
+ a->visible(1);run(3000);
  /* Closed with BACK: the list stays, also the next time it is shown. */
  full=-1;press(2);assert(full==0);a->visible(0);run(3000);a->hmi(CFW_HMI_LIST);assert(full==0);run(3000);a->hmi(CFW_HMI_LIST);assert(full==0);
  /* The list comes as part of leaving, or the view had only just come: it does not pull the user back. */
@@ -206,7 +226,13 @@ int main(void)
  /* Back to the list, another page within 20 s: still the same session. */
  a->hmi(CFW_HMI_LIST);assert(!strcmp(row[0],"Graphic view | --") && rows==6);
  run(10000);a->select(4);assert(!strcmp(title,"Settings") && marked && jobs==1 && sets==2);
- n=saves;a->select(1);assert(saves==n+1 && strstr(settings,"units_cv 0"));
+ n=saves;a->select(2);assert(saves==n+1 && strstr(settings,"units_cv 0"));
+ /* The language of the CIC, or another one: at once, in the menu too, and kept for the next start. */
+ a->select(0);assert(rows==9 && !strcmp(row[0],"Automatic: CIC language") && !strcmp(row[4],"Deutsch"));
+ n=sets;a->select(4);assert(!strcmp(row[0],"Sprache: Deutsch") && strstr(settings,"language de") && sets==n+1);
+ a->language(6);assert(!strcmp(row[0],"Sprache: Deutsch"));a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Fahren") && at("Fahrleistungen")==5);
+ a->select(4);assert(!strcmp(title,"Einstellungen"));a->select(0);a->select(0);assert(!strcmp(row[0],"Langue: automatique (Fran\xc3\xa7""ais)") && !strstr(settings,"language"));
+ a->language(2);assert(!strcmp(row[0],"Language: automatic (English)"));sets=2;
  a->hmi(CICFW_HMI_CHECK);assert(sets==3 && checked);run(40);assert(strstr(asked,"LOG 1") || strstr(asked,"PAGE"));
  a->hmi(CFW_HMI_LIST);run(20100);assert(n57_collect_wanted());run(580000);assert(!n57_collect_wanted());
  /* Asked for again before the collector has ended: it starts over with the settings kept. */

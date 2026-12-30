@@ -15,6 +15,11 @@
 #define HOLD_MS 600000u   /* the same once it is identified: nothing is asked then, and the next page has its values at once */
 #define AWAY_MS 1500u     /* the BMW list this soon after the graphic view: part of leaving, not a return */
 #define SEEN_MS 2000u     /* the graphic view was in front for less: it is not opened again by itself */
+#define COMING_MS 6000u   /* the graphic view was asked for: how long its values are read before it is in front */
+#define FIRST_MS 300u     /* longest wait of the first picture for its values */
+#define WARM_MS 14000u     /* away for less: CFW still has the session of the car (15 s), and a value comes in a moment. Later it takes over a second */
+#define QUIET_MS 60u      /* the same, once some are there and no more come */
+#define REST_MS 300u      /* CFW rests after a frame as long as it took, but no longer than this */
 #define PAINT_MS 500u     /* BMW rows */
 #define FRAME_MS 33u      /* graphic view; needle easing runs at this rate */
 #define FAST_MS 19u       /* the same, while drawing takes little: every turn of CFW, which comes about each 20 ms */
@@ -36,9 +41,12 @@ static int touched;                     /* a key: an ECU that is silent is asked
 static unsigned sent_page,sent_bank;
 static N57Mask sent_mask;
 static struct {unsigned pending,n,peak,merged;uint32_t key,ms;} nav;
-static struct {uint32_t since;unsigned frames,drew,ms,most,kpx;} perf;
+static struct {uint32_t since,ready;unsigned frames,drew,ms,most,kpx,render,update;} perf;
 /* Switching between the graphic view and the rest of the CIC. back: it lost the screen without being closed by the user. */
-static struct {uint32_t open,left,asked,first;unsigned back,closing,frames,kept,told;} sw;
+static struct {uint32_t open,left,asked,at,picture;unsigned back,closing,frames,kept,told,ready,wait,read;uint32_t heard;} sw; /* read: ms from the first question to the first value */
+/* CFW is opening the graphic view, which takes it one or two seconds: its values are read meanwhile. */
+static int coming(void){return !shown && sw.asked && (uint32_t)(cfw_time_ms()-sw.asked)<COMING_MS;}
+static unsigned took(uint32_t elapsed){return elapsed>=2u*REST_MS?elapsed-REST_MS:elapsed/2u;} /* the frame before this turn */
 static N57Screens screens;              /* pages and lists of the user; all zero = the usual ones */
 #define PAGES (N57_USER_LISTS+1u)
 /* BMW pages in the order of the menu: the lists of the user take the place of the three with values. */
@@ -58,11 +66,11 @@ static void begin(void)
 {
  uint32_t next=bmw.client.pending.next; /* the collector ignores a command it has already seen */
  N57Model *m=&bmw.m;
- n57_bmw_reset(&bmw);bmw.client.pending.next=next;m->spanish=bmw.spanish;m->french=bmw.french;
+ n57_bmw_reset(&bmw);bmw.client.pending.next=next;
  /* On the first graphic opening, begin() used to reset open_graphic()'s
   * selection to the built-in page. Keep the configured first page. */
- if(view==GRAPHIC && listed)m->page=listed;
- else if(view==GRAPHIC && m->screens && m->screens->pages)m->page=n57_first_page(m);
+ if((view==GRAPHIC || coming()) && listed)m->page=listed;
+ else if((view==GRAPHIC || coming()) && m->screens && m->screens->pages)m->page=n57_first_page(m);
  n57_settings_load(m);bmw.loaded=1;
  strcpy(m->status,"Identificando ECU");
  n57_link_clear();n57_collect_run(1);sent_page=N57_PAGES;
@@ -98,10 +106,11 @@ static void ask(uint32_t now)
 {
  char packet[N57_WIRE_MAX];N57Model *m=&bmw.m;
  /* A page of the user is read as fast as the Engine page. */
- unsigned page=(!shown || view==PERFORMANCE)?(unsigned)N57_SETTINGS:view==GRAPHIC?m->page:bmw.page;
- N57Mask need=(!shown || view==PERFORMANCE)?0:view==GRAPHIC?n57_needed(m):n57_bmw_needed(&bmw);
- if(shown && view==GRAPHIC && s2_current(m)==2 && !m->secondary && m->available)need|=S2_WATCH;
- if(shown && view==GRAPHIC && need&N57_BIT(N57_RPM) && n57_rev_bar(m))need|=N57_QUICK;
+ int graphic=(shown && view==GRAPHIC) || coming(),off=!graphic && (!shown || view==PERFORMANCE);
+ unsigned page=off?(unsigned)N57_SETTINGS:graphic?m->page:bmw.page;
+ N57Mask need=off?0:graphic?n57_needed(m):n57_bmw_needed(&bmw);
+ if(graphic && s2_current(m)==2 && !m->secondary && m->available)need|=S2_WATCH;
+ if(graphic && need&N57_BIT(N57_RPM) && n57_rev_bar(m))need|=N57_QUICK;
  if(page>=N57_PAGES)page=N57_ENGINE;
  if(touched && !n57_link_send(N57_TO_COLLECTOR,"N57/1 WAKE"))touched=0;
  if(page!=sent_page || need!=sent_mask || m->secondary!=sent_bank || (uint32_t)(now-page_ms)>=PAGE_MS){
@@ -146,24 +155,24 @@ static void change_screens(int command,unsigned set)
 
 /* ---- BMW list and pages ---- */
 
-/* Texts of the Performances page: English, Spanish, French. BMW's font has the accents. */
+/* Texts of the Performances page, in the order of the languages of text.h. BMW's font has the accents. */
 enum {PERF_T_NAME,PERF_T_NO_SPEED,PERF_T_SPEED,PERF_T_ALONG,PERF_T_ACCEL,PERF_T_BRAKE,PERF_T_BEST,PERF_T_LAST,PERF_T_STOPPED,PERF_T_CONFIRM,PERF_T_RESET};
 static const char *perf_text(unsigned id)
 {
- static const char *const text[][3]={
-  {"Performance","Prestaciones","Performances"},
-  {"CIC speed unavailable","Velocidad del CIC no disponible","Vitesse CIC indisponible"},
-  {"CIC speed","Velocidad CIC","Vitesse CIC"},
-  {"Longitudinal","Longitudinal","Longitudinal"},
-  {"Peak accel.","Pico aceler.","Pic accel."},
-  {"Peak braking","Pico frenada","Pic freinage"},
-  {"Best times  >  Last","Mejores tiempos  >  \xc3\x9altimos","Meilleurs temps  >  Derniers"},
-  {"Last times  >  Best","\xc3\x9altimos tiempos  >  Mejores","Derniers temps  >  Meilleurs"},
-  {"Reset only when stopped","Reinicio solo con el coche parado","Remise \xc3\xa0 z\xc3\xa9ro \xc3\xa0 l'arr\xc3\xaat uniquement"},
-  {"Confirm the reset","Confirmar el reinicio","Confirmer la remise \xc3\xa0 z\xc3\xa9ro"},
-  {"Clear this session","Borrar esta sesi\xc3\xb3n","Effacer cette session"}
+ static const char *const text[][N57_LANGUAGES]={
+  {"Performance","Prestaciones","Performances","Fahrleistungen","Prestazioni","Prestaties","Desempenho","Osiągi"},
+  {"CIC speed unavailable","Velocidad del CIC no disponible","Vitesse CIC indisponible","CIC-Geschwindigkeit nicht verfügbar","Velocità CIC non disponibile","CIC-snelheid niet beschikbaar","Velocidade do CIC indisponível","Prędkość CIC niedostępna"},
+  {"CIC speed","Velocidad CIC","Vitesse CIC","CIC-Geschwindigkeit","Velocità CIC","CIC-snelheid","Velocidade CIC","Prędkość CIC"},
+  {"Longitudinal","Longitudinal","Longitudinal","Längs","Longitudinale","Langs","Longitudinal","Wzdłużne"},
+  {"Peak accel.","Pico aceler.","Pic accel.","Max. Beschl.","Picco accel.","Piek versn.","Pico aceler.","Maks. przysp."},
+  {"Peak braking","Pico frenada","Pic freinage","Max. Bremsung","Picco frenata","Piek remmen","Pico travagem","Maks. hamowanie"},
+  {"Best times  >  Last","Mejores tiempos  >  Últimos","Meilleurs temps  >  Derniers","Bestzeiten  >  Letzte","Tempi migliori  >  Ultimi","Beste tijden  >  Laatste","Melhores tempos  >  Últimos","Najlepsze czasy  >  Ostatnie"},
+  {"Last times  >  Best","Últimos tiempos  >  Mejores","Derniers temps  >  Meilleurs","Letzte Zeiten  >  Beste","Ultimi tempi  >  Migliori","Laatste tijden  >  Beste","Últimos tempos  >  Melhores","Ostatnie czasy  >  Najlepsze"},
+  {"Reset only when stopped","Reinicio solo con el coche parado","Remise à zéro à l'arrêt uniquement","Zurücksetzen nur im Stand","Azzeramento solo da fermo","Wissen alleen bij stilstand","Repor só com o carro parado","Zerowanie tylko na postoju"},
+  {"Confirm the reset","Confirmar el reinicio","Confirmer la remise à zéro","Zurücksetzen bestätigen","Conferma azzeramento","Wissen bevestigen","Confirmar a reposição","Potwierdź zerowanie"},
+  {"Clear this session","Borrar esta sesión","Effacer cette session","Diese Sitzung löschen","Cancella questa sessione","Deze sessie wissen","Apagar esta sessão","Wyczyść tę sesję"}
  };
- return text[id][bmw.spanish?1:bmw.french?2:0];
+ return text[id][n57_language(&bmw.m)];
 }
 static void show_list(void)
 {
@@ -226,7 +235,8 @@ static void open_page(unsigned page)
 }
 static void open_view(void)
 {
- sw.asked=cfw_time_ms();if(!sw.asked)sw.asked=1;
+ sw.kept=running && reading;sw.read=0;sw.asked=cfw_time_ms();if(!sw.asked)sw.asked=1;
+ read_engine();
  cfw_hmi_fullscreen(1);
 }
 static void close_view(void)
@@ -325,7 +335,7 @@ static void select_row(int row)
   else if(action==N57_BMW_STOCK)change_screens(N57_CMD_STOCK,0);
   else if(action==N57_BMW_SET)change_screens(N57_CMD_SET,painted[row].arg);
   else if(n57_bmw_select(&bmw,action,painted[row].arg))save();
-  if(action==N57_BMW_LOG)options(1);
+  if(action==N57_BMW_LOG)options(1);else if(action==N57_BMW_LANGUAGE)options(0);
   show_page(0);
  }else if(!row)open_graphic();
  else if(cfw_hmi_features() & CICFW_HOST_CAP_HMI_SCREEN){
@@ -374,7 +384,7 @@ static void drawn(lv_disp_drv_t *d,uint32_t ms,uint32_t px)
   uint32_t delta=cfw_time_ms()-nav.key;
   nav.pending=0;nav.n++;nav.ms+=delta;if(delta>nav.peak)nav.peak=delta;
  }
- perf.frames++;perf.drew=1;perf.kpx+=px/1000u;
+ perf.frames++;perf.drew=1;perf.kpx+=px/1000u;perf.render+=cfw_time_ms()-perf.ready;
 }
 static int open_screen(CicFwUi *unused,int width,int height)
 {
@@ -389,7 +399,8 @@ static void visible(int on)
 {
  uint32_t now=cfw_time_ms();
  if(on){
-  sw.kept=running && reading;sw.open=now;sw.frames=sw.told=sw.back=sw.closing=0;
+  if(!sw.asked){sw.kept=running && reading;sw.read=0;}
+  sw.open=now;sw.frames=sw.told=sw.back=sw.closing=sw.ready=sw.wait=0;
   view=GRAPHIC;shown=1;read_engine();if(listed)bmw.m.page=listed;
   memset(&perf,0,sizeof perf);perf.since=now;frame_ms=now-FRAME_MS;
  }else {
@@ -400,25 +411,45 @@ static void visible(int on)
   sw.closing=0;leave_front();view=LIST;
  }
 }
-/* How long the graphic view took to come back, for the log. CFW opens the screen between asked and open; the first picture is
- * sent whole. The value is the first one of the ECU that the page shows. */
+/* What the collector has sent. */
+static void hear(void)
+{
+ char packet[N57_WIRE_MAX];int n;
+ while((n=n57_link_recv(N57_TO_VIEW,packet))>0)if(!s2_accept(&bmw.m,packet)){n57_client_packet(&bmw.m,&bmw.client,packet,(size_t)n);sw.heard=cfw_time_ms();
+  if(!sw.read && n57_wire_is_value(packet) && packet[6]!='X')sw.read=sw.heard-(sw.asked?sw.asked:sw.open)+1u;
+ }
+}
+/* The values of the page that are there, one bit each. */
+static N57Mask values(uint32_t now)
+{
+ unsigned i;N57Mask need=n57_needed(&bmw.m)&bmw.m.available,have=0;
+ for(i=0;i<N57_SIGNALS;i++)if(need>>i&1u && n57_valid(&bmw.m,i,now))have|=N57_BIT(i);
+ return have;
+}
+/* The first picture takes CFW two seconds or more, and the next one comes 0.3 s later. A short wait puts the values in the first one, if they are near. */
+static uint32_t first_values(uint32_t now)
+{
+ uint32_t start=now;N57Mask need=n57_needed(&bmw.m)&bmw.m.available,have=values(now);
+ if(!reading || !running || now-sw.left>=WARM_MS)return now;
+ while(have!=need && now-start<FIRST_MS && (!have || now-sw.heard<QUIET_MS)){cfw_sleep_ms(10);hear();now=cfw_time_ms();have=values(now);}
+ sw.wait=now-start;return now;
+}
+/* How long the graphic view took to come back, for the log. CFW opens the screen between asked and open. A picture counts when it has been sent;
+ * the values are there with the first one that shows any of the ECU. */
 static void switched(uint32_t now,uint32_t elapsed)
 {
- unsigned i;N57Mask need;
- if(sw.told)return;
- if(++sw.frames==1){sw.first=now;return;}
- if(sw.frames==2)sw.first+=elapsed/2u; /* CFW rests as long as the picture took */
- need=n57_needed(&bmw.m)&bmw.m.available;
- for(i=0;i<N57_SIGNALS && !((need>>i&1u) && n57_valid(&bmw.m,i,now));i++){}
- if(i==N57_SIGNALS && (uint32_t)(now-sw.open)<10000u)return;
+ uint32_t end;
+ if(sw.told || !sw.frames)return;
+ end=sw.at+took(elapsed)-sw.open;
+ if(sw.frames==1)sw.picture=end;
+ if(!sw.ready && (uint32_t)(now-sw.open)<10000u)return;
  sw.told=1;
- cfw_log("switch: away=%lu s cfw_ms=%lu picture_ms=%lu value_ms=%ld engine=%s",sw.left?(unsigned long)((sw.open-sw.left)/1000u):0ul,
-         sw.asked?(unsigned long)(sw.open-sw.asked):0ul,(unsigned long)(sw.first-sw.open),i<N57_SIGNALS?(long)(now-sw.open):-1l,
-         sw.kept?"kept":"new");
+ cfw_log("switch: away=%lu s cfw_ms=%lu picture_ms=%lu value_ms=%ld read_ms=%d wait_ms=%u engine=%s",sw.left?(unsigned long)((sw.open-sw.left)/1000u):0ul,
+         sw.asked?(unsigned long)(sw.open-sw.asked):0ul,(unsigned long)sw.picture,sw.ready?(long)end:-1l,(int)sw.read-1,sw.wait,sw.kept?"kept":"new");
 }
 static int key(const CicFwKeyEventV1 *k)
 {
- N57Model *m=&bmw.m;unsigned bank=m->secondary,cv=m->units_cv,layout=m->layout,night=m->night,eco=m->eco,lead=m->lead;
+ N57Model *m=&bmw.m;unsigned bank=m->secondary,cv=m->units_cv,layout=m->layout,night=m->night,eco=m->eco,lead=m->lead,tongue=m->tongue;
  unsigned favorites[3];double limits[3];int command;
  unsigned old=m->page,oldpanel=s2_current(m);
  if(k->pressed)touched=1;
@@ -450,7 +481,7 @@ static int key(const CicFwKeyEventV1 *k)
  if(command==N57_CMD_EXIT)close_view();
  else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK || command==N57_CMD_SET)change_screens(command,(m->set+1u)%(2u+!!m->imported));
  else if(command!=N57_CMD_NONE)n57_client_command(m,&bmw.client,command);
- if(cv!=m->units_cv || night!=m->night || eco!=m->eco || lead!=m->lead || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
+ if(cv!=m->units_cv || night!=m->night || eco!=m->eco || lead!=m->lead || tongue!=m->tongue || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
     memcmp(limits,m->limits,sizeof limits))save();
  return 1;
 }
@@ -458,10 +489,11 @@ static void draw(uint32_t now,uint32_t elapsed)
 {
  static unsigned baked,pace=FRAME_MS;
  uint32_t span=now-perf.since;
- /* CFW rests after a frame as long as it took, sending it to the screen included. */
  if(perf.drew && baked)perf.drew=baked=0;
- if(perf.drew){unsigned ms=elapsed/2u;perf.ms+=ms;if(ms>perf.most)perf.most=ms;perf.drew=0;}
- n57_tick(&bmw.m,now);switched(now,elapsed);
+ if(perf.drew){unsigned ms=took(elapsed);perf.ms+=ms;if(ms>perf.most)perf.most=ms;perf.drew=0;}
+ switched(now,elapsed);
+ sw.at=now;if(!sw.frames)now=first_values(now);
+ sw.frames++;n57_tick(&bmw.m,now);
  if(s2_current(&bmw.m)==5)s2_results(&bmw.m,now);
  if(nav.pending){
   lv_disp_t *d=lv_disp_get_default();
@@ -470,9 +502,10 @@ static void draw(uint32_t now,uint32_t elapsed)
  }
  if((uint32_t)(now-frame_ms)>=(bmw.m.eco && pace<ECO_MS?ECO_MS:pace)){
   static unsigned slow;unsigned painted=ui.painted,ms;
-  n57_ui_update(&ui,&bmw.m,now);
+  n57_ui_update(&ui,&bmw.m,now);if(!sw.ready)sw.ready=values(now)!=0;
   frame_ms=bmw.m.eco && (uint32_t)(now-frame_ms)<2u*ECO_MS?frame_ms+ECO_MS:now;
   ms=(unsigned)(cfw_time_ms()-now);if(ms>slow)slow=ms;
+  perf.update+=ms;
   /* slowest: the longest step since the previous page was ready */
   if(painted!=ui.painted){cfw_log("theme: page=%u painted=%u slowest=%u kB=%u",bmw.m.page,ui.painted,slow,ui.painted_kb);slow=0;}
   /* Drawn now and not when the timer of LVGL comes round, up to a turn later. Nothing changed: nothing is drawn. */
@@ -489,11 +522,12 @@ static void draw(uint32_t now,uint32_t elapsed)
   /* Gliding needles repaint the gauges every frame: drop them while frames are slow. */
   if(perf.frames>10u)pace=mean<=FAST_DRAW_MS?FAST_MS:FRAME_MS;
   if(mean>EASE_OFF_MS)ui.ease=0;else if(mean<EASE_ON_MS)ui.ease=1;
-  cfw_log("perf: fps=%u.%u draw=%u max=%u kpx=%u easing=%u",perf.frames*1000u/span,perf.frames*10000u/span%10u,
-          mean,perf.most,perf.frames?perf.kpx/perf.frames:0,ui.ease);
+  cfw_log("perf: page=%u fps=%u.%u draw=%u update=%u render=%u max=%u kpx=%u easing=%u",bmw.m.page,perf.frames*1000u/span,perf.frames*10000u/span%10u,
+          mean,perf.frames?perf.update/perf.frames:0,perf.frames?perf.render/perf.frames:0,perf.most,perf.frames?perf.kpx/perf.frames:0,ui.ease);
   if(ease!=ui.ease)cfw_log("perf: needle easing %s",ui.ease?"on":"off");
   memset(&perf,0,sizeof perf);perf.since=now;
  }
+ perf.ready=cfw_time_ms();
 }
 
 /* ---- app ---- */
@@ -503,17 +537,19 @@ static int start(void)
  unsigned line=0;int rc=n57_screens_load(&screens,&line);
  if(rc>0)cfw_log("screens: line %u, %s",line,n57_screens_error(rc));
  view=LIST;shown=0;memset(&sw,0,sizeof sw);perf_reset();memset(&nav,0,sizeof nav);
- bmw.m.set=n57_screens_set(&bmw.m.imported);bmw.m.screens=&screens;n57_bmw_reset(&bmw);show_list();
+ bmw.m.set=n57_screens_set(&bmw.m.imported);bmw.m.screens=&screens;n57_bmw_reset(&bmw);
+ n57_settings_load(&bmw.m); /* the language of the list; begin() reads them again */
+ show_list();
  return 0;
 }
 static void stop(void){stop_reading();}
 static void tick(uint32_t elapsed)
 {
- char packet[N57_WIRE_MAX];int n;uint32_t now=cfw_time_ms();
+ uint32_t now=cfw_time_ms();
  if(reading && running){
-  while((n=n57_link_recv(N57_TO_VIEW,packet))>0)if(!s2_accept(&bmw.m,packet))n57_client_packet(&bmw.m,&bmw.client,packet,(size_t)n);
+  hear();
   ask(now);
-  if((!shown || (view==PERFORMANCE && !bmw.m.logging)) && (uint32_t)(now-closed_ms)>=keep_ms())stop_reading();
+  if(((!shown && !coming()) || (view==PERFORMANCE && !bmw.m.logging)) && (uint32_t)(now-closed_ms)>=keep_ms())stop_reading();
  }
  if(view==GRAPHIC && shown)draw(now,elapsed);
  else if(view==PERFORMANCE && shown && (uint32_t)(now-paint_ms)>=PAINT_MS){show_performance(0);paint_ms=now;}
@@ -543,9 +579,7 @@ static void data(uint32_t id,const uint8_t *bytes,unsigned size)
 static void language(uint32_t id)
 {
  static uint32_t told;
- /* mmi.language: 4 es and 6 fr, numbers of josemalm32/bmw-cic-androidauto src/plugin/aap_i18n.h. 15 (fr-CA in one of
-  * its two sources, ko in the other) stays English, as there. */
- bmw.spanish=bmw.m.spanish=id==4u;bmw.french=bmw.m.french=id==6u;
+ bmw.m.cic=n57_cic_language(id);
  if(id!=told){told=id;cfw_log("CIC language: %lu",(unsigned long)id);}
  if(view==PERFORMANCE){if(shown)show_performance(1);}
  else if(view==BMW)show_page(1);else show_list();

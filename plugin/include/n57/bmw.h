@@ -6,15 +6,17 @@
 #define N57_BMW_TEXT 64u
 enum N57BmwAction {N57_BMW_NONE,N57_BMW_PEAKS,
  N57_BMW_UNIT,N57_BMW_NIGHT,N57_BMW_ECO,N57_BMW_LEAD,N57_BMW_LOG,N57_BMW_EXPORT,N57_BMW_RESET,N57_BMW_ALERT,N57_BMW_LIMIT,N57_BMW_BANK,
- N57_BMW_IMPORT,N57_BMW_STOCK,N57_BMW_SET};
+ N57_BMW_IMPORT,N57_BMW_STOCK,N57_BMW_SET,
+ N57_BMW_LANGUAGES,N57_BMW_LANGUAGE};
 /* kind and checked: CICFW_ROW_* of CFW, 0 button, 1 check, 2 radio. */
 typedef struct {unsigned kind,checked,action,arg;char text[N57_BMW_TEXT];} N57BmwRow;
 typedef struct {
  N57Model m;N57Client client;
  unsigned page; /* N57Page; not m.page, which the model moves by itself */
- unsigned peaks,spanish,french,loaded; /* loaded: settings read, they can be changed */
+ unsigned peaks,loaded; /* loaded: settings read, they can be changed */
+ unsigned choosing; /* Settings shows the languages in place of its rows */
 } N57Bmw;
-void n57_bmw_reset(N57Bmw *); /* new session; keeps page and language */
+void n57_bmw_reset(N57Bmw *); /* new session; keeps page and languages */
 void n57_bmw_open(N57Bmw *,unsigned page);
 /* Fills rows (cleared first) and returns how many. *form: some row has a mark. */
 unsigned n57_bmw_rows(N57Bmw *,N57BmwRow rows[N57_BMW_ROWS],uint32_t now,int *form);

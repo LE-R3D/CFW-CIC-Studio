@@ -120,6 +120,9 @@ In **Propriétés** (properties):
 - **Courbe** (chart): up to three measures (**Série 1, 2, 3**), each with its own name; **Graduations et échelles réglables** (adjustable scales); 30
   seconds, 1, 2, 3 or 5 minutes; numbers shown or not, and their size; one scale per measure: **Automatique** (follows the values), **Complète**
   (full) or **Personnalisée** (custom).
+- **Hauteur des courbes** (height of the curves) and **Épaisseur du trait** (line thickness), since 0.9.16: make the curves bigger inside their
+  chart, 30 to 95 % of its height and 1 to 8 pixels, and leave the rest of the page alone. The scale then closes in on the values; a measure with a
+  custom scale keeps it. **Taille d'origine** goes back.
 
 ## Design: style one element
 

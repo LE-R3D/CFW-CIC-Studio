@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.9.18 · experimental
+
+- **Language, in Settings.** Automatic, which follows the CIC as before, or one of eight: English, Español, Français, Deutsch, Italiano, Nederlands,
+  Português, Polski. The last five are new for the whole app, and automatic now uses them too: a CIC in German no longer shows English. In the BMW
+  list the row opens the list of languages; in the graphic view each press goes to the next one. The change is seen at once and kept for the next
+  start (`settings.ini` has version 7 only with a language of its own). Names and titles written by the user, or in the supplied screens, are
+  not translated.
+- The theme font has the Polish letters. Pages without a theme show every language without accents, German with ae, oe, ue and ss.
+- **`receipt.json`** says `TESTED_IN_DEVELOPMENT_VEHICLE` and no longer that nothing was tried in a car, with that car and head unit, the last version
+  driven in it and whether it is the one of the package (`packaging/vehicle.json`). Nothing in CFW reads that file.
+- Fixed: the filtered and the uncorrected pressure drop of the DPF were half translated.
+
+- **No useless wait on coming back.** The log of the car with 0.9.17: after more than 15 s away CFW has closed the session of the car, and the first
+  picture waited 0.3 s for values that came later. It now waits only after a shorter absence.
+- `switch:` lines: `picture_ms` no longer counts `wait_ms` twice, and `read_ms` is the time from the first question to the first value.
+- `perf:` lines: `update` is the part of `draw` that the app takes to prepare the page, next to `render`; the first `render` after a line was wrong.
+
+## 0.9.17 · experimental
+
+- **The first picture has its values.** Coming back to the graphic view, the values used to appear with the second picture, about
+  half a second later in the car. Now they are read while CFW still opens the screen. When it opens
+  at once, as after a camera, the first picture waits for them: 0.3 s at the most.
+- `switch:` lines: `picture_ms` and `value_ms` now say when the picture had been sent. CFW rests 0.3 s at the most after a frame, not as long as it
+  took, so 0.9.15 and 0.9.16 gave too little for a long first picture (its true time is about their `value_ms` less 300). New: `wait_ms`.
+- `perf:` lines: the page, and `render`, the part of `draw` that LVGL takes. `draw` is right above 300 ms too.
+
+## 0.9.16 · experimental
+
+- **The curves of a chart can be made bigger inside it** (`#L3H`): the part of the height that they fill, 30 to 95 %, and the thickness of their
+  line, 1 to 8 pixels. The chart keeps its place on the page. Without the line a chart looks as before, and older versions ignore it.
+- **Editor**: two sliders for it in the properties of a chart, « Hauteur des courbes » and « Épaisseur du trait », and « Taille d’origine » to go
+  back. The export for Live Monitor leaves the line out.
+
 ## 0.9.15 · experimental
 
 - **Original emblems.** The M and ALPINA logos of the supplied screens, tests and editor templates are replaced by drawings made for this

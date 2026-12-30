@@ -90,6 +90,9 @@ def verify_package(path):
         for key, value in expected.items():
             if [x for x in metadata if x.startswith(key+'=')] != [key+'='+value]:
                 raise ValueError('Invalid N57 plugin field: '+key)
+        car=json.loads((Path(__file__).resolve().parents[1]/'packaging/vehicle.json').read_text(encoding='utf8'))
+        if any(receipt.get(k)!=v for k,v in car.items()) or receipt.get('this_version_driven')!=(car['last_version_driven']==receipt['version']):
+            raise ValueError('Receipt does not tell the car and the version driven in it')
         if receipt.get('menu') != expected['menu']:
             raise ValueError('Receipt destination mismatch')
         framework_abi=receipt['dependencies']['cfw']['framework_abi']

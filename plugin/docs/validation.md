@@ -14,6 +14,61 @@ values moving all the time. **Neither the speed nor the temperature of a real CI
 
 The S1 styles cost more a second than in 0.9.10, because twice as many pictures are drawn. They do not use the kept face of `src/face.h`.
 
+## CIC Studio S2 0.9.18 · 2026-12-30
+
+Host and SH4 build, with a simulated CFW and ECU. **0.9.18 itself was not checked on a real CIC or in a vehicle.**
+
+| Check | Result |
+|---|---|
+| `tests/verify_s2.sh --sh4` | pass |
+| Eight languages, both widths (`tests/test_languages.c`) | every text has its letters in the theme font and in ASCII; the rows of Settings fit; at 1280 also the usual pages |
+| Choice of the language (`tests/test_bmw.c`, `tests/test_main.c`) | seen at once, in the menu too; kept for the next start; a CIC that changes its language does not undo it |
+| `receipt.json` | names the development car and 0.9.17 as the last version driven in it; CFW 0.12.0 has no reader of the file (sources and binaries searched) |
+
+The translations into German, Italian, Dutch, Portuguese and Polish have not been read by a native speaker. The log of the car gives language 6,
+French, as expected.
+
+## CIC Studio S2 0.9.17 · 2026-12-30
+
+In the car, 9 openings without an error in the log. Eight were returns after another application or a camera: first picture 3.2 to 3.4 s after CFW
+had opened the screen. Its values were read during the opening in two of them; in three the values of the DPF page from before were still valid, as
+in earlier versions; in the three others (more than 15 s away, the Sport page) they came 0.4 s after it. Asked from the list, CFW needs 1.1 to 1.8 s
+before that. The CIC was less busy than in the drive with 0.9.16 (128 rows in 219 to 286 ms, not 264 to 589), so most of the difference to it is not
+the work of this version: at most half a second is.
+
+Before that, host and SH4 build with a simulated CFW and ECU. It answers the log of a drive with
+0.9.15 (11 openings of the graphic view) and 0.9.16 (8 openings, with the CIC two to three times slower, probably because of Android Auto):
+
+| From the log, returns to the graphic view | 0.9.15 | 0.9.16, returns from another application |
+|---|---|---|
+| CFW opens the screen | not measured | 1.3 to 1.8 s |
+| First picture sent, after that | 1.9 to 2.5 s | 3.3 to 6.3 s |
+| Of it, the speed test of CFW | 0.3 to 0.5 s | 0.5 to 1.2 s |
+| Session of the ECU | kept each time | kept each time |
+
+CFW chose its slower way of sending (`overlay path: GF blit`) in 7 of 20 openings. Without the load, pages that draw 50 to 100 kpx a picture then took
+174 ms each (median) and not 33; the pages were not the same ones, so this is an indication.
+
+| Check | Result |
+|---|---|
+| `tests/verify_s2.sh --sh4` | pass |
+| Return with a simulated CFW (`tests/test_main.c`) | values read during the opening and in the first picture; after a camera a wait of 0.1 s, 0.3 s without an answer; nothing read when the screen does not open |
+
+## CIC Studio S2 0.9.16 · 2026-12-30
+
+Host, SH4 build and browser, with simulated data. It ran in the car for ten minutes without an error in its
+log; the size of the curves has not been confirmed there. The owner
+drove with 0.9.15 and confirmed: the pages kept, the return to the same page with quick values from the multimedia and navigation screens, the
+DSC states ON, DTC and OFF, the rev bar before the red zone, the gap in the charts, the cameras and PDC. Not confirmed yet: the switch from
+Android Auto, and the log on a stick.
+
+| Check | Result |
+|---|---|
+| `tests/verify_s2.sh --sh4` | pass |
+| Charts of `tests/curves.txt`, 800 and 1280 pixels, with and without the drawing calls of the host | partial and full pictures identical |
+| The same file read by CIC Studio 0.9.15 and Live Monitor 0.9.1 | accepted, the line is a comment |
+| Editor in Chromium: sliders, reload, code window, export for each app, phone width | pass |
+
 ## CIC Studio S2 0.9.15 · 2026-12-30
 
 Host, build, browser and SH4 emulation (QEMU, simulated ECU). **0.9.15 itself was not checked on a real CIC or in a vehicle.** The owner

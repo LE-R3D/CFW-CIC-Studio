@@ -1,0 +1,18 @@
+{
+  "state": "TESTED_IN_DEVELOPMENT_VEHICLE",
+  "last_version_driven": "0.9.17",
+  "development_vehicle": {
+    "model": "BMW 535d xDrive Touring",
+    "series": "F11",
+    "year": 2012,
+    "engine": "N57",
+    "head_unit": {
+      "name": "CIC High, Navigation Professional",
+      "option": "609",
+      "manufacturer": "Harman/Becker",
+      "part_number": "65 12 9 289 247 01",
+      "hardware": "40",
+      "ec": "138"
+    }
+  }
+}

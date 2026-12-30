@@ -116,6 +116,9 @@ Dans **Propriétés** :
 - **Courbe** : jusqu'à trois mesures (**Série 1, 2, 3**), chacune avec son nom ; **Graduations et échelles réglables** ; durée de 30 secondes, 1, 2, 3
   ou 5 minutes ; chiffres affichés ou non, et leur taille ; une échelle par mesure : **Automatique** (suit les valeurs), **Complète** ou
   **Personnalisée**.
+- **Hauteur des courbes** et **Épaisseur du trait** (0.9.16) : agrandissent les courbes à l'intérieur de leur graphique, de 30 à 95 % de sa hauteur et
+  de 1 à 8 pixels, sans toucher au reste de la page. L'échelle se resserre alors autour des valeurs ; une mesure à échelle personnalisée garde la
+  sienne. **Taille d'origine** annule.
 
 ## Design : régler un élément
 

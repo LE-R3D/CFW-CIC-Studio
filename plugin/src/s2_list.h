@@ -98,7 +98,7 @@ static void s2_list(N57Ui *u,const N57Model *m,uint32_t now)
  for(i=0;i<LIST_ROWS && i<l->count;i++){
   unsigned k=ls.first+i,id=l->signal[k],j,warn=0;int middle=LIST_TOP+(int)i*ls.row+(ls.row-4)/2;
   const char *own=l->label[k]?m->screens->names+l->label[k]:NULL;
-  list_put(&ls.name[i],own && list_able(own)?own:th_name(id),ls.font,middle,ls.bright);
+  list_put(&ls.name[i],own && list_able(own)?own:word_name(id),ls.font,middle,ls.bright);
   for(j=0;j<3;j++)if(watched[j]==id && (alert>>j&1u))warn=1;
   if(!n57_valid(m,id,now))strcpy(s,"--");
   else {value_text(m,id,1,b);snprintf(s,sizeof s,id==N57_REGEN?"%s":"%s %s",b,th_unit(m,id));}

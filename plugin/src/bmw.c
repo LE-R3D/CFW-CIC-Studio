@@ -10,9 +10,9 @@ static const struct {unsigned signal;double min,max,step,start;const char *name;
  {N57_OIL,100,160,5,130,"Aviso personal aceite"},
  {N57_BOOST,0.5,3.5,0.25,2,"Aviso personal turbo"}
 };
-/* French has its accents in text.h. The source texts have no accents (the LVGL fonts did not carry them). BMW's font does. */
+/* The other languages have their accents in text.h. The source texts have no accents (the LVGL fonts did not carry them). BMW's font does. */
 static const char *const accents[][2]={
- {"imagenes","im\xc3\xa1genes"},{"regimen","r\xc3\xa9gimen"},{"anticipacion","anticipaci\xc3\xb3n"},{"Configuracion","Configuraci\xc3\xb3n"},{"ambar","\xc3\xa1mbar"},{"Admision","Admisi\xc3\xb3n"},{"Atmosferica","Atmosf\xc3\xa9rica"},{"Inyeccion","Inyecci\xc3\xb3n"},
+ {"Automatico","Autom\xc3\xa1tico"},{"automatico","autom\xc3\xa1tico"},{"imagenes","im\xc3\xa1genes"},{"regimen","r\xc3\xa9gimen"},{"anticipacion","anticipaci\xc3\xb3n"},{"Configuracion","Configuraci\xc3\xb3n"},{"ambar","\xc3\xa1mbar"},{"Admision","Admisi\xc3\xb3n"},{"Atmosferica","Atmosf\xc3\xa9rica"},{"Inyeccion","Inyecci\xc3\xb3n"},
  {"Hollin","Holl\xc3\xadn"},{"Correccion","Correcci\xc3\xb3n"},{"regeneracion","regeneraci\xc3\xb3n"},
  {"presion","presi\xc3\xb3n"},{"Presion","Presi\xc3\xb3n"},{"averias","aver\xc3\xad""as"},{"Averias","Aver\xc3\xad""as"},
  {"Conduccion","Conducci\xc3\xb3n"},{"conexion","conexi\xc3\xb3n"},{"Conexion","Conexi\xc3\xb3n"},
@@ -29,8 +29,9 @@ static void cut(char *out,size_t cap,const char *s)
 void n57_bmw_text(const N57Bmw *b,const char *s,char *out,size_t cap)
 {
  char text[256];size_t n=0;
- s=display_text(s,b->spanish?N57_SPANISH:b->french?N57_FRENCH:N57_ENGLISH,text,sizeof text);
- if(!b->spanish){cut(out,cap,s);return;}
+ unsigned language=n57_language(&b->m);
+ s=display_text(s,language,text,sizeof text);
+ if(language!=N57_SPANISH){cut(out,cap,s);return;}
  {
   char marked[256];
   while(*s && n+8<sizeof marked){
@@ -61,16 +62,16 @@ const char *n57_bmw_page_name(const N57Bmw *b,unsigned page)
 }
 void n57_bmw_reset(N57Bmw *b)
 {
- unsigned page=b->page,spanish=b->spanish,french=b->french,serial=b->m.screens_serial,set=b->m.set,imported=b->m.imported;const N57Screens *screens=b->m.screens;
+ unsigned page=b->page,choosing=b->choosing,cic=b->m.cic,tongue=b->m.tongue,serial=b->m.screens_serial,set=b->m.set,imported=b->m.imported;const N57Screens *screens=b->m.screens;
  char note[sizeof b->m.screens_note];
  strcpy(note,b->m.screens_note);
  memset(b,0,sizeof *b);n57_init(&b->m,0);
  b->m.set=set;b->m.imported=imported;b->m.screens=screens;b->m.screens_serial=serial;strcpy(b->m.screens_note,note);
- b->m.available=0;b->page=page;b->spanish=spanish;b->french=french;
+ b->m.available=0;b->page=page;b->choosing=choosing;b->m.cic=cic;b->m.tongue=tongue;
 }
 void n57_bmw_open(N57Bmw *b,unsigned page)
 {
- b->page=page;
+ b->page=page;b->choosing=0;
 }
 N57Mask n57_bmw_needed(N57Bmw *b)
 {
@@ -123,6 +124,12 @@ static void settings(List *l)
 {
  N57Bmw *b=l->b;N57Model *m=&b->m;unsigned i;char line[96];
  if(!b->loaded){put(l,0,0,N57_BMW_NONE,0,m->status);return;}
+ if(b->choosing){
+  put(l,2,!m->tongue,N57_BMW_LANGUAGE,0,"Automatico: idioma del CIC");
+  for(i=0;i<N57_LANGUAGES;i++)put(l,2,m->tongue==i+1u,N57_BMW_LANGUAGE,i+1u,n57_language_name[i]);
+  return;
+ }
+ n57_language_row(m,line,sizeof line);put(l,0,0,N57_BMW_LANGUAGES,0,line); /* first: its list opens under the cursor */
  put(l,2,m->units_cv,N57_BMW_UNIT,1,"Potencia: CV");
  put(l,2,!m->units_cv,N57_BMW_UNIT,0,"Potencia: kW");
  for(i=0;i<3;i++){
@@ -166,6 +173,8 @@ int n57_bmw_select(N57Bmw *b,unsigned action,unsigned arg)
  case N57_BMW_EXPORT:n57_client_command(m,&b->client,N57_CMD_EXPORT);break;
  case N57_BMW_RESET:memset(m->peak_valid,0,sizeof m->peak_valid);break;
  case N57_BMW_UNIT:if(!b->loaded)break;m->units_cv=arg!=0;return 1;
+ case N57_BMW_LANGUAGES:b->choosing=1;break;
+ case N57_BMW_LANGUAGE:if(!b->loaded || arg>N57_LANGUAGES)break;m->tongue=arg;b->choosing=0;return 1;
  case N57_BMW_NIGHT:if(!b->loaded)break;m->night=!m->night;return 1;
  case N57_BMW_LEAD:if(!b->loaded)break;m->lead=m->lead>=8?0:m->lead+2u;return 1;
  case N57_BMW_ECO:if(!b->loaded)break;m->eco=!m->eco;return 1;

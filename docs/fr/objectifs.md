@@ -43,7 +43,7 @@ Ce projet reste séparé : son code n'est pas copié ici, et sa licence est diff
 ## Les prochaines étapes
 
 **1. Consolider CIC Studio**
-- Confirmer dans la voiture la barre de régime anticipée et l'état du DSC de la version 0.9.14.
+- Confirmer dans la voiture le retour depuis Android Auto (0.9.15) et la taille des courbes (0.9.16).
 - Confirmer les corrections des cylindres 5 et 6.
 - Recueillir des essais sur d'autres voitures et d'autres moteurs.
 

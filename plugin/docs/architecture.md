@@ -125,9 +125,12 @@ nothing of the car, keeps nothing after the app ends, and stops counting while i
 
 ## Languages
 
-Every text follows the CIC language: Spanish, French, or English for any other. `src/text.h` has the texts of Live Monitor in the
-three; the ones of S2 are next to their use. The numbers are the ones of `mmi.language` in josemalm32/bmw-cic-androidauto: 4 Spanish,
-6 French. The LVGL fonts have no accents, so the graphic view shows the texts without them. Titles written by the user are not changed.
+`n57_language()` tells the one in use: `N57Model.tongue`, chosen in Settings, or the one of the CIC (`cic`) while that is 0. There are eight, in the
+order of the enum of `src/text.h`, which has the texts of the lists, settings and messages; `src/s2_words.h` has the names of the values and of the
+panels, and `src/main.c` those of Performances. The Spanish text is the key in the code. The numbers of `mmi.language` are the ones that
+josemalm32/bmw-cic-androidauto confirms: 1 German, 4 Spanish, 5 Italian, 6 French, 7 and 8 Dutch, 17 Portuguese, 18 Polish; any other one is English.
+The LVGL fonts have no accents, so a page without a theme shows the texts without them. Titles written by the user are not changed.
+`tests/test_languages.c` checks that every text can be written and that Settings fits.
 
 ## Rendering
 

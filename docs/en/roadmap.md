@@ -42,7 +42,7 @@ That project stays separate: its code is not copied here, and its licence is dif
 ## Next steps
 
 **1. Consolidate CIC Studio**
-- Confirm the early rev bar and the DSC state of version 0.9.14 in the car.
+- Confirm the return from Android Auto (0.9.15) and the size of the curves (0.9.16) in the car.
 - Confirm cylinder corrections 5 and 6.
 - Collect test reports from other cars and engines.
 

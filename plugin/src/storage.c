@@ -6,14 +6,15 @@
 #define INDEX "logs.txt"
 #define HEADER "time_ms,signal,value,unit,source,quality\n"
 
+static const char *const languages[N57_LANGUAGES]={"en","es","fr","de","it","nl","pt","pl"};
 int n57_settings_load(N57Model *m)
 {
- char text[256];unsigned version,cv,a,b,c,layout=0,night=0,eco=0,lead=4;double x=0,y=0,z=0;int used=0,more=0;
+ char text[256];unsigned version,cv,a,b,c,layout=0,night=0,eco=0,lead=4,tongue=0;double x=0,y=0,z=0;int used=0,more=0;
  long n=cfw_file_read(CFW_DATA,SETTINGS,0,text,sizeof text-1u);
  if(n<=0)return -1;
  text[n]=0;
  if(sscanf(text,"N57SETTINGS %u units_cv %u favorites %u %u %u %n",&version,&cv,&a,&b,&c,&used)!=5 || !used ||
-    version<1 || version>6 || cv>1 || a>=N57_SIGNALS || b>=N57_SIGNALS || c>=N57_SIGNALS)return -1;
+    version<1 || version>7 || cv>1 || a>=N57_SIGNALS || b>=N57_SIGNALS || c>=N57_SIGNALS)return -1;
  if(version>=2){
   if(sscanf(text+used,"limits %lf %lf %lf %n",&x,&y,&z,&more)!=3 || !more ||
      x!=x || y!=y || z!=z || x<0 || x>180 || y<0 || y>180 || z<0 || z>4)return -1;
@@ -31,19 +32,26 @@ int n57_settings_load(N57Model *m)
   if(sscanf(text+used,"eco %u %n",&eco,&more)!=1 || !more || eco>1)return -1;
   used+=more;
  }
- if(version==6){
+ if(version>=6){
   more=0;if(sscanf(text+used,"lead %u %n",&lead,&more)!=1 || !more || lead>8 || lead%2u)return -1;
   used+=more;
  }
+ if(version==7){
+  char code[3]="";
+  more=0;if(sscanf(text+used,"language %2s %n",code,&more)!=1 || !more)return -1;
+  for(tongue=N57_LANGUAGES;tongue && strcmp(code,languages[tongue-1u]);tongue--){} /* of a later version: as the CIC */
+  used+=more;
+ }
  if(text[used])return -1;
- m->units_cv=cv;m->favorites[0]=a;m->favorites[1]=b;m->favorites[2]=c;
+ m->tongue=tongue;m->units_cv=cv;m->favorites[0]=a;m->favorites[1]=b;m->favorites[2]=c;
  m->limits[0]=x;m->limits[1]=y;m->limits[2]=z;m->layout=layout;m->night=night;m->eco=eco;m->lead=lead;return 0;
 }
-/* Versions 4 to 6 only when they say something new, so that an earlier build still reads the file. */
+/* Versions 4 to 7 only when they say something new, so that an earlier build still reads the file. */
 int n57_settings_save(const N57Model *m)
 {
- char text[256],lead[12]="";unsigned v=m->lead!=4u?6u:m->eco?5u:m->night?4u:3u;int n;
- if(v==6u)sprintf(lead,"lead %u\n",m->lead%10u);
+ char text[256],lead[32]="";unsigned v=m->tongue && m->tongue<=N57_LANGUAGES?7u:m->lead!=4u?6u:m->eco?5u:m->night?4u:3u;int n;
+ if(v>=6u)sprintf(lead,"lead %u\n",m->lead%10u);
+ if(v==7u)sprintf(lead+strlen(lead),"language %s\n",languages[m->tongue-1u]);
  n=snprintf(text,sizeof text,"N57SETTINGS %u\nunits_cv %u\nfavorites %u %u %u\nlimits %.2f %.2f %.2f\nlayout %u\n%s%s%s",v,m->units_cv,
                 m->favorites[0],m->favorites[1],m->favorites[2],m->limits[0],m->limits[1],m->limits[2],m->layout,v<4u?"":m->night?"night 1\n":"night 0\n",v<5u?"":m->eco?"eco 1\n":"eco 0\n",lead);
  return n<=0 || (size_t)n>=sizeof text?-1:cfw_file_write(CFW_DATA,SETTINGS,text,(uint32_t)n);

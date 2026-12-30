@@ -137,6 +137,15 @@ static int s3_axis(N57Widget *w,char *s)
  if(s)return N57_SCREENS_MANY;
  w->axis.active=1;return 0;
 }
+/* #L3H, after a chart and its #L3C: how much of the height the curves fill, 30 to 95 %, and the thickness of their line, 1 to 8. */
+static int s3_curve(N57Widget *w,const char *s)
+{
+ unsigned tall,thick;
+ if(!w || w->kind!=N57_W_CHART || w->axis.tall || w->axis.thick)return N57_SCREENS_ORDER;
+ if(strlen(s)!=9u || s2_byte(s+5,&tall) || s2_byte(s+7,&thick) || (tall && (tall<30 || tall>95)) || thick>8 || !(tall|thick))return N57_SCREENS_RANGE;
+ if(tall && !w->axis.active)return N57_SCREENS_ORDER;
+ w->axis.tall=(unsigned char)tall;w->axis.thick=(unsigned char)thick;return 0;
+}
 static int s3_sizes(N57Widget *w,const char *s)
 {
  unsigned i,v;

@@ -196,11 +196,11 @@ int main(int argc,char **argv){
   m.selected=0;strcpy(m.status,"ECU identificada / valores de solo lectura");}
  m.page=N57_DPF;n57_sample(&m,N57_REGEN,1,149000,N57_DEMO);
  n57_ui_update(&ui,&m,149000);lv_refr_now(display);assert(has_text(ui.screen,"Active"));
- m.spanish=1;n57_ui_update(&ui,&m,149000);assert(has_text(ui.screen,"Activa"));
+ m.cic=1;n57_ui_update(&ui,&m,149000);assert(has_text(ui.screen,"Activa"));
  snprintf(name,sizeof name,"out/preview/dpf-active-%u.ppm",width);image(name);
  n57_sample(&m,N57_REGEN,0,149000,N57_DEMO);n57_ui_update(&ui,&m,149000);
  assert(has_text(ui.screen,"Inactiva"));
- m.spanish=0;strcpy(m.identity,"DME / MSD80 N53/N54");
+ m.cic=0;strcpy(m.identity,"DME / MSD80 N53/N54");
  n57_available(&m,N57_BIT(N57_RPM)|N57_BIT(N57_COOLANT)|N57_BIT(N57_OIL)|N57_BIT(N57_MAP)|
     N57_BIT(N57_BARO)|N57_BIT(N57_TORQUE)|N57_BIT(N57_BOOST_TARGET)|N57_BIT(N57_RAIL)|
     N57_BIT(N57_IAT)|N57_BIT(N57_MAF));
@@ -208,7 +208,7 @@ int main(int argc,char **argv){
  m.page=N57_ENGINE;n57_ui_update(&ui,&m,149000);lv_refr_now(display);
  assert(!has_text(ui.screen,"DPF") && !ui.values[N57_CORR1]);
  snprintf(name,sizeof name,"out/preview/petrol-%u.ppm",width);image(name);
- n57_init(&m,0);m.spanish=1;n57_sample(&m,N57_RPM,3000,0,N57_DIAG);
+ n57_init(&m,0);m.cic=1;n57_sample(&m,N57_RPM,3000,0,N57_DIAG);
  n57_ui_update(&ui,&m,0);lv_refr_now(display);assert(has_text(ui.screen,"3000"));
  assert(ui.needle[0]->opa==LV_OPA_COVER);
  n57_ui_update(&ui,&m,3u*n57_definition[N57_RPM].ttl);lv_refr_now(display);assert(has_text(ui.screen,"--"));
@@ -241,7 +241,7 @@ int main(int argc,char **argv){
   static const N57Mask masks[]={0,N57_BIT(N57_RPM)|N57_BIT(N57_COOLANT),0};
   for(es=0;es<2;es++)for(page=0;page<N57_PAGES;page++){
    assert(n57_ui_init(&fresh,(int)width,(int)height)==0);
-   n57_init(&m,0);n57_available(&m,0);m.spanish=es;
+   n57_init(&m,0);n57_available(&m,0);m.cic=es;
    if(page)m.page=page;             /* page 0: whatever page the model starts on */
    strcpy(m.status,"Identificando ECU");
    for(stage=0;stage<3;stage++)for(l=0;l<N57_LAYOUTS;l++){
