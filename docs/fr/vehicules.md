@@ -49,7 +49,8 @@ multimédia et la navigation y sont confirmés, ainsi que le choix de la langue 
 > **Compatibilité probable, pas prouvée.** Elle vient des 85 profils de lecture de BMW CIC Live Monitor 0.9.1, qui reconnaissent
 > 182 identifiants de calculateurs. Aucun essai de CIC Studio n'a été fait sur ces modèles.
 
-> **Le plus simple :** la [clé de vérification](cle-verification.md) contrôle le CIC, la place libre et l'affichage sans rien installer.
+> **Avant toute installation**, passez la [clé de vérification](cle-verification.md) : elle contrôle le CIC, la place libre et l'affichage sans rien
+> installer. Les points ci-dessous la complètent, ou aident avant d'acheter une voiture ou un CIC.
 
 ### 1. Vérifier l'autoradio
 
@@ -113,5 +114,5 @@ calculateur ; si elle ne le reconnaît pas, le module n'affiche aucune valeur in
 
 ## Vous avez essayé sur une autre voiture ?
 
-Ouvrez une **Issue** avec le modèle, l'année, le moteur, la version du CFW et ce qui marche ou non. C'est ainsi que la liste des voitures
+Ouvrez une **Issue** avec le modèle, l'année, le moteur, la version du CFW, le rapport de la [clé de vérification](cle-verification.md) et ce qui marche ou non. C'est ainsi que la liste des voitures
 testées grandira. Retirez le VIN des photos et la position GPS des journaux.

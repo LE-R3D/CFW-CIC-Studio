@@ -1,6 +1,7 @@
 # Contribuer
 
-**Un problème ou une idée ?** Ouvrez une *issue* avec le formulaire. C'est le plus utile, même sans savoir programmer.
+**Un problème ou une idée ?** Ouvrez une *issue* avec le formulaire. C'est le plus utile, même sans savoir programmer. Pour un problème
+d'installation ou dans la voiture, passez d'abord la [clé de vérification](docs/fr/cle-verification.md) et joignez son rapport.
 
 **Une faille de sécurité ?** Ne passez pas par une *issue* : suivez [SECURITY.md](SECURITY.md).
 

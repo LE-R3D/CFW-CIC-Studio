@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Avant d'installer, vérifier la voiture / Before installing, check the car
+    url: https://github.com/LE-R3D/CFW-CIC-Studio/blob/main/docs/fr/cle-verification.md
+    about: Une clé USB qui n'installe rien et dit si CFW et CIC Studio conviennent. / A USB stick that installs nothing and tells whether CFW and CIC Studio fit.

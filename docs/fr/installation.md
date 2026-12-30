@@ -2,7 +2,7 @@
 
 [English](../en/installation.md) · [Retour à l'accueil](../../README.md)
 
-L'installation se fait en trois temps : préparer la voiture, installer **CFW** (la base qui permet d'ajouter des applications), puis installer
+L'installation se fait en quatre temps : **vérifier la voiture avec la [clé de vérification](cle-verification.md)**, la préparer, installer **CFW** (la base qui permet d'ajouter des applications), puis installer
 **CIC Studio**. L'éditeur, lui, ne s'installe pas : c'est une page web.
 
 > **Avant de commencer.** Vous modifiez le logiciel d'un autoradio, sous votre seule responsabilité : lisez l'[avertissement](avertissement.md). Restez à l'arrêt, branchez une alimentation stable sur la
@@ -12,21 +12,40 @@ L'installation se fait en trois temps : préparer la voiture, installer **CFW** 
 
 | Élément | Où le trouver |
 |---|---|
-| Un CIC HIGH compatible | [Clé de vérification](cle-verification.md), qui n'installe rien, ou [vérifier soi-même](vehicules.md) |
-| `REMOTE_HMI` actif | À coder une fois, voir l'étape 2 |
-| Une clé USB en **FAT32** | |
+| Un CIC HIGH compatible | À contrôler d'abord avec la clé de vérification, étape 2 |
+| `CIC-Studio-verification-<version>.zip` | Page **Releases** de ce dépôt, ou l'auteur tant que cette page est vide |
+| `REMOTE_HMI` actif | À coder une fois, voir l'étape 3 |
+| Deux clés USB en **FAT32** | Une pour la vérification, une pour l'installation. Ou une seule, vidée entre les deux |
 | `CFW-0.12.0-usb.zip` | [CFW de josemalm32](https://github.com/josemalm32/cic-plugin-framework) |
 | `CIC-Studio-<version>.zip` | Page **Releases** de ce dépôt, ou l'auteur tant que cette page est vide |
 | `CIC-Studio-<version>.html` | Même endroit. C'est l'éditeur, pour l'ordinateur |
 
-## 2. Activer `REMOTE_HMI`
+## 2. Vérifier la voiture avant d'installer
+
+**Ne sautez pas cette étape.** La [clé de vérification](cle-verification.md) contrôle le CIC, la place libre, les autres plugins et l'affichage. Elle
+n'installe rien.
+
+1. Extrayez `CIC-Studio-verification-<version>.zip` à la racine d'une clé **vide**.
+2. À l'arrêt, CIC complètement démarré, insérez la clé et attendez que le CIC redémarre.
+3. Ouvrez `RAPPORT-001.TXT` sur un ordinateur :
+
+| Résultat | Que faire |
+|---|---|
+| **COMPATIBLE** | Passez à l'étape 3 |
+| **A CONFIRMER** | Suivez l'indication du rapport. En cas de doute, demandez avant d'installer |
+| **INCOMPATIBLE EN L'ETAT** | N'installez pas. Corrigez ce que le rapport indique, puis recommencez |
+| Pas de redémarrage ou pas de rapport | [Pas de conclusion](cle-verification.md#si-le-cic-ne-redémarre-pas) : n'installez pas encore |
+
+Gardez ce rapport : il est demandé si vous ouvrez une **Issue** sur la voiture ou l'installation.
+
+## 3. Activer `REMOTE_HMI`
 
 Avec votre logiciel de codage BMW habituel, dans le CIC, réglez `REMOTE_HMI` sur `aktiv`. C'est l'étape la plus technique : si vous
 n'avez jamais codé de voiture, faites-vous aider. CIC Studio ne fait pas ce codage lui-même.
 
-## 3. Installer CFW
+## 4. Installer CFW
 
-Passez à l'étape 4 si **Settings > CFW** existe déjà dans la voiture.
+Passez à l'étape 5 si **Settings > CFW** existe déjà dans la voiture.
 
 1. Extrayez **tout** le contenu de `CFW-0.12.0-usb.zip` à la racine de la clé. Vous devez voir `copie_scr.sh`, `CFW/` et `plugins/`.
 2. Contact mis, attendez que le CIC soit complètement démarré, puis insérez la clé.
@@ -44,7 +63,7 @@ Le résultat est écrit sur la clé dans `CFWINSTALL.TXT` :
 | `APP_REMOVED_BY_USER` | Vous l'aviez retirée, elle n'est pas remise |
 | `APP_NEEDS_CFW` | Il faut une version plus récente de CFW |
 
-## 4. Installer CIC Studio
+## 5. Installer CIC Studio
 
 1. Extrayez `CIC-Studio-<version>.zip` à la racine de la clé. Vous devez voir **`plugins/cic-studio-s2/`**, et non un dossier dans un autre.
    Sous Windows, si l'extraction est refusée : clic droit sur le ZIP, **Propriétés**, cochez **Débloquer**, puis **OK**.
@@ -54,7 +73,7 @@ Le résultat est écrit sur la clé dans `CFWINSTALL.TXT` :
 
 Au premier lancement, l'écran fourni est affiché. Vous pouvez changer de configuration dans **Réglages**, ou importer la vôtre.
 
-## 5. Importer vos écrans
+## 6. Importer vos écrans
 
 1. Dans l'éditeur, faites **Exporter USB** ([guide complet](editeur.md#exporter-vers-la-voiture)). Choisissez **CIC Studio**. [Les trois écrans](editeur.md#les-trois-écrans) doivent être dans
    `CFW_DATA/cic-studio-s2/` : `screens-default.txt`, `screens.txt` et `screens-2.txt`.
@@ -64,13 +83,13 @@ Au premier lancement, l'écran fourni est affiché. Vous pouvez changer de confi
 
 Un fichier qui contient une erreur ne change rien : la voiture indique la ligne et la raison.
 
-## 6. Utiliser et régler l'application
+## 7. Utiliser et régler l'application
 
 Les commandes, les listes, les chronos en direct et tous les réglages sont expliqués dans [Dans la voiture](dans-la-voiture.md).
 
 ## Mettre à jour, désinstaller
 
-- **Mettre à jour** : refaites l'étape 4 avec le nouveau ZIP. Vos écrans importés sont gardés.
+- **Mettre à jour** : refaites l'étape 5 avec le nouveau ZIP. Vos écrans importés sont gardés.
 - **Retirer CIC Studio** : dans la gestion des applications de CFW, **Options > Remove**.
 - **Retirer CFW** : utilisez `CFW-Uninstaller-<version>.zip`, fourni par josemalm32.
 
@@ -81,9 +100,10 @@ CIC Studio s'installe à côté de BMW CIC Live Monitor et d'Android Auto (AAPlu
 
 | Problème | À vérifier |
 |---|---|
+| L'installation échoue ou rien n'apparaît dans les menus | Le rapport de la [clé de vérification](cle-verification.md), puis `REMOTE_HMI` |
 | L'application n'est pas proposée | Le chemin `plugins/cic-studio-s2/` à la racine, la clé en FAT32, CFW 0.12.0 |
 | L'import ne trouve pas le fichier | Le chemin exact `CFW_DATA/cic-studio-s2/screens.txt` |
 | Un des trois écrans n'est pas importé | CIC Studio 0.9.20 ou plus récent, et les noms exacts `screens-default.txt`, `screens.txt` et `screens-2.txt` |
 | Des tirets à la place des valeurs | Le moteur doit tourner ; la mesure n'existe peut-être pas sur ce calculateur |
 | L'aiguille n'est pas fluide | Réglages > Fluidité, ou un thème plus léger (voir la jauge du thème) |
-| Autre chose | Ouvrez une **Issue**, sans VIN ni position GPS |
+| Autre chose | Ouvrez une **Issue** avec le rapport de la [clé de vérification](cle-verification.md), sans VIN ni position GPS |

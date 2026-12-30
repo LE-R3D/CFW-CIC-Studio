@@ -24,6 +24,8 @@ L'aperçu est dessiné par **le même code que celui de la voiture**. Les valeur
 5. Cliquez sur **Exporter USB**, choisissez **CIC Studio**, puis **Écrire sur la clé**.
 6. Dans la voiture, à l'arrêt : **CIC Studio > Réglages > Importer les écrans depuis l'USB**.
 
+CIC Studio n'est pas encore dans la voiture ? Passez d'abord la [clé de vérification](cle-verification.md), puis suivez l'[installation](installation.md).
+
 ## La fenêtre
 
 | Zone | Contenu |

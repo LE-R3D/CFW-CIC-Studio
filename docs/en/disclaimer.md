@@ -17,7 +17,7 @@ As far as the law allows, the authors and contributors are **not liable for any 
 
 ## By installing it, you agree to
 
-- check for yourself that your car is compatible, knowing that **only one car has been tested**;
+- check for yourself that your car is compatible, first with the [check stick](check-stick.md), knowing that **only one car has been tested**;
 - follow the [installation](installation.md) steps, parked and with a stable power supply;
 - change no settings while driving, and keep your attention on the road;
 - not rely on these values for safety or maintenance: **the car's original warning lights and messages remain the reference**;

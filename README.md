@@ -63,6 +63,7 @@ L'historique complet des versions est dans [`plugin/docs/CHANGELOG.md`](plugin/d
 
 ## Ce qu'il faut
 
+- Un contrôle avec la **[clé de vérification](docs/fr/cle-verification.md)**, avant toute installation.
 - Un **CIC HIGH** avec `REMOTE_HMI` actif.
 - **[CFW](https://github.com/josemalm32/cic-plugin-framework) 0.12.0** de josemalm32, à installer d'abord. Il n'est pas fourni ici.
 - Une clé USB en FAT32.
@@ -71,9 +72,11 @@ Le module **lit** les calculateurs. Il n'écrit, ne code et n'efface rien dans l
 
 ## En bref
 
-1. Installez CFW, puis `CIC-Studio-<version>.zip` depuis une clé USB. [Étapes détaillées](docs/fr/installation.md)
-2. Dessinez vos pages dans `CIC-Studio-<version>.html`, puis **Exporter USB**. [Guide de l'éditeur](docs/fr/editeur.md)
-3. Dans la voiture : **Vehicle Information > CIC Studio > Réglages > Importer les écrans depuis l'USB**.
+1. **Vérifiez d'abord votre voiture** avec `CIC-Studio-verification-<version>.zip`, sur une clé USB vide. Elle n'installe rien et écrit un rapport : continuez
+   s'il répond « compatible ». [Clé de vérification](docs/fr/cle-verification.md)
+2. Activez `REMOTE_HMI`, installez CFW, puis `CIC-Studio-<version>.zip` depuis une clé USB. [Étapes détaillées](docs/fr/installation.md)
+3. Dessinez vos pages dans `CIC-Studio-<version>.html`, puis **Exporter USB**. [Guide de l'éditeur](docs/fr/editeur.md)
+4. Dans la voiture : **Vehicle Information > CIC Studio > Réglages > Importer les écrans depuis l'USB**.
 
 ![L'éditeur](docs/images/editeur.png)
 
@@ -83,6 +86,9 @@ Chaque version passe des tests automatiques et une simulation du processeur du C
 la fluidité et les valeurs dépendent du véhicule. Faites le premier essai à l'arrêt, et ne réglez rien en conduisant.
 
 ## Signaler un problème
+
+Pour un problème d'installation ou dans la voiture, passez d'abord la [clé de vérification](docs/fr/cle-verification.md) : son rapport répond souvent à la
+question, et le formulaire le demande.
 
 Ouvrez l'onglet **Issues**, puis **New issue**, et remplissez le formulaire. **Retirez d'abord le numéro de châssis (VIN) des photos et la
 position GPS des journaux CSV.**

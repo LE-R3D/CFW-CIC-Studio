@@ -26,6 +26,8 @@ The preview is drawn by **the same code as in the car**. The values are simulate
 5. Click **Exporter USB** (export to USB), choose **CIC Studio**, then **Écrire sur la clé** (write to the stick).
 6. In the car, parked: **CIC Studio > Settings > Import screens from USB**.
 
+CIC Studio is not in the car yet? Run the [check stick](check-stick.md) first, then follow the [installation](installation.md).
+
 ## The window
 
 | Area | Content |

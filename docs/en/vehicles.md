@@ -49,7 +49,8 @@ multimedia and navigation screens are confirmed there, and so is the choice of t
 > **Likely compatibility, not proven.** It is based on the 85 read profiles of BMW CIC Live Monitor 0.9.1, which recognise 182 ECU
 > identifiers. CIC Studio has not been tested on any of these models.
 
-> **The easy way:** the [check stick](check-stick.md) checks the CIC, the free space and the display without installing anything.
+> **Before installing anything**, run the [check stick](check-stick.md): it checks the CIC, the free space and the display and installs nothing. The
+> points below complete it, or help before you buy a car or a CIC.
 
 ### 1. Check the head unit
 
@@ -113,5 +114,5 @@ is not recognised, the app does not invent any values.
 
 ## Tried it on another car?
 
-Open an **Issue** with the model, year, engine, CFW version and what does or does not work. That is how the list of tested cars will grow.
+Open an **Issue** with the model, year, engine, CFW version, the report of the [check stick](check-stick.md) and what does or does not work. That is how the list of tested cars will grow.
 Remove the VIN from photos and the GPS position from logs.

@@ -2,7 +2,7 @@
 
 [Français](../fr/installation.md) · [Back to the start page](../../README.en.md)
 
-There are three stages: prepare the car, install **CFW** (the base that makes extra apps possible), then install **CIC Studio**. The editor
+There are four stages: **check the car with the [check stick](check-stick.md)**, prepare it, install **CFW** (the base that makes extra apps possible), then install **CIC Studio**. The editor
 needs no installation: it is a web page.
 
 > **Before you start.** You are changing the software of a head unit, under your sole responsibility: read the [disclaimer](disclaimer.md). Stay parked, connect a stable power supply to the
@@ -12,21 +12,40 @@ needs no installation: it is a web page.
 
 | Item | Where to get it |
 |---|---|
-| A compatible CIC HIGH | [Check stick](check-stick.md), which installs nothing, or [check it yourself](vehicles.md) |
-| `REMOTE_HMI` enabled | Coded once, see step 2 |
-| A **FAT32** USB stick | |
+| A compatible CIC HIGH | Check it first with the check stick, step 2 |
+| `CIC-Studio-verification-<version>.zip` | **Releases** page of this repository, or the author while that page is empty |
+| `REMOTE_HMI` enabled | Coded once, see step 3 |
+| Two **FAT32** USB sticks | One for the check, one for the installation. Or a single one, emptied in between |
 | `CFW-0.12.0-usb.zip` | [CFW by josemalm32](https://github.com/josemalm32/cic-plugin-framework) |
 | `CIC-Studio-<version>.zip` | **Releases** page of this repository, or the author while that page is empty |
 | `CIC-Studio-<version>.html` | Same place. This is the editor, for your computer |
 
-## 2. Enable `REMOTE_HMI`
+## 2. Check the car before installing
+
+**Do not skip this step.** The [check stick](check-stick.md) checks the CIC, the free space, the other plugins and the display. It installs
+nothing.
+
+1. Extract `CIC-Studio-verification-<version>.zip` to the root of an **empty** stick.
+2. Parked, with the CIC fully started, insert the stick and wait for the CIC to restart.
+3. Open `RAPPORT-001.TXT` on a computer:
+
+| Result | What to do |
+|---|---|
+| **COMPATIBLE** | Go to step 3 |
+| **TO CONFIRM** | Follow what the report says. If in doubt, ask before installing |
+| **NOT COMPATIBLE AS IT IS** | Do not install. Fix what the report names, then check again |
+| No restart or no report | [No conclusion](check-stick.md#if-the-cic-does-not-restart): do not install yet |
+
+Keep this report: you are asked for it if you open an **Issue** about the car or the installation.
+
+## 3. Enable `REMOTE_HMI`
 
 With your usual BMW coding software, set `REMOTE_HMI` to `aktiv` in the CIC. This is the most technical step: if you have never coded a
 car, get help. CIC Studio does not do this coding itself.
 
-## 3. Install CFW
+## 4. Install CFW
 
-Skip to step 4 if the car already has **Settings > CFW**.
+Skip to step 5 if the car already has **Settings > CFW**.
 
 1. Extract the **whole** content of `CFW-0.12.0-usb.zip` to the root of the stick. You should see `copie_scr.sh`, `CFW/` and `plugins/`.
 2. With the ignition on, wait until the CIC has fully started, then insert the stick.
@@ -44,7 +63,7 @@ The result is written to `CFWINSTALL.TXT` on the stick:
 | `APP_REMOVED_BY_USER` | You had removed it, so it is not put back |
 | `APP_NEEDS_CFW` | A newer CFW is required |
 
-## 4. Install CIC Studio
+## 5. Install CIC Studio
 
 1. Extract `CIC-Studio-<version>.zip` to the root of the stick. You should see **`plugins/cic-studio-s2/`**, not a folder inside another one.
    If Windows refuses to extract it: right-click the ZIP, **Properties**, tick **Unblock**, then **OK**.
@@ -54,7 +73,7 @@ The result is written to `CFWINSTALL.TXT` on the stick:
 
 On first start the supplied screens are shown. You can switch configuration in **Settings**, or import your own.
 
-## 5. Import your screens
+## 6. Import your screens
 
 1. In the editor, use **Exporter USB** ([full guide](editor.md#export-to-the-car)). Choose **CIC Studio**. [The three screens](editor.md#the-three-screens) must be in
    `CFW_DATA/cic-studio-s2/`: `screens-default.txt`, `screens.txt` and `screens-2.txt`.
@@ -64,13 +83,13 @@ On first start the supplied screens are shown. You can switch configuration in *
 
 A file with an error changes nothing: the car shows the line and the reason.
 
-## 6. Use and set up the app
+## 7. Use and set up the app
 
 The controls, lists, live timing and every setting are explained in [In the car](in-the-car.md).
 
 ## Update and uninstall
 
-- **Update**: repeat step 4 with the new ZIP. Your imported screens are kept.
+- **Update**: repeat step 5 with the new ZIP. Your imported screens are kept.
 - **Remove CIC Studio**: in the CFW app manager, **Options > Remove**.
 - **Remove CFW**: use `CFW-Uninstaller-<version>.zip`, supplied by josemalm32.
 
@@ -81,9 +100,10 @@ CIC Studio is installed next to BMW CIC Live Monitor and Android Auto (AAPlugin)
 
 | Problem | What to check |
 |---|---|
+| The installation fails or nothing appears in the menus | The report of the [check stick](check-stick.md), then `REMOTE_HMI` |
 | The app is not offered | The path `plugins/cic-studio-s2/` at the root, a FAT32 stick, CFW 0.12.0 |
 | The import does not find the file | The exact path `CFW_DATA/cic-studio-s2/screens.txt` |
 | One of the three screens is not imported | CIC Studio 0.9.20 or later, and the exact names `screens-default.txt`, `screens.txt` and `screens-2.txt` |
 | Dashes instead of values | The engine must be running; the measure may not exist on this ECU |
 | The needle is not smooth | Settings > Smoothness, or a lighter theme (see the load gauge in the theme window) |
-| Something else | Open an **Issue**, without VIN or GPS position |
+| Something else | Open an **Issue** with the report of the [check stick](check-stick.md), without VIN or GPS position |

@@ -53,15 +53,18 @@ The emblems shown are original drawings made for this project.
 
 - A **CIC HIGH** with `REMOTE_HMI` enabled.
 - **[CFW](https://github.com/josemalm32/cic-plugin-framework) 0.12.0** by josemalm32, installed first. It is not supplied here.
+- A check with the **[check stick](docs/en/check-stick.md)**, before installing anything.
 - A FAT32 USB stick.
 
 The app only **reads** the ECUs. It writes, codes and clears nothing in the car.
 
 ## In short
 
-1. Install CFW, then `CIC-Studio-<version>.zip` from a USB stick. [Detailed steps](docs/en/installation.md)
-2. Design your pages in `CIC-Studio-<version>.html`, then **Exporter USB**. [Editor guide](docs/en/editor.md)
-3. In the car: **Vehicle Information > CIC Studio > Settings > Import screens from USB**.
+1. **Check your car first** with `CIC-Studio-verification-<version>.zip`, on an empty USB stick. It installs nothing and writes a report: go on if it says
+   "compatible". [Check stick](docs/en/check-stick.md)
+2. Enable `REMOTE_HMI`, install CFW, then `CIC-Studio-<version>.zip` from a USB stick. [Detailed steps](docs/en/installation.md)
+3. Design your pages in `CIC-Studio-<version>.html`, then **Exporter USB**. [Editor guide](docs/en/editor.md)
+4. In the car: **Vehicle Information > CIC Studio > Settings > Import screens from USB**.
 
 ![The editor](docs/images/editeur.png)
 
@@ -80,6 +83,9 @@ Every version goes through automated tests and a simulation of the CIC's process
 depend on the vehicle. Make your first test while parked, and do not change any settings while driving.
 
 ## Report a problem
+
+For a problem with the installation or in the car, run the [check stick](docs/en/check-stick.md) first: its report often gives the answer, and the
+form asks for it.
 
 Open the **Issues** tab, then **New issue**, and fill in the form. English is welcome. **First remove the VIN from photos and the GPS position
 from CSV logs.**
