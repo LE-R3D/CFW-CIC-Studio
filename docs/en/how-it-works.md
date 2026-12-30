@@ -48,6 +48,7 @@ The editor contains the app's own drawing code, translated for the browser. That
 - **Reversing camera and parking sensors come first.** The CIC takes the screen back when it needs it.
 - **Private data.** The editor keeps everything in the browser. A CSV log can contain your position, so do not publish it as it is.
 - **While driving.** Do not change any settings while driving.
+- **Light load.** The app was optimised to go easy on the CIC: see the [study](cic-load.md).
 
 ## What CIC Studio does not do
 

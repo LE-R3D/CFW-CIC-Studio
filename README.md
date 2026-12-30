@@ -12,6 +12,9 @@ voiture avec les valeurs du moteur en direct.
 > **Projet expérimental et non officiel**, sans lien avec BMW. CIC Studio adapte
 > [BMW CIC Live Monitor](https://github.com/josemalm32/cic-live-monitor) 0.9.1 de josemalm32, sans être une version officielle de ce projet.
 > **Usage non commercial uniquement** (voir [Licence](#licence)).
+>
+> ⚠️ **Vous l'installez et l'utilisez sous votre seule responsabilité.** Les auteurs ne répondent d'aucun dommage, dans les limites permises
+> par la loi. Lisez l'[avertissement](docs/fr/avertissement.md) avant de commencer.
 
 ## Documentation
 
@@ -21,6 +24,8 @@ voiture avec les valeurs du moteur en direct.
 | [Installation](docs/fr/installation.md) | Toutes les étapes, les réglages et les problèmes courants |
 | [Guide de l'éditeur HTML](docs/fr/editeur.md) | Chaque fonction, avec des captures |
 | [Comment le projet fonctionne](docs/fr/fonctionnement.md) | Les briques, le trajet des données, la sécurité |
+| [Charge sur le CIC et optimisations](docs/fr/charge.md) | L'étude de la version 0.9.14, et comment ménager le CIC |
+| [Avertissement](docs/fr/avertissement.md) | Vos responsabilités et les limites de celles des auteurs |
 | [Objectifs à venir](docs/fr/objectifs.md) | Navigation dans l'affichage tête haute et CIC Studio à l'écran |
 
 ## Véhicules

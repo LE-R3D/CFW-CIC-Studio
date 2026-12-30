@@ -11,6 +11,9 @@ Your own driving screens on the BMW CIC: gauges, bars, charts and lists, designe
 > **Experimental and unofficial project**, not affiliated with BMW. CIC Studio adapts
 > [BMW CIC Live Monitor](https://github.com/josemalm32/cic-live-monitor) 0.9.1 by josemalm32 and is not an official version of that project.
 > **Noncommercial use only** (see [Licence](#licence)).
+>
+> ⚠️ **You install and use it under your sole responsibility.** The authors are not liable for any damage, as far as the law allows. Read the
+> [disclaimer](docs/en/disclaimer.md) before you start.
 
 ## Documentation
 
@@ -20,6 +23,8 @@ Your own driving screens on the BMW CIC: gauges, bars, charts and lists, designe
 | [Installation](docs/en/installation.md) | Every step, the settings and common problems |
 | [HTML editor guide](docs/en/editor.md) | Every feature, with pictures and the French button names translated |
 | [How the project works](docs/en/how-it-works.md) | The building blocks, the path of the data, safety |
+| [Load on the CIC and optimisations](docs/en/cic-load.md) | The study of version 0.9.14, and how to go easy on the CIC |
+| [Disclaimer](docs/en/disclaimer.md) | Your responsibilities and the limits of the authors' |
 | [Roadmap](docs/en/roadmap.md) | Navigation in the head-up display and CIC Studio on the screen |
 
 ## Vehicles

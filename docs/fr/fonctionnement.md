@@ -48,6 +48,7 @@ L'éditeur contient le code de dessin de l'application, traduit pour le navigate
 - **Caméra et radar de recul prioritaires.** Le CIC reprend l'écran quand il en a besoin.
 - **Données privées.** L'éditeur garde tout dans le navigateur. Un journal CSV peut contenir votre position : ne le publiez pas tel quel.
 - **En roulant.** Ne réglez rien en conduisant.
+- **Peu de charge.** L'application a été allégée pour ménager le CIC : voir l'[étude](charge.md).
 
 ## Ce que CIC Studio ne fait pas
 

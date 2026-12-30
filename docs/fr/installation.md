@@ -5,7 +5,7 @@
 L'installation se fait en trois temps : préparer la voiture, installer **CFW** (la base qui permet d'ajouter des applications), puis installer
 **CIC Studio**. L'éditeur, lui, ne s'installe pas : c'est une page web.
 
-> **Avant de commencer.** Vous modifiez le logiciel d'un autoradio, à vos risques. Restez à l'arrêt, branchez une alimentation stable sur la
+> **Avant de commencer.** Vous modifiez le logiciel d'un autoradio, sous votre seule responsabilité : lisez l'[avertissement](avertissement.md). Restez à l'arrêt, branchez une alimentation stable sur la
 > batterie, et ne coupez pas le contact et ne retirez pas la clé pendant l'opération.
 
 ## 1. Ce qu'il faut

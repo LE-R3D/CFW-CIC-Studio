@@ -5,7 +5,7 @@
 There are three stages: prepare the car, install **CFW** (the base that makes extra apps possible), then install **CIC Studio**. The editor
 needs no installation: it is a web page.
 
-> **Before you start.** You are changing the software of a head unit, at your own risk. Stay parked, connect a stable power supply to the
+> **Before you start.** You are changing the software of a head unit, under your sole responsibility: read the [disclaimer](disclaimer.md). Stay parked, connect a stable power supply to the
 > battery, and do not switch off the ignition or remove the stick during the process.
 
 ## 1. What you need
