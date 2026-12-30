@@ -86,6 +86,16 @@ void n57_tick(N57Model *m,uint32_t now)
  N57Point *p; unsigned i;
  n57_derive(m,now);
  if(m->history_count && (uint32_t)(now-m->history_stamp)<1000u) return;
+ /* Seconds without a view in front: a gap in the chart, not two moments side by side. */
+ if(m->history_count && (uint32_t)(now-m->history_stamp)>=3000u) {
+  uint32_t n=(uint32_t)(now-m->history_stamp)/1000u-1u;
+  if(n>=N57_HISTORY) m->history_count=0;
+  else while(n--) {
+   p=&m->history[m->history_head];memset(p,0,sizeof *p);p->stamp=now-(n+1u)*1000u;
+   m->history_head=(m->history_head+1u)%N57_HISTORY;
+   if(m->history_count<N57_HISTORY) ++m->history_count;
+  }
+ }
  p=&m->history[m->history_head]; memset(p,0,sizeof *p);p->stamp=now;
  for(i=0;i<3;i++) if(n57_valid(m,m->favorites[i],now)) {
   p->valid|=1u<<i;p->value[i]=m->sample[m->favorites[i]].value;
