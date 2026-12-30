@@ -88,6 +88,20 @@ sudo apt-get install -y gcc gcc-14-sh4-linux-gnu libc6-dev-sh4-cross nodejs
 bash outils/verifier.sh
 ```
 
+## Thanks
+
+Many thanks to **[josemalm32](https://github.com/josemalm32)**. CIC Studio would not exist without the work they share freely:
+
+- **[CFW](https://github.com/josemalm32/cic-plugin-framework)**, which makes extra apps possible on the CIC;
+- **[BMW CIC Live Monitor](https://github.com/josemalm32/cic-live-monitor)**, the project CIC Studio adapts: engine reading, 85 profiles, pages and the
+  first editor;
+- **[xDrive](https://github.com/josemalm32/cic-xdrive)** and **[BMW Diagnostics](https://github.com/josemalm32/cic-bmw-diagnostics)**, the source of the
+  information behind the xDrive panel;
+- **[Android Auto for the CIC](https://github.com/josemalm32/bmw-cic-androidauto)**, which works next to CIC Studio in the test car.
+
+If you like CIC Studio, please star these projects too. josemalm32 did not take part in this adaptation and is not responsible for it: report CIC
+Studio problems here, not there.
+
 ## Licence
 
 [PolyForm Noncommercial 1.0.0](LICENSE.md), like Live Monitor and CFW, on which this project is based. You may use, change and share it free of

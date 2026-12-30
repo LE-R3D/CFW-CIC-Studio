@@ -93,6 +93,20 @@ bash outils/verifier.sh
 
 Le script lance tous les tests, compile le module (`plugin/out/`) et assemble l'éditeur (`out/CIC-Studio.html`).
 
+## Remerciements
+
+Un grand merci à **[josemalm32](https://github.com/josemalm32)**. CIC Studio n'existerait pas sans ces projets, partagés librement :
+
+- **[CFW](https://github.com/josemalm32/cic-plugin-framework)**, qui permet d'ajouter des applications au CIC ;
+- **[BMW CIC Live Monitor](https://github.com/josemalm32/cic-live-monitor)**, le projet dont CIC Studio est l'adaptation : lecture du moteur, 85 profils,
+  pages et premier éditeur ;
+- **[xDrive](https://github.com/josemalm32/cic-xdrive)** et **[BMW Diagnostics](https://github.com/josemalm32/cic-bmw-diagnostics)**, dont viennent les
+  informations du volet xDrive ;
+- **[Android Auto pour CIC](https://github.com/josemalm32/bmw-cic-androidauto)**, qui fonctionne à côté de CIC Studio dans la voiture d'essai.
+
+Si CIC Studio vous plaît, mettez aussi une étoile à ces projets. josemalm32 n'a pas participé à cette adaptation et n'en est pas responsable :
+signalez les problèmes de CIC Studio ici, pas dans ces dépôts.
+
 ## Licence
 
 [PolyForm Noncommercial 1.0.0](LICENSE.md), comme Live Monitor et CFW dont ce projet dérive. Vous pouvez l'utiliser, le modifier et le
