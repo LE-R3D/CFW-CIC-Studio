@@ -2,6 +2,7 @@
 # Run from the Live Monitor tree after applying the S2 overlay.
 # CFW_SDK points to the pinned, extracted CFW SDK.
 set -euo pipefail
+SH4="${1:-}" # the loops below use the arguments
 SDK="${CFW_SDK:?Set CFW_SDK}"
 export PYTHONDONTWRITEBYTECODE=1
 mkdir -p out/host out/preview
@@ -84,7 +85,7 @@ python3 tools/s2_profile.py --check
 python3 tools/build_web.py --check
 PYTHONPATH=tests python3 -m unittest test_host test_screens test_build test_web
 python3 tools/build.py --host-test
-if [[ "${1:-}" == "--sh4" ]]; then
+if [[ "$SH4" == "--sh4" ]]; then
   python3 tools/build.py
   python3 tools/verify_package.py out/cic-studio-s2-0.9.14-cfw.zip
   # Outside of the calls that Live Monitor also makes, only memory may be a strong import.
