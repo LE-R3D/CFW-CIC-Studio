@@ -25,8 +25,9 @@
 | Régime, puissance, couple, pression turbo, huile, eau | Valeurs en direct |
 | Filtre à particules : suies, cendres, pression, température, distance, régénération en cours | Valeurs en direct |
 | Air et injection : pression et consigne d'admission, débit d'air, pression de rail et consigne, quantité injectée | Valeurs en direct |
-| Corrections des cylindres 1 à 4 | Valeurs en direct |
+| Corrections des cylindres 1 à 6 | Valeurs en direct |
 | Import d'écrans faits dans l'éditeur | Fonctionne |
+| Taille des courbes réglée dans l'éditeur (0.9.16) | Fonctionne |
 | Les trois écrans Par défaut, Écran 1 et Écran 2 (0.9.20) | S'affichent bien |
 | [CFW-CIC-USB-CHECK](cle-verification.md) 1.2 | Répond « compatible », puis redémarre le CIC |
 
@@ -36,11 +37,6 @@ multimédia et la navigation y sont confirmés, ainsi que le choix de la langue 
 **Retour depuis une autre application, d'après le journal de la 0.9.17 :** la première image arrive 4,4 à 5,2 s après la demande. Le CFW en prend 1,1 à 1,8 pour
 ouvrir l'écran. Sur 8 retours, caméras comprises, les valeurs étaient dans la première image 5 fois, et 0,4 s plus tard les 3 autres fois. La 0.9.17 fait gagner une demi-seconde
 au mieux, pas à chaque retour.
-
-### Ce qui reste à confirmer dans cette voiture
-
-- **Version 0.9.16** : la taille des courbes.
-- **Corrections des cylindres 5 et 6**, ajoutées en 0.9.7.
 
 ### Ce qui n'est pas disponible sur cette voiture
 

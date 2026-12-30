@@ -25,8 +25,9 @@
 | Engine speed, power, torque, boost, oil, coolant | Live values |
 | Particulate filter: soot, ash, pressure, temperature, distance, regeneration in progress | Live values |
 | Air and injection: intake pressure and target, air mass, rail pressure and target, injected quantity | Live values |
-| Cylinder corrections 1 to 4 | Live values |
+| Cylinder corrections 1 to 6 | Live values |
 | Importing screens made in the editor | Works |
+| Size of the curves, set in the editor (0.9.16) | Works |
 | The three screens Default, Screen 1 and Screen 2 (0.9.20) | Are displayed correctly |
 | [CFW-CIC-USB-CHECK](check-stick.md) 1.2 | Says "compatible", then restarts the CIC |
 
@@ -36,11 +37,6 @@ multimedia and navigation screens are confirmed there, and so is the choice of t
 **Return from another application, from the log of 0.9.17:** the first picture comes 4.4 to 5.2 s after the request. CFW takes 1.1 to 1.8 s of that to open the
 screen. In 8 returns, cameras included, the values were in the first picture 5 times and came 0.4 s later the other 3 times. 0.9.17 saves half a second at most, and not at
 every return.
-
-### Still to be confirmed in this car
-
-- **Version 0.9.16**: the size of the curves.
-- **Cylinder corrections 5 and 6**, added in 0.9.7.
 
 ### Not available in this car
 

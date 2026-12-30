@@ -42,8 +42,6 @@ That project stays separate: its code is not copied here, and its licence is dif
 ## Next steps
 
 **1. Consolidate CIC Studio**
-- Confirm the size of the curves (0.9.16) in the car.
-- Confirm cylinder corrections 5 and 6.
 - Collect test reports from other cars and engines.
 
 **2. Try the HUD**

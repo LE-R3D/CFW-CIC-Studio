@@ -43,8 +43,6 @@ Ce projet reste séparé : son code n'est pas copié ici, et sa licence est diff
 ## Les prochaines étapes
 
 **1. Consolider CIC Studio**
-- Confirmer dans la voiture la taille des courbes (0.9.16).
-- Confirmer les corrections des cylindres 5 et 6.
 - Recueillir des essais sur d'autres voitures et d'autres moteurs.
 
 **2. Essayer le HUD**
