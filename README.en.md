@@ -1,0 +1,89 @@
+# CIC Studio
+
+[Français](README.md) · **English**
+
+Your own driving screens on the BMW CIC: gauges, bars, charts and lists, designed on a computer and shown in the car with live engine values.
+
+![Three screens: Carbone, Horizon and Nuit](docs/images/ecrans.png)
+
+*Pictures made on a computer, with simulated values.*
+
+> **Experimental and unofficial project**, not affiliated with BMW. CIC Studio adapts
+> [BMW CIC Live Monitor](https://github.com/josemalm32/cic-live-monitor) 0.9.1 by josemalm32 and is not an official version of that project.
+> **Noncommercial use only** (see [Licence](#licence)).
+
+## Documentation
+
+| Guide | What you will find |
+|---|---|
+| [Tested and compatible vehicles](docs/en/vehicles.md) | The test car, and how to check yours |
+| [Installation](docs/en/installation.md) | Every step, the settings and common problems |
+| [HTML editor guide](docs/en/editor.md) | Every feature, with pictures and the French button names translated |
+| [How the project works](docs/en/how-it-works.md) | The building blocks, the path of the data, safety |
+| [Roadmap](docs/en/roadmap.md) | Navigation in the head-up display and CIC Studio on the screen |
+
+## Vehicles
+
+**Tested in one car only**: a 2012 BMW 535d xDrive Touring (F11), N57 engine, CIC HIGH. Other E and F series cars with a CIC HIGH and a
+recognised engine **should** work, but have not been tested. [Check yours](docs/en/vehicles.md).
+
+## What the editor can do
+
+| | |
+|---|---|
+| ![Templates](docs/images/studio-modeles.png) | ![Design](docs/images/studio-design.png) |
+| Ready-made **templates** suited to the engine | **Design**: shape, colours and sizes of each element |
+| ![xDrive](docs/images/studio-xdrive.png) | ![Logo](docs/images/studio-logo.png) |
+| **xDrive panel** for F series cars | **Logo**: import your own image |
+
+The emblems shown are original drawings made for this project.
+
+## What you need
+
+- A **CIC HIGH** with `REMOTE_HMI` enabled.
+- **[CFW](https://github.com/josemalm32/cic-plugin-framework) 0.12.0** by josemalm32, installed first. It is not supplied here.
+- A FAT32 USB stick.
+
+The app only **reads** the ECUs. It writes, codes and clears nothing in the car.
+
+## In short
+
+1. Install CFW, then `CIC-Studio-<version>.zip` from a USB stick. [Detailed steps](docs/en/installation.md)
+2. Design your pages in `CIC-Studio-<version>.html`, then **Exporter USB**. [Editor guide](docs/en/editor.md)
+3. In the car: **Vehicle Information > CIC Studio > Settings > Import screens from USB**.
+
+![The editor](docs/images/editeur.png)
+
+## Contents of the repository
+
+| Folder | Role |
+|---|---|
+| [`studio/`](studio) | The screen editor: a web page that opens in a browser, even offline |
+| [`plugin/`](plugin) | The CIC app, which reads the values and draws the screens |
+| [`outils/`](outils) | Checks, build and simulation on a computer |
+| [`docs/`](docs) | Guides |
+
+## Test status
+
+Every version goes through automated tests and a simulation of the CIC's processor. A simulation is not a test in a car: smoothness and values
+depend on the vehicle. Make your first test while parked, and do not change any settings while driving.
+
+## Report a problem
+
+Open the **Issues** tab, then **New issue**, and fill in the form. English is welcome. **First remove the VIN from photos and the GPS position
+from CSV logs.**
+
+## Build
+
+```bash
+sudo apt-get install -y gcc gcc-14-sh4-linux-gnu libc6-dev-sh4-cross nodejs
+bash outils/verifier.sh
+```
+
+## Licence
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md), like Live Monitor and CFW, on which this project is based. You may use, change and share it free of
+charge. Selling it, installing it for money or adding it to a paid product requires the agreement of
+[josemalm32](https://github.com/josemalm32). Credits and third-party material: [NOTICE.md](NOTICE.md).
+
+BMW, M and xDrive are trademarks of BMW AG, mentioned only to describe compatibility.

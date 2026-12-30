@@ -1,5 +1,7 @@
 # CIC Studio
 
+**Français** · [English](README.en.md)
+
 Vos propres écrans de conduite sur le BMW CIC : cadrans, barres, courbes et listes, dessinés sur un ordinateur puis affichés dans la
 voiture avec les valeurs du moteur en direct.
 
@@ -10,6 +12,32 @@ voiture avec les valeurs du moteur en direct.
 > **Projet expérimental et non officiel**, sans lien avec BMW. CIC Studio adapte
 > [BMW CIC Live Monitor](https://github.com/josemalm32/cic-live-monitor) 0.9.1 de josemalm32, sans être une version officielle de ce projet.
 > **Usage non commercial uniquement** (voir [Licence](#licence)).
+
+## Documentation
+
+| Guide | Vous y trouverez |
+|---|---|
+| [Véhicules testés et compatibles](docs/fr/vehicules.md) | La voiture d'essai, et comment vérifier la vôtre |
+| [Installation](docs/fr/installation.md) | Toutes les étapes, les réglages et les problèmes courants |
+| [Guide de l'éditeur HTML](docs/fr/editeur.md) | Chaque fonction, avec des captures |
+| [Comment le projet fonctionne](docs/fr/fonctionnement.md) | Les briques, le trajet des données, la sécurité |
+| [Objectifs à venir](docs/fr/objectifs.md) | Navigation dans l'affichage tête haute et CIC Studio à l'écran |
+
+## Véhicules
+
+**Testé dans une seule voiture** : BMW 535d xDrive Touring (F11) de 2012, moteur N57, CIC HIGH. Les autres séries E et F avec un CIC HIGH
+et un moteur reconnu **devraient** convenir, sans essai à ce jour. [Vérifier la vôtre](docs/fr/vehicules.md).
+
+## Ce que permet l'éditeur
+
+| | |
+|---|---|
+| ![Modèles](docs/images/studio-modeles.png) | ![Design](docs/images/studio-design.png) |
+| **Modèles** prêts à l'emploi, adaptés au moteur | **Design** : formes, couleurs et tailles de chaque élément |
+| ![xDrive](docs/images/studio-xdrive.png) | ![Logo](docs/images/studio-logo.png) |
+| **Volet xDrive** pour les séries F | **Logo** : importez votre image |
+
+Les emblèmes affichés sont des dessins originaux du projet.
 
 ## Contenu
 
@@ -30,20 +58,13 @@ L'historique complet des versions est dans [`plugin/docs/CHANGELOG.md`](plugin/d
 
 Le module **lit** les calculateurs. Il n'écrit, ne code et n'efface rien dans la voiture.
 
-## Installer
+## En bref
 
-1. Prenez `CIC-Studio-<version>.zip` dans la page **Releases** et extrayez-le à la racine de la clé. Vous devez y voir `plugins/cic-studio-s2/`.
-2. Voiture à l'arrêt, CIC démarré, insérez la clé.
-3. Ouvrez **Settings > CFW**, puis la gestion des applications, et installez **CIC Studio**.
-4. Ouvrez **Vehicle Information > CIC Studio**.
-
-## Dessiner ses écrans
+1. Installez CFW, puis `CIC-Studio-<version>.zip` depuis une clé USB. [Étapes détaillées](docs/fr/installation.md)
+2. Dessinez vos pages dans `CIC-Studio-<version>.html`, puis **Exporter USB**. [Guide de l'éditeur](docs/fr/editeur.md)
+3. Dans la voiture : **Vehicle Information > CIC Studio > Réglages > Importer les écrans depuis l'USB**.
 
 ![L'éditeur](docs/images/editeur.png)
-
-1. Ouvrez `CIC-Studio-<version>.html` (page **Releases**) dans un navigateur.
-2. Composez vos pages, puis **Exporter USB**.
-3. Dans la voiture : **Réglages > Importer les écrans depuis l'USB**.
 
 ## État des essais
 
@@ -71,8 +92,3 @@ partager gratuitement. La vente, l'installation payante et l'ajout à un produit
 [josemalm32](https://github.com/josemalm32). Attributions et éléments tiers : [NOTICE.md](NOTICE.md).
 
 BMW, M et xDrive sont des marques de BMW AG, citées seulement pour indiquer la compatibilité.
-
----
-
-**English.** CIC Studio is an unofficial, noncommercial adaptation of josemalm32's BMW CIC Live Monitor 0.9.1: a browser editor for your own
-driving screens and the CIC HIGH app that shows them. It needs CFW 0.12.0 and only reads from the car. Issues in English are welcome.

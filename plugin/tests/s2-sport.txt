@@ -22,7 +22,7 @@ bar oil 4 1 2 2 min=40 max=140 color=ff7a2c
 bar coolant 6 1 2 2 min=40 max=140 color=ff7a2c
 #CIC1 00020e0405010137000a670200010201020205010102ffce66ff732cec3927ff8a36fff8f0fff8ebb6c1d010151d2a3241
 text "CIC Sport" 4 3 4 2 color=ffbe72
-#L2I 0041e6e6e7ff6a2bffa23cffe2b8
+#L2I 0041e6e6e72fb58affc24dff6a2b
 shift rpm 4 5 4 1 color=ff762d
 #CIC1 00020e0405010137000a670200010001020305010002ffce66ff732cec3927ff8a36fff9f0fff8ebaebccc10151eff732c
 page "FAP"
