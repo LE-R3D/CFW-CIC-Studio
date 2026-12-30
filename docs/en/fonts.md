@@ -75,6 +75,7 @@ Lists in Latin letters are still real BMW lists.
 ## What was checked
 
 The automatic tests draw names in seven languages, with and without a theme, at both screen widths, and the module built for the CIC was
-tried in simulation. **No specific report about these scripts in a real car has been recorded yet.**
+tried in simulation. **The owner of the test car has seen these
+scripts displayed on their CIC** (30 December 2026).
 
 Format of the `#L3G` and `#L3L` lines: [`plugin/docs/screens.md`](../../plugin/docs/screens.md#names-and-sizes-since-098).
