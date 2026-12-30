@@ -103,7 +103,7 @@ int main(int argc,char **argv)
  drv.flush_cb=flush;drv.draw_buf=&buffer;drv.direct_mode=1;display=lv_disp_drv_register(&drv);assert(display);
  assert(n57_ui_init(&ui,(int)width,(int)height)==0);
  n57_init(&m,1);
- {const char *l=getenv("S2_LANGUAGE");m.spanish=l && *l=='1';m.french=!l || *l=='2';} /* the pictures are in French */
+ {const char *l=getenv("S2_LANGUAGE");m.cic=l?(unsigned)(*l-'0'):2;} /* the pictures are in French */
  m.night=getenv("S2_NIGHT")!=NULL;
  strcpy(m.identity,"DDE / D73N57B0");m.screens=&pages;
  if(!strcmp(argv[4],"nav"))navigate(display,&ui,&m,argv[3]);

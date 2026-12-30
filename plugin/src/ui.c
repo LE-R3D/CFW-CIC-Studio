@@ -88,18 +88,46 @@ static void boost_ticks(lv_event_t *event)
 /* s2_theme.h: a dressed page has a font with accents. */
 static const lv_font_t *page_font(const lv_font_t *f);
 static int page_accents(void);
+/* In ASCII, for the fonts of LVGL: Latin letters without their accents, the rest as it is. */
+static const char *no_accents(const char *s,char *out,size_t cap)
+{
+ static const char latin[]="AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPsaaaaaaaceeeeiiiidnooooo/ouuuuypy"; /* U+00C0 on */
+ static const char polish[][3]={"\x84""A","\x85""a","\x86""C","\x87""c","\x98""E","\x99""e"},more[][3]={"\x81""L","\x82""l","\x83""N","\x84""n","\x9a""S","\x9b""s","\xb9""Z","\xba""z","\xbb""Z","\xbc""z"};
+ size_t n=0;unsigned i;
+ while(*s && n+2<cap){
+  unsigned char c=(unsigned char)*s++,d=(unsigned char)*s;
+  if(c==0xc3 && (d&0xc0)==0x80){
+   out[n++]=latin[d&63];s++;
+   if(d==0x9f)out[n++]='s'; /* ss */
+   else if(language==N57_GERMAN && (d==0x84 || d==0x96 || d==0x9c || d==0xa4 || d==0xb6 || d==0xbc))out[n++]='e';
+   continue;
+  }
+  if(c==0xc4)for(i=0;i<sizeof polish/sizeof *polish;i++)if((unsigned char)polish[i][0]==d){c=(unsigned char)polish[i][1];s++;break;}
+  if(c==0xc5)for(i=0;i<sizeof more/sizeof *more;i++)if((unsigned char)more[i][0]==d){c=(unsigned char)more[i][1];s++;break;}
+  out[n++]=(char)c;
+ }
+ out[n]=0;return out;
+}
+/* The capital of a byte of UTF-8, before: the one in front of it. */
+static unsigned char upper(unsigned char c,unsigned char before)
+{
+ if((c>='a' && c<='z') || (before==0xc3 && c>=0xa0 && c!=0xb7 && c!=0xbf))return c-32;
+ if((before==0xc4 && (c==0x85 || c==0x87 || c==0x99)) || (before==0xc5 && (c==0x82 || c==0x84 || c==0x9b || c==0xba || c==0xbc)))return c-1;
+ return c;
+}
+#include "s2_words.h"
+static int th_writes(void);
+static const char *page_word(const char *s)
+{
+ static char kept[8][64];static unsigned turn; /* more than one call uses at the same time */
+ return th_writes()?s:no_accents(s,kept[turn=(turn+1u)%8u],sizeof kept[0]);
+}
 /* Translated, in the characters that the font of the page has. */
 static const char *shown_text(const char *s,char *out,size_t cap)
 {
- static const char *const plain[][2]={{"\xc3\xa9","e"},{"\xc3\xa8","e"},{"\xc3\xaa","e"},{"\xc3\xa0","a"},{"\xc3\xb4","o"},{"\xc3\x89","E"},{"\xc3\x80","A"}};
- char *p,*to;unsigned i;
- s=display_text(s,language,out,cap);
- if(language!=N57_FRENCH || s!=out || page_accents())return s;
- for(p=to=out;*p;){
-  for(i=0;i<sizeof plain/sizeof *plain && strncmp(p,plain[i][0],2);i++){}
-  if(i<sizeof plain/sizeof *plain){*to++=plain[i][1][0];p+=2;}else *to++=*p++;
- }
- *to=0;return out;
+ char all[192];
+ if(page_accents())return display_text(s,language,out,cap);
+ return no_accents(display_text(s,language,all,sizeof all),out,cap);
 }
 static lv_obj_t *label(lv_obj_t *p,const char *s,int x,int y,int w,const lv_font_t *font,unsigned color)
 {
@@ -126,7 +154,7 @@ static lv_obj_t *bar(lv_obj_t *p,int x,int y,int w,int h,unsigned color)
 static lv_obj_t *caps(lv_obj_t *o)
 {
  char t[128];const char *s=lv_label_get_text(o);size_t i;
- for(i=0;s[i] && i<sizeof t-1;i++){unsigned char c=(unsigned char)s[i],before=i?(unsigned char)s[i-1]:0;t[i]=(char)((c>='a' && c<='z') || (before==0xc3 && c>=0xa0 && c!=0xb7 && c!=0xbf)?c-32:c);}
+ for(i=0;s[i] && i<sizeof t-1;i++)t[i]=(char)upper((unsigned char)s[i],i?(unsigned char)s[i-1]:0);
  t[i]=0;
  lv_label_set_text(o,t);lv_obj_set_style_text_letter_space(o,1,0);return o;
 }
@@ -294,9 +322,8 @@ static void set_color(lv_obj_t *o,unsigned rgb)
 static const char *unit_text(const N57Model *m,unsigned i)
 {
  const char *unit=n57_display_unit(m,i);
- if(language==N57_SPANISH)return unit;
- if(!strcmp(unit,"CV"))return language==N57_FRENCH?"CV":"PS";
- return strcmp(unit,"mg/ciclo")?unit:"mg/cycle";
+ static char kept[16];
+ return !strcmp(unit,"CV") || !strcmp(unit,"mg/ciclo")?display_text(unit,language,kept,sizeof kept):unit;
 }
 /* A valid value as text; plain: without the unit. */
 static int two_places(unsigned i){return i==N57_BOOST || (i>=N57_CORR1 && i<=N57_CORR6) || i==N57_LAMBDA1 || i==N57_LAMBDA2 || i==N57_FUEL_LOW;}
@@ -304,7 +331,7 @@ static void number_text(unsigned i,double value,char b[128]){snprintf(b,128,two_
 static void value_text(const N57Model *m,unsigned i,int plain,char b[128])
 {
  double value=n57_display_value(m,i);int two=two_places(i);
- if(i==N57_REGEN)snprintf(b,128,"%s",value>=0.5?(language==N57_SPANISH?"Activa":"Active"):(language==N57_SPANISH?"Inactiva":"Inactive"));
+ if(i==N57_REGEN)snprintf(b,128,"%s",value>=0.5?S2T(S2_ACTIVE):S2T(S2_INACTIVE));
  else if(plain)number_text(i,value,b);
  else snprintf(b,128,two?"%.2f %s":i==N57_IGNITION?"%.1f %s":"%.0f %s",value,unit_text(m,i));
 }
@@ -399,15 +426,12 @@ static void build_page(N57Ui *u,const N57Model *m)
   }
   label(u->screen,"Escala normalizada 0-100%  /  ventana de 5 minutos",26,top+23,w-52,&lv_font_montserrat_14,MUTED);
  }else {
-  const char *items[N57_SETTINGS_ITEMS];static const char *layouts[]={"Presentacion: relojes","Presentacion: digital","Presentacion: barras","Presentacion: minima"};char limits[3][96],import[128],ecu[160];items[0]=m->units_cv?"Potencia: CV":"Potencia: kW";
+  const char *items[N57_SETTINGS_ITEMS];static const char *layouts[]={"Presentacion: relojes","Presentacion: digital","Presentacion: barras","Presentacion: minima"};char limits[3][96],import[128],ecu[160],tongue[48];items[0]=m->units_cv?"Potencia: CV":"Potencia: kW";
   snprintf(import,sizeof import,"%s%s%s","Importar pantallas del USB",m->screens_note[0]?": ":"",m->screens_note);
   items[9]=import;items[10]="Volver a las pantallas de serie";items[11]=m->night?"Modo noche: activado":"Modo noche: desactivado";items[13]=n57_set_name[m->set%3u];items[14]=n57_lead_name[m->lead/2u%5u];items[12]=m->eco?"Fluidez: 30 imagenes/s":"Fluidez: maxima";
   items[8]=layouts[m->layout%N57_LAYOUTS];
-  static const char *const first[]={"Primary ECU (12)","Centralita principal (12)","ECU principal (12)"};
-  static const char *const second[]={"Secondary ECU (13)","Centralita secundaria (13)","ECU secondaire (13)"};
-  snprintf(ecu,sizeof ecu,"%s: %.95s",m->secondary?second[language]:
-   first[language],m->identity);
-  items[7]=ecu;
+  snprintf(ecu,sizeof ecu,"%s: %.95s",m->secondary?"Centralita secundaria (13)":"Centralita principal (12)",m->identity);
+  items[7]=ecu;n57_language_row(m,tongue,sizeof tongue);items[15]=tongue;
   items[1]=m->logging?"Registro CSV: activado":"Registro CSV: desactivado";
   items[2]="Exportar registros a USB";items[3]="Reiniciar maximos de sesion";
   for(i=0;i<3;i++){
@@ -420,10 +444,11 @@ static void build_page(N57Ui *u,const N57Model *m)
   for(i=0;i<N57_SETTINGS_ITEMS;i++)rows+=n57_setting_visible(m,i)!=0;
   for(i=0;i<N57_SETTINGS_ITEMS;i++)if(n57_setting_visible(m,i)){
    int row=(bottom-top)/(int)(rows>12u?rows:12u); /* all must fit between header and tabs */
-   lv_obj_t *p=panel(u->screen,24,top+(int)tab++*row,w-48,row-3);
+   int tall=row-(rows>15u?1:3);lv_obj_t *p=panel(u->screen,24,top+(int)tab++*row,w-48,tall),*l;
    u->settings[i]=p;lv_obj_set_style_bg_color(p,lv_color_hex(th_tone(m->selected==i?SELECT:PANEL)),0);
    if(th.front)lv_obj_set_style_border_color(p,lv_color_hex(th_tone(SELECT)),0);
-   label(p,items[i],18,(row-3-24)/2,w-84,&lv_font_montserrat_20,th_tone(m->selected==i?HOT:TEXT));
+   l=label(p,items[i],18,(tall-24)/2,w-84,&lv_font_montserrat_20,th_tone(m->selected==i?HOT:TEXT));
+   if(tall<28)lv_obj_set_pos(l,18,(tall-page_font(&lv_font_montserrat_20)->line_height)/2-1); /* 1: the border; many rows: the letters just fit */
   }}
  }
  if(m->detail){
@@ -466,7 +491,7 @@ static unsigned long build_key(const N57Model *m)
  h=mix(h,&m->secondary,sizeof m->secondary);
  h=mix(h,&m->screens_serial,sizeof m->screens_serial);h=mix(h,m->screens_note,strlen(m->screens_note));
  h=mix(h,&m->available,sizeof m->available);
- h=mix(h,&m->spanish,sizeof m->spanish);h=mix(h,&m->french,sizeof m->french);
+ h=mix(h,&m->cic,sizeof m->cic);h=mix(h,&m->tongue,sizeof m->tongue);
  h=mix(h,&m->detail,sizeof m->detail);
  if(m->detail)h=mix(h,&m->selected,sizeof m->selected);
  h=mix(h,&m->demo,sizeof m->demo);
@@ -492,7 +517,7 @@ int n57_ui_init(N57Ui *u,int w,int h)
 void n57_ui_update(N57Ui *u,const N57Model *m,uint32_t now)
 {
  unsigned i;char b[128];
- language=m->spanish?N57_SPANISH:m->french?N57_FRENCH:N57_ENGLISH;
+ language=n57_language(m);
  if(m->page>=N57_USER_LIST){s2_list(u,m,now);return;}
  /* Settings and detail contain selection/identity text: rebuild on update. */
  {

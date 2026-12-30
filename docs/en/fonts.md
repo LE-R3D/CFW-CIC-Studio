@@ -57,7 +57,7 @@ Lists in Latin letters are still real BMW lists.
 | Size of the file | 96 KB, of which 16 KB without the drawings of the letters |
 
 - **CIC Studio only.** Live Monitor cannot show these letters. The editor leaves them out of the export for Live Monitor.
-- **Your names only.** The settings, the units and the usual names stay in English, French or Spanish.
+- **Your names only.** The settings, the units and the usual names follow the language of the app, one of eight chosen in Settings.
 - **Very large sizes.** The letters are drawn at 32 pixels. Enlarged a lot, they get a little blurred.
 - **Signs shared by Chinese and Japanese.** One drawing is kept for each sign in a project.
 - **Arabic.** Short vowels (diacritics) are removed. Write numbers with 0 to 9: up to and including version 0.9.14, Eastern digits (٠ to ٩)

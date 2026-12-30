@@ -56,6 +56,7 @@ python tools/verify_package.py out/bmw-cic-live-monitor-<version>-cfw.zip
 enforced and the receipt records `cfw_sdk: unpinned-development`.
 
 The ZIP holds `app.so`, `plugin.ini`, the engine profiles, the dependency lock, the LVGL licence and a build receipt.
+The receipt takes the development car and the last version driven in it from `packaging/vehicle.json`: update it after a drive.
 
 `verify_package.py` checks the closed file list, the receipt, the hashes and that `app.so` is an SH4 library that asks for no
 other, without laboratory modes.

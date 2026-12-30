@@ -5,25 +5,8 @@ static const lv_font_t *st_font(int face,int index)
  static const lv_font_t *const ui[]={&lv_font_montserrat_14,&lv_font_montserrat_20,&lv_font_montserrat_28,&lv_font_montserrat_40,&lv_font_montserrat_48};
  return face?&studio_faces[face-1][index]:ui[index];
 }
-static const char *st_name(unsigned id)
-{
- /* In the order of the languages of text.h; the fonts have no accents. */
- static const char *const names[3][34]={
-  {"RPM","Coolant","Oil","Intake","Atmosphere","Torque","Target boost","Rail","Target rail","Intake air","Air flow",
-   "Injection","Exhaust","DPF inlet","DPF pressure","Soot","Ash","Regeneration","Since regen.","Pedal","Cylinder 1",
-   "Cylinder 2","Cylinder 3","Cylinder 4","Cylinder 5","Cylinder 6","Ignition","Lambda 1","Lambda 2","Throttle",
-   "Wastegate","Low pressure","Boost","Power"},
-  {"RPM","Refrigerante","Aceite","Admision","Atmosferica","Par motor","Turbo objetivo","Rail","Rail objetivo",
-   "Aire admision","Caudal aire","Inyeccion","Escape","Entrada DPF","Presion DPF","Hollin","Ceniza","Regeneracion",
-   "Desde regen.","Acelerador","Cilindro 1","Cilindro 2","Cilindro 3","Cilindro 4","Cilindro 5","Cilindro 6","Avance",
-   "Lambda 1","Lambda 2","Mariposa","Wastegate","Baja presion","Turbo","Potencia"},
-  {"Regime","Eau","Huile","Admission","Atmosphere","Couple","Cible turbo","Rail","Cible rail","Air admis","Debit d'air",
-   "Injection","Echappement","Entree FAP","Pression FAP","Suies","Cendres","Regeneration","Depuis regen.","Pedale",
-   "Cylindre 1","Cylindre 2","Cylindre 3","Cylindre 4","Cylindre 5","Cylindre 6","Avance","Lambda 1","Lambda 2",
-   "Papillon","Wastegate","Basse pression","Turbo","Puissance"}
- };
- return id<34u?names[language][id]:"";
-}
+/* The fonts of the S1 styles have no accents. */
+static const char *st_name(unsigned id){return page_word(word_name(id));}
 static unsigned st_mix(unsigned a,unsigned b,int p)
 {
  int shift;unsigned rgb=0;

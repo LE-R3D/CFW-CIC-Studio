@@ -80,7 +80,7 @@ static void test_performance(void)
 {
  unsigned i,old_jobs=jobs,old_saves=saves,n;
  static const unsigned char invalid[]={0,9,0,'X',0,0,0,0};
- a->language(1);assert(!a->start() && at("Performance")==5);
+ a->language(2);assert(!a->start() && at("Performance")==5);
  a->select(5);assert(!strcmp(title,"Performance") && !strcmp(row[0],"CIC speed unavailable") && !strcmp(row[13],"Reset only when stopped"));
  a->language(4);assert(!strcmp(row[3],"Pico frenada  --"));a->hmi(CFW_HMI_LIST);assert(at("Prestaciones")==5);
  a->language(6);assert(!strcmp(row[0],"Vue graphique | --") && !strcmp(row[1],"Conduite") && !strcmp(row[3],"FAP / Essence") &&
@@ -124,7 +124,7 @@ static void test_performance(void)
  a->select(at("Performances"));report_speed(110);run(500);
  assert(at("0-100   --")==5);
  a->language(4);assert(!strcmp(title,"Performances") && rows==14); /* the title is sent when the page opens */
- a->hmi(CFW_HMI_LIST);assert(rows==6 && at("Prestaciones")==5);a->language(1);
+ a->hmi(CFW_HMI_LIST);assert(rows==6 && at("Prestaciones")==5);a->language(2);
  assert(jobs==old_jobs && saves==old_saves && !n57_collect_wanted());
  a->stop();
  puts("Performances: simulated CFW events, all rows, last/best, reset, invalid data and visibility OK");
@@ -226,7 +226,13 @@ int main(void)
  /* Back to the list, another page within 20 s: still the same session. */
  a->hmi(CFW_HMI_LIST);assert(!strcmp(row[0],"Graphic view | --") && rows==6);
  run(10000);a->select(4);assert(!strcmp(title,"Settings") && marked && jobs==1 && sets==2);
- n=saves;a->select(1);assert(saves==n+1 && strstr(settings,"units_cv 0"));
+ n=saves;a->select(2);assert(saves==n+1 && strstr(settings,"units_cv 0"));
+ /* The language of the CIC, or another one: at once, in the menu too, and kept for the next start. */
+ a->select(0);assert(rows==9 && !strcmp(row[0],"Automatic: CIC language") && !strcmp(row[4],"Deutsch"));
+ n=sets;a->select(4);assert(!strcmp(row[0],"Sprache: Deutsch") && strstr(settings,"language de") && sets==n+1);
+ a->language(6);assert(!strcmp(row[0],"Sprache: Deutsch"));a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Fahren") && at("Fahrleistungen")==5);
+ a->select(4);assert(!strcmp(title,"Einstellungen"));a->select(0);a->select(0);assert(!strcmp(row[0],"Langue: automatique (Fran\xc3\xa7""ais)") && !strstr(settings,"language"));
+ a->language(2);assert(!strcmp(row[0],"Language: automatic (English)"));sets=2;
  a->hmi(CICFW_HMI_CHECK);assert(sets==3 && checked);run(40);assert(strstr(asked,"LOG 1") || strstr(asked,"PAGE"));
  a->hmi(CFW_HMI_LIST);run(20100);assert(n57_collect_wanted());run(580000);assert(!n57_collect_wanted());
  /* Asked for again before the collector has ended: it starts over with the settings kept. */

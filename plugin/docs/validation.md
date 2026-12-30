@@ -14,6 +14,20 @@ values moving all the time. **Neither the speed nor the temperature of a real CI
 
 The S1 styles cost more a second than in 0.9.10, because twice as many pictures are drawn. They do not use the kept face of `src/face.h`.
 
+## CIC Studio S2 0.9.18 · 2026-12-30
+
+Host and SH4 build, with a simulated CFW and ECU. **0.9.18 itself was not checked on a real CIC or in a vehicle.**
+
+| Check | Result |
+|---|---|
+| `tests/verify_s2.sh --sh4` | pass |
+| Eight languages, both widths (`tests/test_languages.c`) | every text has its letters in the theme font and in ASCII; the rows of Settings fit; at 1280 also the usual pages |
+| Choice of the language (`tests/test_bmw.c`, `tests/test_main.c`) | seen at once, in the menu too; kept for the next start; a CIC that changes its language does not undo it |
+| `receipt.json` | names the development car and 0.9.17 as the last version driven in it; CFW 0.12.0 has no reader of the file (sources and binaries searched) |
+
+The translations into German, Italian, Dutch, Portuguese and Polish have not been read by a native speaker. The log of the car gives language 6,
+French, as expected.
+
 ## CIC Studio S2 0.9.17 · 2026-12-30
 
 In the car, 9 openings without an error in the log. Eight were returns after another application or a camera: first picture 3.2 to 3.4 s after CFW

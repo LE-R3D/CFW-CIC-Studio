@@ -44,7 +44,7 @@ for w in 800 1280;do
  done
  S2_NIGHT=1 out/host/studio "$w" tests/theme-carbone.txt night 60
  S2_NIGHT=1 out/host/studio "$w" tests/s3-carbone-m.txt night nav
- for l in 0 1;do S2_LANGUAGE=$l out/host/studio "$w" tests/theme-carbone.txt "lang$l-theme" 0;done
+ for l in {0..7};do S2_LANGUAGE=$l out/host/studio "$w" tests/theme-carbone.txt "lang$l-theme" 0;done
 done
 gcc -std=gnu99 -Wall -Wextra -Werror -Iinclude -DN57_PRODUCTION -isystem "$SDK/include" tests/test_retry.c src/collector.c src/link.c src/car.c src/transport.c src/profile.c src/core.c src/control.c src/place.c src/storage.c src/screens.c -lm -o out/host/test_retry
 # What the needles live from: new values reach the view at once and regularly, and the needle goes evenly between them.
@@ -56,11 +56,13 @@ gcc -std=gnu99 -Wall -Wextra -Werror -Iinclude -DN57_PRODUCTION -isystem "$SDK/i
 out/host/test_away
 gcc -std=gnu99 -Os -Wall -Wextra -Werror -DLV_CONF_INCLUDE_SIMPLE -Iinclude -Isrc -isystem "$SDK/include" tests/test_glide.c src/core.c src/screens.c src/profile.c tests/fake_cfw.c "$SDK/lib/linux/libcicfw-lvgl8.so.1" -Wl,-rpath,"$SDK/lib/linux" -lm -lpthread -o out/host/test_glide
 out/host/test_glide
+gcc -std=gnu99 -Os -Wall -Wextra -Werror -DLV_CONF_INCLUDE_SIMPLE -Iinclude -Isrc -isystem "$SDK/include" tests/test_languages.c src/core.c src/screens.c src/profile.c tests/fake_cfw.c "$SDK/lib/linux/libcicfw-lvgl8.so.1" -Wl,-rpath,"$SDK/lib/linux" -lm -lpthread -o out/host/test_languages
+for w in 800 1280;do out/host/test_languages "$w" tests/theme-carbone.txt;done
 gcc -std=gnu99 -Os -Wall -Wextra -Werror -DLV_CONF_INCLUDE_SIMPLE -Iinclude -Isrc -isystem "$SDK/include" tests/test_rev.c src/core.c src/screens.c src/profile.c tests/fake_cfw.c "$SDK/lib/linux/libcicfw-lvgl8.so.1" -Wl,-rpath,"$SDK/lib/linux" -lm -lpthread -o out/host/test_rev
 out/host/test_rev
 out/host/test_retry
-# English and Spanish: every page of the panels is drawn and stays opaque.
-for l in 0 1;do for w in 800 1280;do
+# Every other language: every page of the panels is drawn and stays opaque.
+for l in 0 1 3 4 5 6 7;do for w in 800 1280;do
  S2_LANGUAGE=$l out/host/studio "$w" tests/s2-m.txt "lang$l" 0
  S2_LANGUAGE=$l out/host/studio "$w" tests/studio.txt "lang$l-styles" 0
 done;done
@@ -90,7 +92,7 @@ PYTHONPATH=tests python3 -m unittest test_host test_screens test_build test_web
 python3 tools/build.py --host-test
 if [[ "$SH4" == "--sh4" ]]; then
   python3 tools/build.py
-  python3 tools/verify_package.py out/cic-studio-s2-0.9.17-cfw.zip
+  python3 tools/verify_package.py out/cic-studio-s2-0.9.18-cfw.zip
   # Outside of the calls that Live Monitor also makes, only memory may be a strong import.
   if command -v readelf >/dev/null;then
     readelf --dyn-syms -W out/release/plugins/cic-studio-s2/app.so | awk '$7=="UND" && $5=="GLOBAL"{print $8}' | sort >out/host/imports.txt

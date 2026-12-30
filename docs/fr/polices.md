@@ -57,7 +57,7 @@ Les listes en lettres latines restent de vraies listes BMW.
 | Taille du fichier | 96 Ko, dont 16 Ko sans les dessins des lettres |
 
 - **CIC Studio seulement.** Live Monitor ne sait pas afficher ces lettres. L'éditeur les retire de l'export pour Live Monitor.
-- **Vos noms seulement.** Les réglages, les unités et les noms habituels restent en français, en anglais ou en espagnol.
+- **Vos noms seulement.** Les réglages, les unités et les noms habituels suivent la langue de l'application, choisie parmi huit dans les Réglages.
 - **Très grandes tailles.** Les lettres sont dessinées en 32 pixels. Beaucoup agrandies, elles deviennent un peu floues.
 - **Signes communs au chinois et au japonais.** Un seul dessin est gardé par signe et par projet.
 - **Arabe.** Les voyelles brèves (diacritiques) sont retirées. Écrivez les nombres avec 0 à 9 : jusqu'à la version 0.9.14 comprise, les

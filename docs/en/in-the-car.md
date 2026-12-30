@@ -2,7 +2,7 @@
 
 [Français](../fr/dans-la-voiture.md) · [Back to the start page](../../README.en.md)
 
-Open **Vehicle Information > CIC Studio**. The app is in French, in Spanish, or in English for every other CIC language. Do not change any settings
+Open **Vehicle Information > CIC Studio**. The app follows the language of the CIC, or the one you choose in [Settings](#the-settings). Do not change any settings
 while driving.
 
 ## The menu
@@ -64,6 +64,7 @@ Keep these measurements to a closed circuit. For a fuller analysis with curves, 
 
 | Setting | Effect |
 |---|---|
+| **Language** | Automatic (the one of the CIC), or English, Español, Français, Deutsch, Italiano, Nederlands, Português, Polski. Your own names and titles are not translated |
 | **Power** | PS or kW |
 | **Coolant, oil, boost warning** | Switches your threshold on; the row below changes it |
 | **Night mode** | Darkens the pages. Only visible if your screens have a theme |

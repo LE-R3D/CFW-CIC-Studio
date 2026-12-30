@@ -2,8 +2,8 @@
 
 [English](../en/in-the-car.md) · [Retour à l'accueil](../../README.md)
 
-Ouvrez **Vehicle Information > CIC Studio**. L'application est en français, en espagnol, ou en anglais pour les autres langues du CIC. Ne réglez
-rien en conduisant.
+Ouvrez **Vehicle Information > CIC Studio**. L'application suit la langue du CIC, ou celle que vous choisissez dans
+[Réglages](#les-réglages). Ne réglez rien en conduisant.
 
 ## Le menu
 
@@ -66,6 +66,7 @@ Réservez ces mesures à un circuit fermé. Pour une analyse plus complète, ave
 
 | Réglage | Effet |
 |---|---|
+| **Langue** | Automatique (celle du CIC), ou English, Español, Français, Deutsch, Italiano, Nederlands, Português, Polski. Vos noms et vos titres ne sont pas traduits |
 | **Puissance** | CV ou kW |
 | **Alerte eau, huile, turbo** | Active votre seuil ; la ligne en dessous le change |
 | **Mode nuit** | Assombrit les pages. Visible seulement si vos écrans ont un thème |

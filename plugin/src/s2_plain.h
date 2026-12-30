@@ -16,16 +16,7 @@ static const lv_font_t *tp_font(const lv_font_t *f)
 }
 static int tp_shift(const lv_font_t *f){return (f->line_height-tp_font(f)->line_height)/2;}
 /* Those fonts have the degree sign but no accents. */
-static const char *tp_ascii(const char *s,char *out,size_t cap)
-{
- static const char low[]="AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPsaaaaaaaceeeeiiiidnooooo/ouuuuypy";size_t n=0;
- while(*s && n+1<cap){
-  unsigned char c=(unsigned char)*s++;
-  if(c==0xc3 && (*s&0xc0)==0x80)c=(unsigned char)low[*s++&63];
-  out[n++]=(char)c;
- }
- out[n]=0;return out;
-}
+static const char *tp_ascii(const char *s,char *out,size_t cap){return no_accents(s,out,cap);}
 static lv_obj_t *tp_box(int x,int y,int w,int h,px c,float a,int radius)
 {
  lv_obj_t *o;

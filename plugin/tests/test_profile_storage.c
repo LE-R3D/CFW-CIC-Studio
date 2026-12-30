@@ -68,6 +68,10 @@ int main(void){
   k=cfw_file_read(CFW_DATA,"settings.ini",0,saved,sizeof saved);assert(k>0 && !memcmp(saved,"N57SETTINGS 3\n",14));
   for(k=0;k<2;k++){m.eco=1;m.night=(unsigned)k;assert(!n57_settings_save(&m));n57_init(&n,1);assert(!n57_settings_load(&n) && n.eco && n.night==(unsigned)k);}
   for(k=0;k<=8;k+=2){m.lead=(unsigned)k;m.eco=k==2;m.night=k==6;assert(!n57_settings_save(&m));n57_init(&n,1);assert(n.lead==4 && !n57_settings_load(&n) && n.lead==(unsigned)k && n.eco==(k==2) && n.night==(k==6));}
+  /* A language of its own: any other setting is kept with it, and following the CIC leaves the file as it was. */
+  for(k=0;k<=N57_LANGUAGES;k++){m.tongue=(unsigned)k;m.lead=k&1?4:8;m.eco=k==3;assert(!n57_settings_save(&m));n57_init(&n,1);assert(!n57_settings_load(&n) && n.tongue==(unsigned)k && n.lead==m.lead && n.eco==m.eco);}
+  k=cfw_file_read(CFW_DATA,"settings.ini",0,saved,sizeof saved-1u);assert(k>0);saved[k]=0;assert(!memcmp(saved,"N57SETTINGS 7\n",14) && strstr(saved,"language pl\n"));
+  strcpy(strstr(saved,"pl\n"),"xx\n");cfw_file_write(CFW_DATA,"settings.ini",saved,(uint32_t)strlen(saved));assert(!n57_settings_load(&n) && !n.tongue && n.lead==8);m.tongue=0;
   m.lead=4;m.eco=m.night=0;assert(!n57_settings_save(&m));assert(!n57_settings_load(&n) && !n.eco && !n.night);}
  cfw_file_write(CFW_DATA,"settings.ini","N57SETTINGS 1\nunits_cv 1\nfavorites 1 2 3\n",41);assert(!n57_settings_load(&n) && n.units_cv);
  cfw_file_write(CFW_DATA,"settings.ini","N57SETTINGS 1\nunits_cv 1\nfavorites 1 2 3\nx",42);assert(n57_settings_load(&n)<0);

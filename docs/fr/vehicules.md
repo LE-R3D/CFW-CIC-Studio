@@ -36,6 +36,7 @@ multimédia et la navigation y sont confirmés.
 - **Version 0.9.15** : le retour plus rapide depuis Android Auto.
 - **Version 0.9.16** : la taille des courbes.
 - **Version 0.9.17** : les valeurs présentes dès la première image au retour.
+- **Version 0.9.18** : le choix de la langue.
 - **Corrections des cylindres 5 et 6**, ajoutées en 0.9.7.
 
 ### Ce qui n'est pas disponible sur cette voiture

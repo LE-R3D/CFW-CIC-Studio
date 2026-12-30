@@ -60,69 +60,20 @@ static void s2_block(N57Ui *u,const N57Widget *w,int x,int y,int W,int H)
  u->block[9]=s2_line(p,H-23,W,st_font(0,0),0xacbacb);
  u->panel_id=0;
 }
-/* Texts of the panels, in the order of the languages of text.h. The fonts have no accents. */
-enum {S2_ENGINE,S2_INTAKE,S2_READ_ONLY,S2_SECONDARY,S2_NO_SIGNAL,S2_FILTER,S2_CORRECTIONS,
- S2_BEST,S2_LAST,S2_BACK,S2_ACTIVE,S2_INACTIVE,S2_TIMING,S2_LIST,S2_MEDIA};
-static const char *const s2_text[][3]={
- {"Engine","Motor","Moteur"},
- {"Intake","Admision","Admission"},
- {"Read only","Solo lectura","Lecture seule"},
- {"Secondary ECU","ECU secundaria","ECU secondaire"},
- {"Signal unavailable","Dato no disponible","Signal indisponible"},
- {"Particulate filter","Filtro de particulas","Filtre a particules"},
- {"Corrections in mg/cycle","Correcciones en mg/ciclo","Corrections en mg/cycle"},
- {"Best times","Mejores tiempos","Meilleurs temps"},
- {"Last times","Ultimos tiempos","Derniers temps"},
- {"Back through the BMW menu","Volver por el menu BMW","Retour via le menu BMW"},
- {"Active","Activa","Active"},
- {"Inactive","Inactiva","Inactive"},
- {"Timing","Tiempos","Chronos"},
- {"BMW list","Lista BMW","Liste BMW"},
- {"Multimedia","Multimedia","Multimedia"}
-};
-#define S2T(id) s2_text[id][language]
 /* As set_text, for a text that is already in the right language. */
 static void s2_set(lv_obj_t *o,const char *s){if(strcmp(lv_label_get_text(o),s))lv_label_set_text(o,s);}
 /* s2_theme.h: with a theme its own fonts and shades, otherwise as before. */
 static void th_show(lv_obj_t *o,const lv_font_t *font,unsigned rgb,char text[128]);
-static const char *th_accents(const char *s);
 static int th_dressed(void),th_rear(void);static const lv_font_t *th_front_font(const N57Ui *u);
 static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
 {
- static const char *const names[3][8][5]={
-  {
-   {"Sport","Boost","Oil","Coolant","RPM"},
-   {"xDrive","DSC state","Front target","VTG protection",""},
-   {"Temperatures","Oil","Coolant","Intake air","DPF inlet"},
-   {"Turbo","Boost","Absolute pressure","Absolute target","Air flow"},
-   {"Timing","0-100","100-200","100-0","Peak braking"},
-   {"Shortcuts","Up","Down","iDrive press","Android Auto"},
-   {"DPF","Regeneration","Soot","Pressure drop","Since regeneration"},
-   {"Injection","Rail pressure","Cylinders 1 / 2","Cylinders 3 / 4","Cylinders 5 / 6"}
-  },{
-   {"Sport","Turbo","Aceite","Refrigerante","RPM"},
-   {"xDrive","Estado DSC","Objetivo del.","Proteccion VTG",""},
-   {"Temperaturas","Aceite","Refrigerante","Aire admision","Entrada DPF"},
-   {"Turbo","Sobrepresion","Presion absoluta","Objetivo absoluto","Caudal aire"},
-   {"Tiempos","0-100","100-200","100-0","Pico frenada"},
-   {"Accesos","Arriba","Abajo","Pulsar iDrive","Android Auto"},
-   {"DPF","Regeneracion","Hollin","Presion diferencial","Desde regeneracion"},
-   {"Inyeccion","Presion rail","Cilindros 1 / 2","Cilindros 3 / 4","Cilindros 5 / 6"}
-  },{
-   {"Sport","Turbo","Huile","Eau","Regime"},{"xDrive","Etat DSC","Consigne AV","Protection VTG",""},
-   {"Temperatures","Huile","Eau","Air admis","Entree FAP"},{"Turbo","Suralimentation","Pression absolue","Cible absolue","Debit air"},
-   {"Chronos","0-100","100-200","100-0","Pic frein"},{"Acces","Haut","Bas","Appui iDrive","Android Auto"},
-   {"FAP","Regeneration","Suies","Pression differentielle","Depuis regeneration"},
-   {"Injection","Pression rail","Cylindres 1 / 2","Cylindres 3 / 4","Cylindres 5 / 6"}
-  }
- };
  const S2Drive *d=&m->drive;unsigned i,ok=0;
  const char *tag="";
  char units[40],val[4][128]={"--","--","--","--"};
  if(id==0||id>8)return;
  if(u->panel_id!=id){
-  s2_set(u->block[0],names[language][id-1][0]);
-  for(i=0;i<4;i++)s2_set(u->block[1+i*2],names[language][id-1][i+1]);
+  s2_set(u->block[0],page_word(word_block[language][id-1][0]));
+  for(i=0;i<4;i++)s2_set(u->block[1+i*2],page_word(word_block[language][id-1][i+1]));
   if(!th_dressed() && u->user)for(i=0;i<u->user->count;i++)if(u->user->widget[i].panel==id){
    const N57Widget *w=u->user->widget+i;unsigned k;
    if(w->zoom[0])u->read_font=tx_fit(tx(u->read_font,w->zoom[0],"0"),"0",0,(u->height-170)/6);
@@ -186,5 +137,5 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
   if(id==2 && !i && (ok&1))rgb=d->mode==6?0xff5a4a:d->mode==1 || d->mode==5?0xffaa47:0x5ce1ab;
   th_show(o,id==2 && i==1 && th_dressed()?th_front_font(u):u->read_font,rgb,val[i]);
  }
- s2_set(u->block[9],th_accents(tag));
+ s2_set(u->block[9],tag);
 }

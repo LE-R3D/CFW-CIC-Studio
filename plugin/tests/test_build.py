@@ -40,17 +40,12 @@ class BuildTests(unittest.TestCase):
         for f in (ROOT/'src').glob('s2_*.h'):self.assertNotIn('"N57/1 X ',f.read_text())
         self.assertIn('N57/1 DRV ',(ROOT/'docs/architecture.md').read_text())
 
-    def test_french_can_be_drawn(self):
-        """The LVGL fonts have ASCII only: ui.c must take off every accent that text.h uses."""
-        import re
-        def strings(text):
-            for literal in re.findall(r'"((?:[^"\\]|\\.)*)"',text.replace('""','')):
-                yield re.sub(r'\\x([0-9a-f]{2})',lambda m:chr(int(m[1],16)),literal).encode('latin1').decode('utf8')
-        ui=(ROOT/'src/ui.c').read_text();table=ui[ui.index('plain[][2]={'):];table=table[:table.index('};')]
-        plain={s for s in strings(table) if ord(s[0])>127}
-        used={c for s in strings((ROOT/'src/text.h').read_text()) for c in s if ord(c)>126}
-        self.assertTrue(used and used<=plain,used-plain)
-        self.assertEqual((ROOT/'src/text.h').read_text().count('","'),2*(ROOT/'src/text.h').read_text().count('\n    {"'))
+    def test_the_receipt_tells_the_car(self):
+        """The car of the development and the last version driven in it, without anything that identifies the car itself."""
+        text=(ROOT/'packaging/vehicle.json').read_text(encoding='utf8');car=json.loads(text)
+        self.assertEqual(set(car),{'state','last_version_driven','development_vehicle'})
+        self.assertRegex(car['last_version_driven'],r'^\d+\.\d+\.\d+$')
+        self.assertNotRegex(text.upper(),r'VIN|WBA[A-Z0-9]{5}')
 
     def test_vehicle_entry(self):
         import configparser

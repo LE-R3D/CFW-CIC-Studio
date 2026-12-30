@@ -66,7 +66,7 @@ static void begin(void)
 {
  uint32_t next=bmw.client.pending.next; /* the collector ignores a command it has already seen */
  N57Model *m=&bmw.m;
- n57_bmw_reset(&bmw);bmw.client.pending.next=next;m->spanish=bmw.spanish;m->french=bmw.french;
+ n57_bmw_reset(&bmw);bmw.client.pending.next=next;
  /* On the first graphic opening, begin() used to reset open_graphic()'s
   * selection to the built-in page. Keep the configured first page. */
  if((view==GRAPHIC || coming()) && listed)m->page=listed;
@@ -155,24 +155,24 @@ static void change_screens(int command,unsigned set)
 
 /* ---- BMW list and pages ---- */
 
-/* Texts of the Performances page: English, Spanish, French. BMW's font has the accents. */
+/* Texts of the Performances page, in the order of the languages of text.h. BMW's font has the accents. */
 enum {PERF_T_NAME,PERF_T_NO_SPEED,PERF_T_SPEED,PERF_T_ALONG,PERF_T_ACCEL,PERF_T_BRAKE,PERF_T_BEST,PERF_T_LAST,PERF_T_STOPPED,PERF_T_CONFIRM,PERF_T_RESET};
 static const char *perf_text(unsigned id)
 {
- static const char *const text[][3]={
-  {"Performance","Prestaciones","Performances"},
-  {"CIC speed unavailable","Velocidad del CIC no disponible","Vitesse CIC indisponible"},
-  {"CIC speed","Velocidad CIC","Vitesse CIC"},
-  {"Longitudinal","Longitudinal","Longitudinal"},
-  {"Peak accel.","Pico aceler.","Pic accel."},
-  {"Peak braking","Pico frenada","Pic freinage"},
-  {"Best times  >  Last","Mejores tiempos  >  \xc3\x9altimos","Meilleurs temps  >  Derniers"},
-  {"Last times  >  Best","\xc3\x9altimos tiempos  >  Mejores","Derniers temps  >  Meilleurs"},
-  {"Reset only when stopped","Reinicio solo con el coche parado","Remise \xc3\xa0 z\xc3\xa9ro \xc3\xa0 l'arr\xc3\xaat uniquement"},
-  {"Confirm the reset","Confirmar el reinicio","Confirmer la remise \xc3\xa0 z\xc3\xa9ro"},
-  {"Clear this session","Borrar esta sesi\xc3\xb3n","Effacer cette session"}
+ static const char *const text[][N57_LANGUAGES]={
+  {"Performance","Prestaciones","Performances","Fahrleistungen","Prestazioni","Prestaties","Desempenho","Osiągi"},
+  {"CIC speed unavailable","Velocidad del CIC no disponible","Vitesse CIC indisponible","CIC-Geschwindigkeit nicht verfügbar","Velocità CIC non disponibile","CIC-snelheid niet beschikbaar","Velocidade do CIC indisponível","Prędkość CIC niedostępna"},
+  {"CIC speed","Velocidad CIC","Vitesse CIC","CIC-Geschwindigkeit","Velocità CIC","CIC-snelheid","Velocidade CIC","Prędkość CIC"},
+  {"Longitudinal","Longitudinal","Longitudinal","Längs","Longitudinale","Langs","Longitudinal","Wzdłużne"},
+  {"Peak accel.","Pico aceler.","Pic accel.","Max. Beschl.","Picco accel.","Piek versn.","Pico aceler.","Maks. przysp."},
+  {"Peak braking","Pico frenada","Pic freinage","Max. Bremsung","Picco frenata","Piek remmen","Pico travagem","Maks. hamowanie"},
+  {"Best times  >  Last","Mejores tiempos  >  Últimos","Meilleurs temps  >  Derniers","Bestzeiten  >  Letzte","Tempi migliori  >  Ultimi","Beste tijden  >  Laatste","Melhores tempos  >  Últimos","Najlepsze czasy  >  Ostatnie"},
+  {"Last times  >  Best","Últimos tiempos  >  Mejores","Derniers temps  >  Meilleurs","Letzte Zeiten  >  Beste","Ultimi tempi  >  Migliori","Laatste tijden  >  Beste","Últimos tempos  >  Melhores","Ostatnie czasy  >  Najlepsze"},
+  {"Reset only when stopped","Reinicio solo con el coche parado","Remise à zéro à l'arrêt uniquement","Zurücksetzen nur im Stand","Azzeramento solo da fermo","Wissen alleen bij stilstand","Repor só com o carro parado","Zerowanie tylko na postoju"},
+  {"Confirm the reset","Confirmar el reinicio","Confirmer la remise à zéro","Zurücksetzen bestätigen","Conferma azzeramento","Wissen bevestigen","Confirmar a reposição","Potwierdź zerowanie"},
+  {"Clear this session","Borrar esta sesión","Effacer cette session","Diese Sitzung löschen","Cancella questa sessione","Deze sessie wissen","Apagar esta sessão","Wyczyść tę sesję"}
  };
- return text[id][bmw.spanish?1:bmw.french?2:0];
+ return text[id][n57_language(&bmw.m)];
 }
 static void show_list(void)
 {
@@ -335,7 +335,7 @@ static void select_row(int row)
   else if(action==N57_BMW_STOCK)change_screens(N57_CMD_STOCK,0);
   else if(action==N57_BMW_SET)change_screens(N57_CMD_SET,painted[row].arg);
   else if(n57_bmw_select(&bmw,action,painted[row].arg))save();
-  if(action==N57_BMW_LOG)options(1);
+  if(action==N57_BMW_LOG)options(1);else if(action==N57_BMW_LANGUAGE)options(0);
   show_page(0);
  }else if(!row)open_graphic();
  else if(cfw_hmi_features() & CICFW_HOST_CAP_HMI_SCREEN){
@@ -449,7 +449,7 @@ static void switched(uint32_t now,uint32_t elapsed)
 }
 static int key(const CicFwKeyEventV1 *k)
 {
- N57Model *m=&bmw.m;unsigned bank=m->secondary,cv=m->units_cv,layout=m->layout,night=m->night,eco=m->eco,lead=m->lead;
+ N57Model *m=&bmw.m;unsigned bank=m->secondary,cv=m->units_cv,layout=m->layout,night=m->night,eco=m->eco,lead=m->lead,tongue=m->tongue;
  unsigned favorites[3];double limits[3];int command;
  unsigned old=m->page,oldpanel=s2_current(m);
  if(k->pressed)touched=1;
@@ -481,7 +481,7 @@ static int key(const CicFwKeyEventV1 *k)
  if(command==N57_CMD_EXIT)close_view();
  else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK || command==N57_CMD_SET)change_screens(command,(m->set+1u)%(2u+!!m->imported));
  else if(command!=N57_CMD_NONE)n57_client_command(m,&bmw.client,command);
- if(cv!=m->units_cv || night!=m->night || eco!=m->eco || lead!=m->lead || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
+ if(cv!=m->units_cv || night!=m->night || eco!=m->eco || lead!=m->lead || tongue!=m->tongue || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
     memcmp(limits,m->limits,sizeof limits))save();
  return 1;
 }
@@ -537,7 +537,9 @@ static int start(void)
  unsigned line=0;int rc=n57_screens_load(&screens,&line);
  if(rc>0)cfw_log("screens: line %u, %s",line,n57_screens_error(rc));
  view=LIST;shown=0;memset(&sw,0,sizeof sw);perf_reset();memset(&nav,0,sizeof nav);
- bmw.m.set=n57_screens_set(&bmw.m.imported);bmw.m.screens=&screens;n57_bmw_reset(&bmw);show_list();
+ bmw.m.set=n57_screens_set(&bmw.m.imported);bmw.m.screens=&screens;n57_bmw_reset(&bmw);
+ n57_settings_load(&bmw.m); /* the language of the list; begin() reads them again */
+ show_list();
  return 0;
 }
 static void stop(void){stop_reading();}
@@ -577,9 +579,7 @@ static void data(uint32_t id,const uint8_t *bytes,unsigned size)
 static void language(uint32_t id)
 {
  static uint32_t told;
- /* mmi.language: 4 es and 6 fr, numbers of josemalm32/bmw-cic-androidauto src/plugin/aap_i18n.h. 15 (fr-CA in one of
-  * its two sources, ko in the other) stays English, as there. */
- bmw.spanish=bmw.m.spanish=id==4u;bmw.french=bmw.m.french=id==6u;
+ bmw.m.cic=n57_cic_language(id);
  if(id!=told){told=id;cfw_log("CIC language: %lu",(unsigned long)id);}
  if(view==PERFORMANCE){if(shown)show_performance(1);}
  else if(view==BMW)show_page(1);else show_list();
