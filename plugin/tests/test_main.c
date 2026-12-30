@@ -177,12 +177,14 @@ static void test_switch(void)
  a->visible(0);run(30000);assert(!strcmp(asked,"N57/1 PAGE 4 0 0"));a->hmi(CFW_HMI_LIST);run(400);
  assert(strcmp(asked,"N57/1 PAGE 4 0 0") && !strncmp(asked,"N57/1 PAGE ",11));value(now);run(800);
  n=drawn;a->visible(1);now+=20;a->tick(20);assert(drawn==n+1 && n57_valid(&seen,N57_RPM,now));
- now+=1500;a->tick(1500);assert(strstr(told,"cfw_ms=1200 picture_ms=1220 value_ms=1220 wait_ms=0 engine=kept"));
+ now+=1500;a->tick(1500);assert(strstr(told,"cfw_ms=1200 picture_ms=1220 value_ms=1220 read_ms=420 wait_ms=0 engine=kept"));
  /* A camera was in front: nobody asked before, so the first picture waits for them, and not for ever. */
- run(3000);a->visible(0);run(30000);a->visible(1);answer=40;n=now;a->tick(20);assert(now-n==100 && n57_valid(&seen,N57_RPM,now));
- now+=800;a->tick(800);assert(strstr(told,"cfw_ms=0 picture_ms=600 value_ms=600 wait_ms=100"));
- run(3000);a->visible(0);run(30000);a->visible(1);n=now;a->tick(20);assert(now-n==300 && !n57_valid(&seen,N57_RPM,now));
+ run(3000);a->visible(0);run(10000);a->visible(1);answer=40;n=now;a->tick(20);assert(now-n==100 && n57_valid(&seen,N57_RPM,now));
+ now+=800;a->tick(900);assert(strstr(told,"cfw_ms=0 picture_ms=600 value_ms=600 read_ms=40 wait_ms=100"));
+ run(3000);a->visible(0);run(10000);a->visible(1);n=now;a->tick(20);assert(now-n==300 && !n57_valid(&seen,N57_RPM,now));
  value(now);run(100);assert(n57_valid(&seen,N57_RPM,now) && strstr(told,"wait_ms=300"));
+ /* Longer away: CFW has given the session of the car back, and no wait is short enough. */
+ run(3000);a->visible(0);run(15000);a->visible(1);n=now;a->tick(20);assert(now==n);value(now);run(100);assert(strstr(told,"wait_ms=0"));
  /* CFW did not open the screen: nothing is read for it any more. */
  run(3000);a->visible(0);run(3000);a->hmi(CFW_HMI_LIST);run(5000);assert(strcmp(asked,"N57/1 PAGE 4 0 0"));run(1500);assert(!strcmp(asked,"N57/1 PAGE 4 0 0"));
  a->visible(1);run(3000);

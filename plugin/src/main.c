@@ -17,6 +17,7 @@
 #define SEEN_MS 2000u     /* the graphic view was in front for less: it is not opened again by itself */
 #define COMING_MS 6000u   /* the graphic view was asked for: how long its values are read before it is in front */
 #define FIRST_MS 300u     /* longest wait of the first picture for its values */
+#define WARM_MS 14000u     /* away for less: CFW still has the session of the car (15 s), and a value comes in a moment. Later it takes over a second */
 #define QUIET_MS 60u      /* the same, once some are there and no more come */
 #define REST_MS 300u      /* CFW rests after a frame as long as it took, but no longer than this */
 #define PAINT_MS 500u     /* BMW rows */
@@ -40,9 +41,9 @@ static int touched;                     /* a key: an ECU that is silent is asked
 static unsigned sent_page,sent_bank;
 static N57Mask sent_mask;
 static struct {unsigned pending,n,peak,merged;uint32_t key,ms;} nav;
-static struct {uint32_t since,ready;unsigned frames,drew,ms,most,kpx,render;} perf;
+static struct {uint32_t since,ready;unsigned frames,drew,ms,most,kpx,render,update;} perf;
 /* Switching between the graphic view and the rest of the CIC. back: it lost the screen without being closed by the user. */
-static struct {uint32_t open,left,asked,at,picture;unsigned back,closing,frames,kept,told,ready,wait;uint32_t heard;} sw;
+static struct {uint32_t open,left,asked,at,picture;unsigned back,closing,frames,kept,told,ready,wait,read;uint32_t heard;} sw; /* read: ms from the first question to the first value */
 /* CFW is opening the graphic view, which takes it one or two seconds: its values are read meanwhile. */
 static int coming(void){return !shown && sw.asked && (uint32_t)(cfw_time_ms()-sw.asked)<COMING_MS;}
 static unsigned took(uint32_t elapsed){return elapsed>=2u*REST_MS?elapsed-REST_MS:elapsed/2u;} /* the frame before this turn */
@@ -234,7 +235,7 @@ static void open_page(unsigned page)
 }
 static void open_view(void)
 {
- sw.kept=running && reading;sw.asked=cfw_time_ms();if(!sw.asked)sw.asked=1;
+ sw.kept=running && reading;sw.read=0;sw.asked=cfw_time_ms();if(!sw.asked)sw.asked=1;
  read_engine();
  cfw_hmi_fullscreen(1);
 }
@@ -398,7 +399,7 @@ static void visible(int on)
 {
  uint32_t now=cfw_time_ms();
  if(on){
-  if(!sw.asked)sw.kept=running && reading;
+  if(!sw.asked){sw.kept=running && reading;sw.read=0;}
   sw.open=now;sw.frames=sw.told=sw.back=sw.closing=sw.ready=sw.wait=0;
   view=GRAPHIC;shown=1;read_engine();if(listed)bmw.m.page=listed;
   memset(&perf,0,sizeof perf);perf.since=now;frame_ms=now-FRAME_MS;
@@ -414,7 +415,9 @@ static void visible(int on)
 static void hear(void)
 {
  char packet[N57_WIRE_MAX];int n;
- while((n=n57_link_recv(N57_TO_VIEW,packet))>0)if(!s2_accept(&bmw.m,packet)){n57_client_packet(&bmw.m,&bmw.client,packet,(size_t)n);sw.heard=cfw_time_ms();}
+ while((n=n57_link_recv(N57_TO_VIEW,packet))>0)if(!s2_accept(&bmw.m,packet)){n57_client_packet(&bmw.m,&bmw.client,packet,(size_t)n);sw.heard=cfw_time_ms();
+  if(!sw.read && n57_wire_is_value(packet) && packet[6]!='X')sw.read=sw.heard-(sw.asked?sw.asked:sw.open)+1u;
+ }
 }
 /* The values of the page that are there, one bit each. */
 static N57Mask values(uint32_t now)
@@ -423,11 +426,11 @@ static N57Mask values(uint32_t now)
  for(i=0;i<N57_SIGNALS;i++)if(need>>i&1u && n57_valid(&bmw.m,i,now))have|=N57_BIT(i);
  return have;
 }
-/* CFW sends the first two pictures whole, which takes it a second or more each: one without values is worth a short wait. */
+/* The first picture takes CFW two seconds or more, and the next one comes 0.3 s later. A short wait puts the values in the first one, if they are near. */
 static uint32_t first_values(uint32_t now)
 {
  uint32_t start=now;N57Mask need=n57_needed(&bmw.m)&bmw.m.available,have=values(now);
- if(!reading || !running)return now;
+ if(!reading || !running || now-sw.left>=WARM_MS)return now;
  while(have!=need && now-start<FIRST_MS && (!have || now-sw.heard<QUIET_MS)){cfw_sleep_ms(10);hear();now=cfw_time_ms();have=values(now);}
  sw.wait=now-start;return now;
 }
@@ -441,8 +444,8 @@ static void switched(uint32_t now,uint32_t elapsed)
  if(sw.frames==1)sw.picture=end;
  if(!sw.ready && (uint32_t)(now-sw.open)<10000u)return;
  sw.told=1;
- cfw_log("switch: away=%lu s cfw_ms=%lu picture_ms=%lu value_ms=%ld wait_ms=%u engine=%s",sw.left?(unsigned long)((sw.open-sw.left)/1000u):0ul,
-         sw.asked?(unsigned long)(sw.open-sw.asked):0ul,(unsigned long)sw.picture,sw.ready?(long)end:-1l,sw.wait,sw.kept?"kept":"new");
+ cfw_log("switch: away=%lu s cfw_ms=%lu picture_ms=%lu value_ms=%ld read_ms=%d wait_ms=%u engine=%s",sw.left?(unsigned long)((sw.open-sw.left)/1000u):0ul,
+         sw.asked?(unsigned long)(sw.open-sw.asked):0ul,(unsigned long)sw.picture,sw.ready?(long)end:-1l,(int)sw.read-1,sw.wait,sw.kept?"kept":"new");
 }
 static int key(const CicFwKeyEventV1 *k)
 {
@@ -489,8 +492,8 @@ static void draw(uint32_t now,uint32_t elapsed)
  if(perf.drew && baked)perf.drew=baked=0;
  if(perf.drew){unsigned ms=took(elapsed);perf.ms+=ms;if(ms>perf.most)perf.most=ms;perf.drew=0;}
  switched(now,elapsed);
- if(!sw.frames)now=first_values(now);
- sw.frames++;sw.at=now;n57_tick(&bmw.m,now);
+ sw.at=now;if(!sw.frames)now=first_values(now);
+ sw.frames++;n57_tick(&bmw.m,now);
  if(s2_current(&bmw.m)==5)s2_results(&bmw.m,now);
  if(nav.pending){
   lv_disp_t *d=lv_disp_get_default();
@@ -502,13 +505,13 @@ static void draw(uint32_t now,uint32_t elapsed)
   n57_ui_update(&ui,&bmw.m,now);if(!sw.ready)sw.ready=values(now)!=0;
   frame_ms=bmw.m.eco && (uint32_t)(now-frame_ms)<2u*ECO_MS?frame_ms+ECO_MS:now;
   ms=(unsigned)(cfw_time_ms()-now);if(ms>slow)slow=ms;
+  perf.update+=ms;
   /* slowest: the longest step since the previous page was ready */
   if(painted!=ui.painted){cfw_log("theme: page=%u painted=%u slowest=%u kB=%u",bmw.m.page,ui.painted,slow,ui.painted_kb);slow=0;}
   /* Drawn now and not when the timer of LVGL comes round, up to a turn later. Nothing changed: nothing is drawn. */
   {lv_disp_t *d=lv_disp_get_default();if(lv_timer_ready && d && d->refr_timer)lv_timer_ready(d->refr_timer);}
   baked=ms>=25u; /* painting a decoration says nothing about how fast the needles are drawn */
  }
- perf.ready=cfw_time_ms();
  if(span>=5000u){
   unsigned mean=perf.frames?perf.ms/perf.frames:0,ease=ui.ease;
   if(nav.n){
@@ -519,11 +522,12 @@ static void draw(uint32_t now,uint32_t elapsed)
   /* Gliding needles repaint the gauges every frame: drop them while frames are slow. */
   if(perf.frames>10u)pace=mean<=FAST_DRAW_MS?FAST_MS:FRAME_MS;
   if(mean>EASE_OFF_MS)ui.ease=0;else if(mean<EASE_ON_MS)ui.ease=1;
-  cfw_log("perf: page=%u fps=%u.%u draw=%u render=%u max=%u kpx=%u easing=%u",bmw.m.page,perf.frames*1000u/span,perf.frames*10000u/span%10u,
-          mean,perf.frames?perf.render/perf.frames:0,perf.most,perf.frames?perf.kpx/perf.frames:0,ui.ease);
+  cfw_log("perf: page=%u fps=%u.%u draw=%u update=%u render=%u max=%u kpx=%u easing=%u",bmw.m.page,perf.frames*1000u/span,perf.frames*10000u/span%10u,
+          mean,perf.frames?perf.update/perf.frames:0,perf.frames?perf.render/perf.frames:0,perf.most,perf.frames?perf.kpx/perf.frames:0,ui.ease);
   if(ease!=ui.ease)cfw_log("perf: needle easing %s",ui.ease?"on":"off");
   memset(&perf,0,sizeof perf);perf.since=now;
  }
+ perf.ready=cfw_time_ms();
 }
 
 /* ---- app ---- */

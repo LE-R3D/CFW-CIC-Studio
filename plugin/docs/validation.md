@@ -16,7 +16,12 @@ The S1 styles cost more a second than in 0.9.10, because twice as many pictures 
 
 ## CIC Studio S2 0.9.17 · 2026-12-30
 
-Host and SH4 build, with a simulated CFW and ECU. **0.9.17 itself was not checked on a real CIC or in a vehicle.** It answers the log of a drive with
+In the car, 10 openings without an error in the log. Eight returns after another application or a camera: first picture 3.2 to 3.4 s after CFW had
+opened the screen, with its values in five of them; in the three others (more than 15 s away, the Sport page) they came 0.4 s after it. Asked from the
+list, CFW needs 1.1 to 1.8 s before that. The CIC was less busy than in the drive with 0.9.16 (128 rows in 219 to 286 ms, not 264 to 589), so most of
+the difference to it is not the work of this version: about half a second is.
+
+Before that, host and SH4 build with a simulated CFW and ECU. It answers the log of a drive with
 0.9.15 (11 openings of the graphic view) and 0.9.16 (8 openings, with the CIC two to three times slower, probably because of Android Auto):
 
 | From the log, returns to the graphic view | 0.9.15 | 0.9.16, returns from another application |
