@@ -12,7 +12,7 @@ needs no installation: it is a web page.
 
 | Item | Where to get it |
 |---|---|
-| A compatible CIC HIGH | [Check your car](vehicles.md) |
+| A compatible CIC HIGH | [Check stick](check-stick.md), which installs nothing, or [check it yourself](vehicles.md) |
 | `REMOTE_HMI` enabled | Coded once, see step 2 |
 | A **FAT32** USB stick | |
 | `CFW-0.12.0-usb.zip` | [CFW by josemalm32](https://github.com/josemalm32/cic-plugin-framework) |

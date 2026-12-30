@@ -1,0 +1,63 @@
+# Check stick
+
+[Français](../fr/cle-verification.md) · [Back to the start page](../../README.en.md)
+
+This USB stick tells whether **CFW** and **CIC Studio** can be installed in your car, **without installing anything**.
+
+> **Not tried in a car yet.** It passed tests on a computer, with an imitated CIC. You use it at your own risk: read the
+> [disclaimer](disclaimer.md).
+
+## Using it
+
+1. Take an **empty** stick, **FAT32**. Do not mix it with the installation stick of CFW or Android Auto: they use the same file name,
+   `copie_scr.sh`.
+2. Extract **all** of `CIC-Studio-verification-<version>.zip` to the root: `copie_scr.sh`, `LISEZMOI.txt` and the `VERIFICATION/` folder. The ZIP
+   is on the **Releases** page, or with the author while that page is empty.
+3. Car standing still, ignition on, CIC fully started and showing a BMW menu: insert the stick.
+4. A "CIC PLUGIN FRAMEWORK" screen appears. It is the display test: CFW is not being installed.
+5. **The CIC restarts by itself.** That restart means that the report was written to the stick and read back without an error. Wait until the
+   CIC is back, then take the stick out.
+6. Open `RAPPORT-001.TXT` on a computer. It is in French, then in English, and its last line is `END OF REPORT`.
+
+### If the CIC does not restart
+
+| On the screen | Meaning |
+|---|---|
+| `ALREADY DONE` | This result is already on the stick. To do it again, delete the file `RAPPORT-001.TXT` |
+| `REPORT NOT WRITTEN` | The stick is full, protected or damaged: take another one |
+| `20 REPORTS, EMPTY THE STICK` | Delete the old reports |
+| Nothing | The check did not run or could not write. Try another FAT32 stick |
+
+Without a report there is **no conclusion**, good or bad.
+
+## Reading the result
+
+| Result | Meaning |
+|---|---|
+| **COMPATIBLE** | All the conditions that were checked are met. This is not a guarantee |
+| **TO CONFIRM** | Nothing speaks against it, but one point could not be checked. The report says which |
+| **NOT COMPATIBLE AS IT IS** | A condition is missing. The report says which, and what to do when there is a way |
+
+## What it checks
+
+| Point | Condition |
+|---|---|
+| Head unit | The display program of a CIC HIGH is there, and CFW knows its build |
+| Flash | The BMW plugin folder exists, with 64 KiB free. CFW refuses to install below that |
+| Hard disk | 4 MiB free for CFW, CIC Studio and their temporary copy |
+| Other plugins | Enough free numbers are left for CFW |
+| Display | A real test of drawing over the BMW screen, at 1280 × 480 or 800 × 480 |
+| Already installed | The versions of CFW and CIC Studio, if they are there |
+
+It does **not** check:
+
+- **`REMOTE_HMI`**: check it with coding software ([installation](installation.md));
+- **the engine**, and so the list of the measures you will get. See the [vehicles](vehicles.md).
+
+## Why your settings are safe
+
+- It reads the CIC and only writes to **the stick** and to **RAM**, which a restart clears. It does not touch the flash, the hard disk or the
+  coding, and talks to no ECU.
+- The CIC restarts only after the report was read back, and **only once per result**: a stick left in place does not restart it in a loop.
+- If the display test has blocked the CIC, the next check leaves it out.
+- The report has no VIN and no GPS position. It gives the names of the installed plugins and the date of the CIC.

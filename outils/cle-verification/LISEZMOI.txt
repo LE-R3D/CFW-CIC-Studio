@@ -1,0 +1,50 @@
+CLE DE VERIFICATION POUR CFW ET CIC STUDIO, version @VERSION@
+(English below)
+
+Elle dit si CFW et CIC Studio peuvent s'installer dans votre voiture. Elle n'installe rien : elle lit
+le CIC et n'ecrit que sur la cle.
+
+1. Prenez une cle USB en FAT32, VIDE. Ne melangez pas avec la cle d'installation de CFW ou d'Android Auto :
+   elles utilisent le meme fichier copie_scr.sh.
+2. Extrayez tout le ZIP a la racine de la cle : copie_scr.sh, LISEZMOI.txt et le dossier VERIFICATION.
+3. Voiture a l'arret, contact mis, CIC completement demarre et sur un menu BMW : inserez la cle.
+4. Un ecran "CIC PLUGIN FRAMEWORK" s'affiche. C'est l'essai d'affichage, CFW ne s'installe pas.
+5. Le CIC redemarre tout seul, en une minute environ. Ce redemarrage signifie que le rapport a ete ecrit
+   sur la cle, puis relu sans erreur. Attendez la fin du redemarrage et retirez la cle.
+6. Sur un ordinateur, ouvrez RAPPORT-001.TXT. Il finit par la ligne FIN DU RAPPORT.
+
+Le CIC ne redemarre pas ?
+ - "DEJA FAIT" a l'ecran : le meme resultat est deja sur la cle. Pour recommencer, effacez RAPPORT-001.TXT.
+ - Sinon il n'y a pas de rapport valable, donc pas de conclusion : essayez une autre cle en FAT32.
+
+La cle ne controle ni REMOTE_HMI ni le moteur. "Compatible" veut dire que les conditions connues sont
+reunies, pas que tout est garanti. Le rapport ne contient ni VIN ni position GPS.
+Vous utilisez cette cle sous votre seule responsabilite.
+
+----------------------------------------------------------------------------------------------------
+
+CHECK STICK FOR CFW AND CIC STUDIO, version @VERSION@
+
+It tells whether CFW and CIC Studio can be installed in your car. It installs nothing: it reads the CIC
+and only writes to the stick.
+
+1. Take an EMPTY USB stick, FAT32. Do not mix it with the installation stick of CFW or Android Auto: they use
+   the same file name, copie_scr.sh.
+2. Extract the whole ZIP to the root of the stick: copie_scr.sh, LISEZMOI.txt and the VERIFICATION folder.
+3. Car standing still, ignition on, CIC fully started and showing a BMW menu: insert the stick.
+4. A "CIC PLUGIN FRAMEWORK" screen appears. It is the display test, CFW is not being installed.
+5. The CIC restarts by itself after about a minute. That restart means that the report was written to the
+   stick and read back without an error. Wait until the CIC is back, then take the stick out.
+6. On a computer, open RAPPORT-001.TXT. Its last line is END OF REPORT.
+
+The CIC does not restart?
+ - "ALREADY DONE" on the screen: the same result is already on the stick. To do it again, delete RAPPORT-001.TXT.
+ - Otherwise there is no valid report, so no conclusion: try another FAT32 stick.
+
+The stick checks neither REMOTE_HMI nor the engine. "Compatible" means that the known conditions are met, not
+that everything is guaranteed. The report has no VIN and no GPS position.
+You use this stick at your own risk.
+
+----------------------------------------------------------------------------------------------------
+cfwtool et / and cfwsplash : CFW 0.12.0, Copyright (c) 2026 josemalm32, PolyForm Noncommercial 1.0.0
+(VERIFICATION/CFW-LICENCE.txt). LVGL : MIT (VERIFICATION/LVGL-LICENCE.txt).

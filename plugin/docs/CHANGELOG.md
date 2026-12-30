@@ -1,5 +1,15 @@
 # Changelog
 
+## Check stick 1.0 · experimental
+
+A USB stick of its own (`outils/cle-verification`), next to the app, whose version does not change.
+
+- It tells whether CFW and CIC Studio can be installed, and installs nothing: it reads the CIC and only writes to the stick and to RAM.
+- It checks the build of the CIC, the flash, the hard disk, the numbers of the other plugins and, with the installer screen of CFW, drawing over
+  the BMW screen. The answer is compatible, to confirm or not compatible as it is, with the reasons, in French and English.
+- The CIC restarts only when the report was read back from the stick without a difference, once for each result.
+- It does not check `REMOTE_HMI` or the engine ECU.
+
 ## 0.9.20 · experimental
 
 - **Three screens, all of them of the user.** Settings > Screens always has the same three entries, Default, Screen 1 and Screen 2, in place of M Sport

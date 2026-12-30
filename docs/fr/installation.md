@@ -12,7 +12,7 @@ L'installation se fait en trois temps : préparer la voiture, installer **CFW** 
 
 | Élément | Où le trouver |
 |---|---|
-| Un CIC HIGH compatible | [Vérifier sa voiture](vehicules.md) |
+| Un CIC HIGH compatible | [Clé de vérification](cle-verification.md), qui n'installe rien, ou [vérifier soi-même](vehicules.md) |
 | `REMOTE_HMI` actif | À coder une fois, voir l'étape 2 |
 | Une clé USB en **FAT32** | |
 | `CFW-0.12.0-usb.zip` | [CFW de josemalm32](https://github.com/josemalm32/cic-plugin-framework) |

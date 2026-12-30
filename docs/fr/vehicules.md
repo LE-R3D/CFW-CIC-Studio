@@ -49,6 +49,8 @@ multimédia et la navigation y sont confirmés, ainsi que le choix de la langue 
 > **Compatibilité probable, pas prouvée.** Elle vient des 85 profils de lecture de BMW CIC Live Monitor 0.9.1, qui reconnaissent
 > 182 identifiants de calculateurs. Aucun essai de CIC Studio n'a été fait sur ces modèles.
 
+> **Le plus simple :** la [clé de vérification](cle-verification.md) contrôle le CIC, la place libre et l'affichage sans rien installer.
+
 ### 1. Vérifier l'autoradio
 
 Il faut réunir ces trois points :

@@ -21,6 +21,7 @@ voiture avec les valeurs du moteur en direct.
 | Guide | Vous y trouverez |
 |---|---|
 | [Véhicules testés et compatibles](docs/fr/vehicules.md) | La voiture d'essai, et comment vérifier la vôtre |
+| [Clé de vérification](docs/fr/cle-verification.md) | Une clé USB qui contrôle la compatibilité du CIC sans rien installer |
 | [Installation](docs/fr/installation.md) | Toutes les étapes, les réglages et les problèmes courants |
 | [Guide de l'éditeur HTML](docs/fr/editeur.md) | Chaque fonction, avec des captures |
 | [Russe, arabe, chinois, japonais](docs/fr/polices.md) | Comment ces écritures arrivent sur le CIC, et leurs limites |
@@ -33,7 +34,8 @@ voiture avec les valeurs du moteur en direct.
 ## Véhicules
 
 **Testé dans une seule voiture** : BMW 535d xDrive Touring (F11) de 2012, moteur N57, CIC HIGH. Les autres séries E et F avec un CIC HIGH
-et un moteur reconnu **devraient** convenir, sans essai à ce jour. [Vérifier la vôtre](docs/fr/vehicules.md).
+et un moteur reconnu **devraient** convenir, sans essai à ce jour. [Vérifier la vôtre](docs/fr/vehicules.md),
+ou laisser la [clé de vérification](docs/fr/cle-verification.md) contrôler le CIC.
 
 ## Ce que permet l'éditeur
 
@@ -90,7 +92,7 @@ Pour une faille de sécurité, suivez plutôt [SECURITY.md](SECURITY.md).
 ## Compiler
 
 ```bash
-sudo apt-get install -y gcc gcc-14-sh4-linux-gnu libc6-dev-sh4-cross nodejs
+sudo apt-get install -y gcc gcc-14-sh4-linux-gnu libc6-dev-sh4-cross mksh nodejs
 bash outils/verifier.sh
 ```
 

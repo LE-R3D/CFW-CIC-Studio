@@ -1,5 +1,20 @@
 # Validation status
 
+## Check stick 1.0 · 2026-12-30
+
+Not tried in a car. The delivered script was run on a computer with `mksh`, on an imitated CIC (`outils/cle-verification/test_cle.py`):
+
+| Check | Result |
+|---|---|
+| Compatible, six reasons for not compatible, five for to confirm, CFW and CIC Studio already there | the expected answer and reason in the report |
+| Files of the imitated CIC before and after each run | unchanged: content, mode and date |
+| Report not read back, stick full, helper damaged, twenty reports | no restart |
+| Same stick inserted again with the same result | no second restart |
+| `cfwtool` of CFW built for the computer (its public source, 0.12.4) in place of the imitation, except for the connector ids and the restart | same results |
+
+`cfwtool` and `cfwsplash` of the ZIP are the files of CFW 0.12.0, built for QNX: they cannot run here. The test of the display and the
+restart are therefore still to be seen in a car.
+
 ## Load of 0.9.14 · 2026-12-30
 
 Instructions a second of the delivered `app.so` in SH4 emulation (QEMU 8.2 with a counting plugin, `outils/banc/charge`), 1280 wide, engine

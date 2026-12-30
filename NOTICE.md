@@ -10,6 +10,7 @@ Third-party materials remain subject to their own terms:
 |---|---|---|
 | BMW CIC Live Monitor 0.9.1, josemalm32 | `plugin/`, `studio/` | PolyForm Noncommercial 1.0.0 |
 | CFW and its SDK 0.12.0, josemalm32 | `outils/sdk/`, `plugin/third_party/cfw-diag/` | PolyForm Noncommercial 1.0.0 |
+| Encoding of `copie_scr.sh`, from CFW 0.12.4, josemalm32 | `outils/cle-verification/construire.py` | PolyForm Noncommercial 1.0.0 |
 | Profile information from cic-xdrive 0.8.3 and cic-bmw-diagnostics 0.5.0, josemalm32 | `plugin/src/s2_vehicle.h`, `plugin/profiles/s2/` | PolyForm Noncommercial 1.0.0 |
 | LVGL 8.3.11 | SDK, `plugin/web/wasm/`, `studio/` | MIT |
 | Barlow, Copyright 2017 The Barlow Project Authors | `plugin/src/s2_theme_font.h`, `studio/` | SIL Open Font License 1.1, `plugin/packaging/BARLOW-OFL.txt` |

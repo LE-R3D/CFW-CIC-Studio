@@ -20,6 +20,7 @@ Your own driving screens on the BMW CIC: gauges, bars, charts and lists, designe
 | Guide | What you will find |
 |---|---|
 | [Tested and compatible vehicles](docs/en/vehicles.md) | The test car, and how to check yours |
+| [Check stick](docs/en/check-stick.md) | A USB stick that checks the CIC without installing anything |
 | [Installation](docs/en/installation.md) | Every step, the settings and common problems |
 | [HTML editor guide](docs/en/editor.md) | Every feature, with pictures and the French button names translated |
 | [Russian, Arabic, Chinese, Japanese](docs/en/fonts.md) | How these scripts get onto the CIC, and their limits |
@@ -32,7 +33,8 @@ Your own driving screens on the BMW CIC: gauges, bars, charts and lists, designe
 ## Vehicles
 
 **Tested in one car only**: a 2012 BMW 535d xDrive Touring (F11), N57 engine, CIC HIGH. Other E and F series cars with a CIC HIGH and a
-recognised engine **should** work, but have not been tested. [Check yours](docs/en/vehicles.md).
+recognised engine **should** work, but have not been tested. [Check yours](docs/en/vehicles.md),
+or let the [check stick](docs/en/check-stick.md) look at the CIC.
 
 ## What the editor can do
 
@@ -87,7 +89,7 @@ For a security problem, follow [SECURITY.md](SECURITY.md) instead.
 ## Build
 
 ```bash
-sudo apt-get install -y gcc gcc-14-sh4-linux-gnu libc6-dev-sh4-cross nodejs
+sudo apt-get install -y gcc gcc-14-sh4-linux-gnu libc6-dev-sh4-cross mksh nodejs
 bash outils/verifier.sh
 ```
 
