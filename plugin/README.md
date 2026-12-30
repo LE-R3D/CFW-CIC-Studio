@@ -3,7 +3,7 @@
 Experimental adaptation of [BMW CIC Live Monitor](https://github.com/josemalm32/cic-live-monitor) 0.9.1 by josemalm32. It is not an
 official release of that project. PolyForm Noncommercial license, see `LICENSE.md` and `NOTICE.md`.
 
-- **Its own app**: `cic-studio-s2`, version 0.9.14. It is installed next to the official Live Monitor and replaces nothing.
+- **Its own app**: `cic-studio-s2`, version 0.9.15. It is installed next to the official Live Monitor and replaces nothing.
   Screens and logs go in `CFW_DATA/cic-studio-s2/` on the stick.
 - **CFW 0.12.0**, isolated app, framework ABI 7, pinned SDK.
 - S1 styles, compact logos and eight panels: Sport, xDrive, temperatures, turbo, timing, shortcuts, DPF and injection.
@@ -16,7 +16,7 @@ Design the pages in the CIC Studio editor (`studio/` at the root of this reposit
 drops their styles, logos and panels when it saves.
 
 Tests: `bash tests/verify_s2.sh --sh4` with `CFW_SDK` set. They use simulated data. Up to 0.9.13 the app was
-driven in one car, a 2012 535d xDrive (F11, N57, CIC HIGH); 0.9.14 has not been confirmed there. See `docs/validation.md`.
+driven in one car, a 2012 535d xDrive (F11, N57, CIC HIGH); 0.9.14 and 0.9.15 have not been confirmed there. See `docs/validation.md`.
 Oil level and tyre pressure are not supported.
 
 Up to 0.9.1-s2 the app used the id `n57-monitor` and took the place of the official one. See `docs/CHANGELOG.md` to change over.

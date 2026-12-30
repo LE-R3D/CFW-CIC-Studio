@@ -21,7 +21,7 @@ L'aperçu est dessiné par **le même code que celui de la voiture**. Les valeur
 2. En haut à gauche, cliquez sur le moteur et choisissez le vôtre, puis **Nouveau projet**.
 3. Cliquez sur **Modèles** et prenez un projet complet, par exemple **Horizon**.
 4. Cliquez sur un élément de l'aperçu : déplacez-le, agrandissez-le, ou double-cliquez pour changer ses couleurs.
-5. Cliquez sur **Exporter USB**, puis **Écrire sur la clé**.
+5. Cliquez sur **Exporter USB**, choisissez **CIC Studio**, puis **Écrire sur la clé**.
 6. Dans la voiture, à l'arrêt : **CIC Studio > Réglages > Importer les écrans depuis l'USB**.
 
 ## La fenêtre
@@ -263,19 +263,24 @@ Les pages intégrées et les listes signalent le dépassement. Ces alertes ne re
 
 ![La fenêtre d'export](../images/studio-export.png)
 
+Choisissez d'abord **l'application installée dans la voiture**. L'export ne contient que le dossier de celle-ci, et votre choix est retenu
+pour la fois suivante.
+
+| Application | Fichier sur la clé | Contenu |
+|---|---|---|
+| **CIC Studio** | `CFW_DATA/cic-studio-s2/screens.txt` | Tout : thème, styles, logos, volets et noms |
+| **Live Monitor** | `CFW_DATA/n57-monitor/screens.txt` | Les mêmes pages sans styles, pour la 0.9.1 ou plus récente |
+
+Chaque application ne lit que son dossier. Si vous utilisez les deux, faites deux exports.
+
 | Bouton | Résultat |
 |---|---|
 | **Écrire sur la clé** | Le plus simple : choisissez la clé, les dossiers sont créés tout seuls (Chrome ou Edge sur ordinateur) |
 | **screens.txt** | Le fichier seul, à placer vous-même |
 | **Télécharger le ZIP** | À extraire à la racine de la clé. Sous Windows : clic droit, **Propriétés**, **Débloquer** d'abord |
 
-Le fichier doit se trouver ici : `CFW_DATA/cic-studio-s2/screens.txt`.
-
-Notez le **code de huit caractères**. La voiture affiche le même après l'import, sur la première ligne du menu de CIC Studio. **Vérifier sur le CIC**
-montre ce code et deux exemples de référence, pour reconnaître le rendu de Live Monitor de celui de CIC Studio.
-
-**Pour Live Monitor 0.9.1, sans styles** contient deux boutons, **Écrire sans styles** et **ZIP sans styles**, si vous utilisez encore cette
-application.
+Pour CIC Studio, notez le **code de huit caractères**. La voiture affiche le même après l'import, sur la première ligne du menu de CIC Studio.
+**Vérifier sur le CIC** montre ce code et deux exemples de référence, pour reconnaître le rendu de Live Monitor de celui de CIC Studio.
 
 L'import remplace **toutes** les pages et toutes les listes de la voiture. Pour ajouter une page, gardez votre projet complet et exportez-le
 en entier.

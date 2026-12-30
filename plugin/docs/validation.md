@@ -14,6 +14,20 @@ values moving all the time. **Neither the speed nor the temperature of a real CI
 
 The S1 styles cost more a second than in 0.9.10, because twice as many pictures are drawn. They do not use the kept face of `src/face.h`.
 
+## CIC Studio S2 0.9.15 · 2026-12-30
+
+Host, build, browser and SH4 emulation (QEMU, simulated ECU). **0.9.15 itself was not checked on a real CIC or in a vehicle.** The owner
+reported that Android Auto 1.1.3 and CIC Studio work side by side in the car, with a delay when switching between them.
+
+| Check | Result |
+|---|---|
+| `tests/verify_s2.sh --sh4` | pass |
+| Away from the graphic view (`tests/test_away.c`) | 97 requests in 15 s on the screen, none in ten minutes away |
+| `cfwdiagd` of CFW 0.12.0 on the host, a client that asks nothing for 17 s | the car session is given back, and opened again by the next request, which is answered |
+| The same with a second client that keeps asking | one session, 40 of 40 answers |
+| Editor in Chromium: 28 projects exported for each app | one `screens.txt` in the folder of that app; read by CIC Studio, or by the readers of Live Monitor 0.9.1 and 0.9.7 |
+| Sources of CIC Studio, Live Monitor 0.9.1 and AAPlugin 1.1.3 | separate folders, menu entries and layer identifiers; both USB installers are called `copie_scr.sh` |
+
 ## CIC Studio S2 0.9.14 · 2026-12-30
 
 Host, build, browser and SH4 emulation (QEMU, simulated ECU). The owner drove with 0.9.13: everything worked, but the rev bar was late

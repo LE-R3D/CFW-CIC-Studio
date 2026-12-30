@@ -51,6 +51,9 @@ gcc -std=gnu99 -Wall -Wextra -Werror -Iinclude -DN57_PRODUCTION -isystem "$SDK/i
 gcc -std=gnu99 -Wall -Wextra -Werror -Iinclude -DN57_PRODUCTION -isystem "$SDK/include" tests/test_fresh.c src/collector.c src/link.c src/car.c src/transport.c src/profile.c src/core.c src/control.c src/place.c src/storage.c src/screens.c -lm -o out/host/test_fresh
 out/host/test_fresh
 QUICK=1 out/host/test_fresh
+# Another screen is in front: no request to the car, and values at once afterwards.
+gcc -std=gnu99 -Wall -Wextra -Werror -Iinclude -DN57_PRODUCTION -isystem "$SDK/include" tests/test_away.c src/collector.c src/link.c src/car.c src/transport.c src/profile.c src/core.c src/control.c src/place.c src/storage.c src/screens.c -lm -o out/host/test_away
+out/host/test_away
 gcc -std=gnu99 -Os -Wall -Wextra -Werror -DLV_CONF_INCLUDE_SIMPLE -Iinclude -Isrc -isystem "$SDK/include" tests/test_glide.c src/core.c src/screens.c src/profile.c tests/fake_cfw.c "$SDK/lib/linux/libcicfw-lvgl8.so.1" -Wl,-rpath,"$SDK/lib/linux" -lm -lpthread -o out/host/test_glide
 out/host/test_glide
 gcc -std=gnu99 -Os -Wall -Wextra -Werror -DLV_CONF_INCLUDE_SIMPLE -Iinclude -Isrc -isystem "$SDK/include" tests/test_rev.c src/core.c src/screens.c src/profile.c tests/fake_cfw.c "$SDK/lib/linux/libcicfw-lvgl8.so.1" -Wl,-rpath,"$SDK/lib/linux" -lm -lpthread -o out/host/test_rev
@@ -87,7 +90,7 @@ PYTHONPATH=tests python3 -m unittest test_host test_screens test_build test_web
 python3 tools/build.py --host-test
 if [[ "$SH4" == "--sh4" ]]; then
   python3 tools/build.py
-  python3 tools/verify_package.py out/cic-studio-s2-0.9.14-cfw.zip
+  python3 tools/verify_package.py out/cic-studio-s2-0.9.15-cfw.zip
   # Outside of the calls that Live Monitor also makes, only memory may be a strong import.
   if command -v readelf >/dev/null;then
     readelf --dyn-syms -W out/release/plugins/cic-studio-s2/app.so | awk '$7=="UND" && $5=="GLOBAL"{print $8}' | sort >out/host/imports.txt

@@ -216,6 +216,14 @@ static void user_trace(N57Ui *u,const N57Model *m,uint32_t now)
  if(!m->screens || !m->screens->pages)return;
  if(u->trace_mask!=m->available || u->trace_bank!=m->secondary){u->trace_mask=m->available;u->trace_bank=m->secondary;u->trace_count=0;}
  if(u->trace_count && (uint32_t)(now-u->trace_stamp)<1000u)return;
+ if(u->trace_count && (uint32_t)(now-u->trace_stamp)>=3000u){ /* another screen was in front: a gap of that length */
+  uint32_t n=(uint32_t)(now-u->trace_stamp)/1000u-1u;
+  if(n>=N57_HISTORY)u->trace_count=0;
+  else while(n--){
+   for(i=0;i<N57_DPF_DIFF_FLT;i++)u->trace[i][u->trace_head]=N57_NO_VALUE;
+   u->trace_head=(u->trace_head+1u)%N57_HISTORY;if(u->trace_count<N57_HISTORY)u->trace_count++;
+  }
+ }
  for(i=0;i<N57_DPF_DIFF_FLT;i++)u->trace[i][u->trace_head]=n57_valid(m,i,now)?(float)m->sample[i].value:N57_NO_VALUE;
  u->trace_head=(u->trace_head+1u)%N57_HISTORY;if(u->trace_count<N57_HISTORY)u->trace_count++;
  u->trace_stamp=now;u->traced++;

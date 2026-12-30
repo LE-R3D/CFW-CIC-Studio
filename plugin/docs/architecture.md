@@ -30,8 +30,10 @@ car. It links no library and uses no QNX header. There is no link with Android A
 
 - The entry opens the menu of views. Nothing is sent to the car until a view opens.
 - The first view starts the collector as a CFW job. Both views share one model, so changing from one to the other keeps the values.
-- While no view is in front (menu, camera, PDC, another BMW page) nothing is read, except a CSV log in progress. After 20 s the
-  collector ends; the next view starts it again.
+- While no view is in front (menu, camera, PDC, another BMW page) nothing is read, except a CSV log in progress. After ten
+  minutes the collector ends, or after 20 s if no ECU is identified; the next view starts it again. Until then it holds the ECU
+  identified and sends no request.
+- When another screen covers the graphic view and the user then comes back to the list, the view opens again on its page. After Back it does not.
 - Back leaves the graphic view and returns to the menu. The screen belongs to CFW, which takes it away for the camera and PDC.
 - If the app fails, CFW ends its process and gives the screen back. The BMW interface is not affected.
 
@@ -139,6 +141,7 @@ The app draws on the LVGL display of CFW, which has the size of the CIC overlay 
 - **Gliding needles**: gauge needles ease toward each new sample every frame. When the average frame
   takes longer than 40 ms they switch to jumping to each sample, and glide again below 25 ms.
 - **Flat fills**: panels use solid colours; captions, values and accents are plain text and rectangles.
+- A `switch:` line tells how long the graphic view was away and how long CFW, the first picture and the first value took.
 - Every five seconds the app logs `perf: fps draw max kpx easing` to the CFW plugin log.
 
 The Driving page has four layouts (`N57_LAYOUTS`): gauges, digital, bars and minimal. Up/down on the

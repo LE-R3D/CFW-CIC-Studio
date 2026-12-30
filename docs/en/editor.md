@@ -23,7 +23,7 @@ The preview is drawn by **the same code as in the car**. The values are simulate
 2. Click the engine at the top left and choose yours, then **Nouveau projet** (new project).
 3. Click **Modèles** (templates) and pick a complete project, for example **Horizon**.
 4. Click an element in the preview: move it, resize it, or double-click it to change its colours.
-5. Click **Exporter USB** (export to USB), then **Écrire sur la clé** (write to the stick).
+5. Click **Exporter USB** (export to USB), choose **CIC Studio**, then **Écrire sur la clé** (write to the stick).
 6. In the car, parked: **CIC Studio > Settings > Import screens from USB**.
 
 ## The window
@@ -270,19 +270,23 @@ The built-in pages and the lists show when a threshold is exceeded. These warnin
 
 ![The export window](../images/studio-export.png)
 
+First choose **the app installed in the car**. The export only contains the folder of that app, and your choice is kept for the next time.
+
+| App | File on the stick | Contents |
+|---|---|---|
+| **CIC Studio** | `CFW_DATA/cic-studio-s2/screens.txt` | Everything: theme, styles, logos, panels and names |
+| **Live Monitor** | `CFW_DATA/n57-monitor/screens.txt` | The same pages without styles, for 0.9.1 or later |
+
+Each app only reads its own folder. If you use both, export twice.
+
 | Button | Result |
 |---|---|
 | **Écrire sur la clé** (write to the stick) | The simplest: choose the stick and the folders are created for you (Chrome or Edge on a computer) |
 | **screens.txt** | The file alone, to place yourself |
 | **Télécharger le ZIP** (download the ZIP) | Extract it to the root of the stick. On Windows: right-click, **Properties**, **Unblock** first |
 
-The file must end up here: `CFW_DATA/cic-studio-s2/screens.txt`.
-
-Note the **eight-character code**. The car shows the same one after the import, on the first row of the CIC Studio menu. **Vérifier
+For CIC Studio, note the **eight-character code**. The car shows the same one after the import, on the first row of the CIC Studio menu. **Vérifier
 sur le CIC** (check on the CIC) shows this code and two reference examples, to tell the Live Monitor rendering from that of CIC Studio.
-
-**Pour Live Monitor 0.9.1, sans styles** contains two buttons, **Écrire sans styles** (write without styles) and **ZIP sans styles**, if you still use
-that app.
 
 The import replaces **all** pages and all lists in the car. To add a page, keep your complete project and export the whole of it.
 
