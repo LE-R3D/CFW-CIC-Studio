@@ -4,6 +4,7 @@
 #include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "n57/link.h"
 #include "n57/screens.h"
@@ -23,7 +24,7 @@ void cfw_sleep_ms(uint32_t ms)
 {
  clock_ms+=ms;view();
  if(!asked_page){char p[N57_WIRE_MAX];asked_page=1; /* the Sport page: rpm, torque, power, oil, coolant */
-  snprintf(p,sizeof p,"N57/1 PAGE 1 %llx 0",(unsigned long long)(N57_BIT(N57_RPM)|N57_BIT(N57_TORQUE)|N57_BIT(N57_OIL)|N57_BIT(N57_COOLANT)));assert(!n57_link_send(N57_TO_COLLECTOR,p));}
+  snprintf(p,sizeof p,"N57/1 PAGE 1 %llx 0",(unsigned long long)((getenv("QUICK")?N57_QUICK:0)|N57_BIT(N57_RPM)|N57_BIT(N57_TORQUE)|N57_BIT(N57_OIL)|N57_BIT(N57_COOLANT)));assert(!n57_link_send(N57_TO_COLLECTOR,p));}
 }
 int cfw_car_ready(CfwCarReply *r){memset(r,0,sizeof *r);return 0;}
 int cfw_car_query(unsigned ecu,const CfwCarStep *s,unsigned n,uint32_t age,uint32_t timeout,CfwCarReply *r)
@@ -53,6 +54,6 @@ int main(int argc,char **argv)
 {
  (void)argv;n57_collect_run(1);n57_collect(0);assert(got>10);
  printf("torque: %u values in the view, one each %lu ms (most %u), %lu ms after the reply (most %u)\n",got,gaps/got,most,waits/got,wait_most);
- if(argc<2)assert(most<=200 && wait_most<=10);
+ if(argc<2)assert(gaps/got<=(getenv("QUICK")?90u:170u) && most<=200 && wait_most<=10);
  return 0;
 }

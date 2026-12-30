@@ -123,7 +123,8 @@ a copy in the CIC. A file with an error changes nothing: Settings shows the line
 screens** deletes the copy. **Settings > Screens** changes between the imported file and the two that come with the app, M Sport blue and
 M Sport amber, and deletes nothing.
 
-A `shift` or a `bar` of `rpm` blinks from its red zone on: `z2`, or 86 % of the scale with a theme and 85 % without one.
+A `shift` or a `bar` of `rpm` blinks from its red zone on: `z2`, or 86 % of the scale with a theme and 85 % without one. Since 0.9.14 it
+begins earlier when the engine speed rises fast (Settings > Rev warning).
 
 ```text
 LIVESCREENS 1

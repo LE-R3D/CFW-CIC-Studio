@@ -21,11 +21,11 @@ static unsigned changed(void)
   if(y>box[3])box[3]=y;}
  return n;
 }
-/* Pixels that change between the two halves of a blink, 170 ms each, at this engine speed. */
+/* Pixels that change between the two halves of a blink, 100 ms each, at this engine speed. */
 static unsigned blinks(double rpm,uint32_t t)
 {
- unsigned n,seen[4];t=t/340*340;at(rpm,t);at(rpm,t+1);memcpy(kept,pixels,width*height*4);
- at(rpm,t+169);assert(!changed());at(rpm,t+170);n=changed();memcpy(seen,box,sizeof box);at(rpm,t+339);assert(changed()==n);at(rpm,t+340);assert(!changed());memcpy(box,seen,sizeof box);return n;
+ unsigned n,seen[4];t=t/200*200;at(rpm,t);at(rpm,t+1);memcpy(kept,pixels,width*height*4);
+ at(rpm,t+99);assert(!changed());at(rpm,t+100);n=changed();memcpy(seen,box,sizeof box);at(rpm,t+199);assert(changed()==n);at(rpm,t+200);assert(!changed());memcpy(box,seen,sizeof box);return n;
 }
 int main(int argc,char **argv)
 {
@@ -45,8 +45,8 @@ int main(int argc,char **argv)
  assert(blinks(red-20,36000)>300);  /* no hesitation at the edge */
  assert(!blinks(red-250,37000));assert(!blinks(red-20,38000));
  assert(blinks(5100,39000)>300);
- if(getenv("BLINK_PPM")){at(red+20,34000);image("out/preview/blink-on.ppm");at(red+20,34170);image("out/preview/blink-off.ppm");}
+ if(getenv("BLINK_PPM")){at(red+20,34000);image("out/preview/blink-on.ppm");at(red+20,34100);image("out/preview/blink-off.ppm");}
  n57_ui_update(&ui,&m,60000);lv_refr_now(display);memcpy(kept,pixels,width*height*4);
- n57_ui_update(&ui,&m,60170);lv_refr_now(display);assert(!changed()); /* no value, no blinking */
+ n57_ui_update(&ui,&m,60100);lv_refr_now(display);assert(!changed()); /* no value, no blinking */
  n57_ui_finish(&ui);return 0;
 }

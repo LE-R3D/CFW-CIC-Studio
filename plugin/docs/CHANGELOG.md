@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.14 · experimental
+
+After a second drive, with 0.9.13.
+
+- **The rev bar warns before the red zone.** It goes by where the engine speed will be 0.4 s later, when it rises by more than 200 rpm a
+  second; Settings > Rev warning: 0 to 0.8 s. Shift lights flash as a whole, five times a second, and begin at once; before, they went out
+  by a clock of their own. With a rev bar in front the ECU is asked for engine speed without a pause. In the test the bar changes 320 ms
+  before the red zone and not 200 ms after it. `settings.ini` has version 6 only with a lead other than 0.4 s.
+- **State of the DSC** now comes from the ICM (`22 DC12`): ON, DTC (traction or Sport+), OFF. What was shown was `22 DBE1` of the DSC, which
+  tells whether the xDrive clutch is in use and stays 1 whatever the button does. The DSC is no longer asked for anything.
+- **Protection** is called VTG protection: it is the one of the transfer case against heat and has nothing to do with the DSC.
+
 ## 0.9.13 · experimental
 
 After a first drive with 0.9.12.

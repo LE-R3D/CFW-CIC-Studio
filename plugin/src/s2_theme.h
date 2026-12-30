@@ -679,17 +679,17 @@ static int th_drive(int cx,int y0,int H,int from,int rows)
  return y<H;
 }
 static const char *const th_block_names[3][8][5]={
- {{"Sport","Boost","Oil","Coolant","RPM"},{"xDrive","DSC state","Front target","Protection",""},
+ {{"Sport","Boost","Oil","Coolant","RPM"},{"xDrive","DSC state","Front target","VTG protection",""},
   {"Temperatures","Oil","Coolant","Intake air","DPF inlet"},{"Turbo","Boost","Absolute pressure","Absolute target","Air flow"},
   {"Timing","0-100","100-200","100-0","Peak braking"},{"Shortcuts","Up","Down","iDrive press","Android Auto"},
   {"DPF","Regeneration","Soot","Pressure drop","Since regeneration"},
   {"Injection","Rail pressure","Cylinders 1 / 2","Cylinders 3 / 4","Cylinders 5 / 6"}},
- {{"Sport","Turbo","Aceite","Refrigerante","RPM"},{"xDrive","Estado DSC","Objetivo del.","Protección",""},
+ {{"Sport","Turbo","Aceite","Refrigerante","RPM"},{"xDrive","Estado DSC","Objetivo del.","Protección VTG",""},
   {"Temperaturas","Aceite","Refrigerante","Aire admisión","Entrada DPF"},{"Turbo","Sobrepresión","Presión absoluta","Objetivo absoluto","Caudal aire"},
   {"Tiempos","0-100","100-200","100-0","Pico frenada"},{"Accesos","Arriba","Abajo","Pulsar iDrive","Android Auto"},
   {"DPF","Regeneración","Hollín","Presión diferencial","Desde regeneración"},
   {"Inyección","Presión rail","Cilindros 1 / 2","Cilindros 3 / 4","Cilindros 5 / 6"}},
- {{"Sport","Turbo","Huile","Eau","Régime"},{"xDrive","État DSC","Consigne AV","Protection",""},
+ {{"Sport","Turbo","Huile","Eau","Régime"},{"xDrive","État DSC","Consigne AV","Protection VTG",""},
   {"Températures","Huile","Eau","Air admis","Entrée FAP"},{"Turbo","Suralimentation","Pression absolue","Cible absolue","Débit d'air"},
   {"Chronos","0-100","100-200","100-0","Pic de frein"},{"Accès","Haut","Bas","Appui iDrive","Android Auto"},
   {"FAP","Régénération","Suies","Pression différentielle","Depuis régénération"},
@@ -1079,7 +1079,7 @@ static void th_update(N57Ui *u,const N57Model *m,uint32_t now)
    if(charge>0 && !s->zero)part=-charge;
    part=glide(&s->glide,part,m->sample[id].stamp,now,!valid || TH_NO(d->at) || !u->ease);
    th_turn(d,valid?part:TH_NONE);
-  }else if(th.bar[i].on)th_level(th.bar+i,!valid?0:charge>0 && !s->zero?-charge:blink(m,w,s,valid,part,0.86f,now));
+  }else if(th.bar[i].on)th_level(th.bar+i,!valid?0:charge>0 && !s->zero?-charge:blink(u,m,w,s,valid,part,0.86f,now));
  }
 }
 /* Called after every update: a page is painted ahead once the wheel has been still for a while. */

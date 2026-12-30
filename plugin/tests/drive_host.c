@@ -1,7 +1,7 @@
 /* Synthetic replies only. A test failure precedes any unrecognized read. */
 #include <assert.h>
 #include "../src/s2_vehicle.h"
-static unsigned dsc=0xf1620,counts,unknown,bad_quality,fault;
+static unsigned icm=0xf0a10,counts,unknown,bad_quality,fault;
 static uint32_t now;
 uint32_t cfw_time_ms(void){return now;}
 void cfw_log(const char *f,...){(void)f;}
@@ -12,15 +12,15 @@ int cfw_car_query(unsigned ecu,const CfwCarStep *steps,unsigned count,uint32_t a
  const uint8_t *q=steps->bytes;unsigned id;
  ++counts;
  assert(count==1&&steps->size==3&&q[0]==0x22&&!age&&timeout==(q[1]==0xf1?1000:350));
- assert(ecu==0x19||ecu==0x29);
+ assert(ecu==0x19||ecu==0x1c);
  r->bytes[0]=0x62;r->bytes[1]=q[1];r->bytes[2]=q[2];r->cached=0;
  if(fault)return fault==1?-1:2;
  if(q[1]==0xf1&&q[2]==0x50){
-  id=unknown?0xaaaaaa:(ecu==0x29?dsc:0xf1480);
+  id=unknown?(ecu==0x1c?0:0xaaaaaa):(ecu==0x1c?icm:0xf1480);
   r->bytes[3]=id>>16;r->bytes[4]=id>>8;r->bytes[5]=id;r->size=6;return 0;
  }
  assert(!unknown);
- if(ecu==0x29){assert(q[1]==0xdb&&q[2]==0xe1);r->size=4;r->bytes[3]=bad_quality?2:1;return 0;}
+ if(ecu==0x1c){assert(q[1]==0xdc&&q[2]==0x12);r->size=4;r->bytes[3]=bad_quality?0xff:6;return 0;}
  assert(q[1]==0x40&&(q[2]==2||q[2]==4));
  r->bytes[3]=10;r->bytes[4]=0x20;
  if(q[2]==4){r->size=5;return 0;}
@@ -37,9 +37,9 @@ int main(void)
  assert(!s2_read_one(&s,now));
  step(&s,0,0);step(&s,399,0);step(&s,1,1);step(&s,299,0);step(&s,1,1);
  for(i=0;i<3;i++)step(&s,300,1);
- assert(s.d.mask==7&&s.d.mode==1&&s.d.target==92&&s.d.protection==1);
+ assert(s.d.mask==7&&s.d.mode==6&&s.d.target==92&&s.d.protection==1);
  s2_report(&s.d,packet);assert(!strncmp(packet,"N57/1 DRV 7 ",12));
- {S2Reader f={0};dsc=0xf1060;step(&f,0,0);step(&f,400,1);step(&f,650,1);step(&f,650,1);assert(f.known[0] && (f.d.mask&1) && f.d.dsc==0xf1060);dsc=0xf1620;} /* F10, F11 */
+ {S2Reader f={0};icm=0x123456;step(&f,0,0);step(&f,400,1);step(&f,650,1);step(&f,650,1);assert(f.known[0] && (f.d.mask&1) && f.d.dsc==0x123456);icm=0xf0a10;} /* any index of the ICM */
  bad_quality=1;
  for(i=0;i<4;i++)step(&s,650,1);
  assert(s.d.mask==4);

@@ -89,6 +89,7 @@ static void ask(uint32_t now)
  unsigned page=(!shown || view==PERFORMANCE)?(unsigned)N57_SETTINGS:view==GRAPHIC?m->page:bmw.page;
  N57Mask need=(!shown || view==PERFORMANCE)?0:view==GRAPHIC?n57_needed(m):n57_bmw_needed(&bmw);
  if(shown && view==GRAPHIC && s2_current(m)==2 && !m->secondary && m->available)need|=S2_WATCH;
+ if(shown && view==GRAPHIC && need&N57_BIT(N57_RPM) && n57_rev_bar(m))need|=N57_QUICK;
  if(page>=N57_PAGES)page=N57_ENGINE;
  if(touched && !n57_link_send(N57_TO_COLLECTOR,"N57/1 WAKE"))touched=0;
  if(page!=sent_page || need!=sent_mask || m->secondary!=sent_bank || (uint32_t)(now-page_ms)>=PAGE_MS){
@@ -370,7 +371,7 @@ static void visible(int on)
 }
 static int key(const CicFwKeyEventV1 *k)
 {
- N57Model *m=&bmw.m;unsigned bank=m->secondary,cv=m->units_cv,layout=m->layout,night=m->night,eco=m->eco;
+ N57Model *m=&bmw.m;unsigned bank=m->secondary,cv=m->units_cv,layout=m->layout,night=m->night,eco=m->eco,lead=m->lead;
  unsigned favorites[3];double limits[3];int command;
  unsigned old=m->page,oldpanel=s2_current(m);
  if(k->pressed)touched=1;
@@ -402,7 +403,7 @@ static int key(const CicFwKeyEventV1 *k)
  if(command==N57_CMD_EXIT)cfw_hmi_fullscreen(0);
  else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK || command==N57_CMD_SET)change_screens(command,(m->set+1u)%(2u+!!m->imported));
  else if(command!=N57_CMD_NONE)n57_client_command(m,&bmw.client,command);
- if(cv!=m->units_cv || night!=m->night || eco!=m->eco || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
+ if(cv!=m->units_cv || night!=m->night || eco!=m->eco || lead!=m->lead || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
     memcmp(limits,m->limits,sizeof limits))save();
  return 1;
 }

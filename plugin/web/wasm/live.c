@@ -90,7 +90,7 @@ void live_drive(unsigned now)
   else if(!n57_valid(&model,i,now))
    n57_sample(&model,i,n57_definition[i].min+(n57_definition[i].max-n57_definition[i].min)*wave,now,N57_DEMO);
  for(;i<N57_DPF_DIFF_FLT;i++)if(!(model.available>>i&1u))model.sample[i].quality=N57_MISSING;
- {S2Drive *d=&model.drive;d->mode=1;d->target=(int)(320.0*wave);d->protection=0;d->mask=7;for(i=0;i<3;i++)d->when[i]=now;}
+ {S2Drive *d=&model.drive;d->mode=3;d->target=(int)(320.0*wave);d->protection=0;d->mask=7;for(i=0;i<3;i++)d->when[i]=now;}
  model.timing[0]=5.92f;model.timing[1]=15.84f;model.timing[2]=2.94f;model.brake_g=-1.02f;
  n57_tick(&model,now);
 }

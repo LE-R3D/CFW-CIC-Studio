@@ -10,7 +10,7 @@ static void demo(N57Model *m,uint32_t now)
  n57_demo(m,now);
  if(getenv("S2_BACK"))n57_sample(m,N57_TORQUE,atof(getenv("S2_BACK"))*(0.75+0.25*((now/100)%5)/4.0),m->sample[N57_RPM].stamp,m->sample[N57_RPM].source); /* the car drives the engine */
  if(!getenv("S2_DRIVE"))return;
- m->drive.mode=1;m->drive.target=182;m->drive.mask=7;for(i=0;i<3;i++)m->drive.when[i]=now;
+ m->drive.mode=getenv("S2_DSC")?atoi(getenv("S2_DSC")):3;m->drive.target=182;m->drive.mask=7;for(i=0;i<3;i++)m->drive.when[i]=now;
  m->timing[0]=5.92f;m->timing[1]=15.84f;m->timing[2]=2.94f;m->brake_g=-1.02f;
 }
 static void run_page(lv_disp_t *display,N57Ui *ui,N57Model *m,unsigned i,unsigned iter,const char *prefix)

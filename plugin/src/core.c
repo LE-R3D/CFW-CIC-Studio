@@ -32,7 +32,7 @@ void n57_init(N57Model *m, int demo)
 #endif
  memset(m,0,sizeof *m);
  m->available=(N57_BIT(N57_SIGNALS)-1u)&~N57_PETROL_MASK&~N57_EXPORT_MASK; /* the demo is an N57 diesel */
- m->demo=demo!=0; m->units_cv=1;
+ m->demo=demo!=0; m->units_cv=1; m->lead=4;
  m->favorites[0]=N57_RPM; m->favorites[1]=N57_BOOST; m->favorites[2]=N57_OIL;
  strcpy(m->status,demo?"DEMO - sin conexion al vehiculo":"ECU sin identificar");
  strcpy(m->identity,demo?"N57 3.0 / datos simulados":"Sin identificacion verificada");
@@ -157,13 +157,14 @@ unsigned n57_first_page(const N57Model *m)
  return order[i];
 }
 #define HAS(id) (mask & N57_BIT(id))
+const char *const n57_lead_name[5]={"Aviso regimen: sin anticipacion","Aviso regimen: 0,2 s antes","Aviso regimen: 0,4 s antes","Aviso regimen: 0,6 s antes","Aviso regimen: 0,8 s antes"};
 const char *const n57_set_name[3]={"Configuracion: M Sport azul","Configuracion: M Sport ambar","Configuracion: importada"};
 unsigned n57_setting_visible(const N57Model *m,unsigned index)
 {
  static const unsigned alert[]={N57_COOLANT,N57_OIL,N57_BOOST};
  if(index>=7 && index<=9)return 1;
  if(index==11)return n57_theme_night(m->screens);
- if(index==12 || index==13)return 1;
+ if(index>=12 && index<=14)return 1;
  if(index==10)return m->imported; /* deletes the imported file */
  if(index==0)return !!(m->available & N57_BIT(N57_POWER));
  return index<4 || (index<7 && (m->available & N57_BIT(alert[index-4])));
@@ -229,6 +230,7 @@ int n57_key(N57Model *m,unsigned key,unsigned steps,unsigned pressed)
    else if(m->selected==13)return N57_CMD_SET;
    else if(m->selected==11)m->night=!m->night;
    else if(m->selected==12)m->eco=!m->eco;
+   else if(m->selected==14)m->lead=m->lead>=8?0:m->lead+2u;
    else if(m->selected==3){memset(m->peak_valid,0,sizeof m->peak_valid);}
    return N57_CMD_NONE;
   }
@@ -314,6 +316,14 @@ unsigned n57_page_signals(const N57Model *m,unsigned page,unsigned ids[N57_PAGE_
  return count;
 }
 
+/* The page in front has shift lights or a bar of the engine speed. */
+int n57_rev_bar(const N57Model *m)
+{
+ const N57UserPage *p=user_page(m,m->page);unsigned i;
+ if(!p)return m->page==N57_DRIVE;
+ for(i=0;i<p->count;i++)if(p->widget[i].signal[0]==N57_RPM && (p->widget[i].kind==N57_W_SHIFT || p->widget[i].kind==N57_W_BAR))return 1;
+ return 0;
+}
 N57Mask n57_needed(const N57Model *m)
 {
  static const unsigned alert[]={N57_COOLANT,N57_OIL,N57_BOOST};

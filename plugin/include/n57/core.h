@@ -2,11 +2,11 @@
 #define N57_CORE_H
 #include <stddef.h>
 #include <stdint.h>
-#define N57_VERSION "0.9.13"
+#define N57_VERSION "0.9.14"
 #define N57_HISTORY 301
 #define N57_PAGES 5
 #define N57_LAYOUTS 4 /* Driving page: gauges, digital, bars, minimal */
-#define N57_SETTINGS_ITEMS 14
+#define N57_SETTINGS_ITEMS 15
 #define N57_WIRE_MAX 192
 enum N57Signal {
  N57_RPM, N57_COOLANT, N57_OIL, N57_MAP, N57_BARO, N57_TORQUE,
@@ -47,7 +47,7 @@ typedef struct { double lat, lon, speed; uint32_t stamp, speed_stamp; unsigned k
 #define N57_PLACE_MS 5000u /* older ones are not written */
 typedef struct { double value[3]; unsigned valid; uint32_t stamp; } N57Point;
 typedef struct {
- int mode,target,protection;
+ int mode,target,protection; /* mode: driving dynamics of the ICM, 1 traction to 6 DSC off */
  unsigned mask,dsc,vtg;
  uint32_t when[3];
 } S2Drive;
@@ -61,6 +61,7 @@ typedef struct {
  unsigned history_head, history_count, page, selected, detail, demo, most; /* most: a list of the user on the screen shows its maximums */
  unsigned favorites[3], favorite_slot, units_cv, logging, log_error, layout;
  unsigned night; /* the night look of a theme, chosen in Settings */
+ unsigned lead; /* the rev bar warns so many tenths of a second before its red zone: 0, 2, 4, 6 or 8 */
  unsigned eco; /* at most 30 pictures a second, chosen in Settings */
  unsigned set, imported; /* screens in use: 0 and 1 come with the app, 2 is the imported file; imported: there is one */
  double limits[3]; /* Personal upper limits: coolant C, oil C, relative boost bar. 0=off. */
@@ -82,6 +83,9 @@ void n57_tick(N57Model *m, uint32_t now);
 void n57_demo(N57Model *m, uint32_t now);
 int n57_key(N57Model *m, unsigned key, unsigned steps, unsigned pressed);
 void n57_available(N57Model *m,N57Mask mask);
+extern const char *const n57_lead_name[5]; /* of N57Model.lead/2 */
+#define N57_QUICK (1ULL<<61) /* in the mask of PAGE: a rev bar is in front, engine speed is read without a pause */
+int n57_rev_bar(const N57Model *m);
 extern const char *const n57_set_name[3]; /* of N57Model.set */
 unsigned n57_setting_visible(const N57Model *m,unsigned index);
 unsigned n57_visible(const N57Model *m,unsigned page);

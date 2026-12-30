@@ -12,7 +12,7 @@ static const struct {unsigned signal;double min,max,step,start;const char *name;
 };
 /* French has its accents in text.h. The source texts have no accents (the LVGL fonts did not carry them). BMW's font does. */
 static const char *const accents[][2]={
- {"imagenes","im\xc3\xa1genes"},{"Configuracion","Configuraci\xc3\xb3n"},{"ambar","\xc3\xa1mbar"},{"Admision","Admisi\xc3\xb3n"},{"Atmosferica","Atmosf\xc3\xa9rica"},{"Inyeccion","Inyecci\xc3\xb3n"},
+ {"imagenes","im\xc3\xa1genes"},{"regimen","r\xc3\xa9gimen"},{"anticipacion","anticipaci\xc3\xb3n"},{"Configuracion","Configuraci\xc3\xb3n"},{"ambar","\xc3\xa1mbar"},{"Admision","Admisi\xc3\xb3n"},{"Atmosferica","Atmosf\xc3\xa9rica"},{"Inyeccion","Inyecci\xc3\xb3n"},
  {"Hollin","Holl\xc3\xadn"},{"Correccion","Correcci\xc3\xb3n"},{"regeneracion","regeneraci\xc3\xb3n"},
  {"presion","presi\xc3\xb3n"},{"Presion","Presi\xc3\xb3n"},{"averias","aver\xc3\xad""as"},{"Averias","Aver\xc3\xad""as"},
  {"Conduccion","Conducci\xc3\xb3n"},{"conexion","conexi\xc3\xb3n"},{"Conexion","Conexi\xc3\xb3n"},
@@ -136,6 +136,7 @@ static void settings(List *l)
  if(n57_setting_visible(m,11))put(l,1,m->night,N57_BMW_NIGHT,0,"Modo noche");
  for(i=0;i<2u+!!m->imported;i++)put(l,2,m->set==i,N57_BMW_SET,i,n57_set_name[i]);
  put(l,1,m->eco,N57_BMW_ECO,0,"Limitar a 30 imagenes/s");
+ put(l,0,0,N57_BMW_LEAD,0,n57_lead_name[m->lead/2u%5u]);
  put(l,1,m->secondary,N57_BMW_BANK,0,"Segunda centralita de motor");
  put(l,1,m->logging,N57_BMW_LOG,0,"Registro CSV");
  put(l,0,0,N57_BMW_EXPORT,0,"Exportar registros a USB");
@@ -166,6 +167,7 @@ int n57_bmw_select(N57Bmw *b,unsigned action,unsigned arg)
  case N57_BMW_RESET:memset(m->peak_valid,0,sizeof m->peak_valid);break;
  case N57_BMW_UNIT:if(!b->loaded)break;m->units_cv=arg!=0;return 1;
  case N57_BMW_NIGHT:if(!b->loaded)break;m->night=!m->night;return 1;
+ case N57_BMW_LEAD:if(!b->loaded)break;m->lead=m->lead>=8?0:m->lead+2u;return 1;
  case N57_BMW_ECO:if(!b->loaded)break;m->eco=!m->eco;return 1;
  case N57_BMW_ALERT:if(!b->loaded || arg>2)break;m->limits[arg]=m->limits[arg]>0?0:alert[arg].start;return 1;
  case N57_BMW_LIMIT:

@@ -1,4 +1,4 @@
-/* S2, F-series read-only observation of the DSC and the VTG.
+/* S2, F-series read-only observation of the ICM and the VTG.
  * What is asked is only in profiles/s2/xdrive.profile, as the engine reads are in theirs. The requests go
  * through N57Session, so n57_request_allowed() has the last word. Called only by the collector job.
  * One bounded read per turn. Never set a mode, clear faults, switch sessions or scan other addresses. */
@@ -12,7 +12,7 @@
 #define S2_WATCH (1ULL<<62)
 #define S2_REPLY_MS 350u
 #define S2_IDENT_MS 1000u    /* the first answer of a unit may take longer, as for the engine */
-typedef struct {unsigned target;unsigned char ask[3],prefix[3];unsigned ids,id[6];} S2Unit;
+typedef struct {unsigned target;unsigned char ask[3],prefix[3];unsigned ids,id[6]; /* ids 0: any index */} S2Unit;
 typedef struct {
  unsigned unit;unsigned char ask[3],prefix[3];
  unsigned size,offset,width,mask;int add;unsigned top; /* top: greatest accepted value, 0 = any */
@@ -20,7 +20,7 @@ typedef struct {
 } S2Read;
 #include "../profiles/s2/xdrive.inc"
 #define S2_READS 3u
-#define S2_PACE_MS 650u    /* between two questions */
+#define S2_PACE_MS 450u    /* between two questions */
 #define S2_FILL_MS 300u    /* the same, while the page still waits for its first values and the unit answers */
 typedef struct {
  S2Drive d; unsigned open,next,known[2],blocked[2],failed[2],slot;
@@ -31,6 +31,7 @@ typedef struct {
 static int s2_id_allowed(unsigned k,unsigned x)
 {
  unsigned i;
+ if(!s2_unit[k].ids)return x!=0;
  for(i=0;i<s2_unit[k].ids;i++)if(x==s2_unit[k].id[i])return 1;
  return 0;
 }
@@ -82,7 +83,7 @@ static int s2_read_one(S2Reader *s,uint32_t now)
   if(k)s->d.vtg=index;else s->d.dsc=index;
   if(s->told[k]!=index+1u){
    s->told[k]=index+1u;
-   cfw_log("xdrive: %s index=%06X %s",k?"VTG":"DSC",index,!index?ok?"not understood":"no answer":s2_id_allowed(k,index)?"known":"not in the list");
+   cfw_log("xdrive: %s index=%06X %s",k?"VTG":"ICM",index,!index?ok?"not understood":"no answer":s2_id_allowed(k,index)?"known":"not in the list");
   }
   if(s2_id_allowed(k,index)){
    s->identity[k]=s->last;s->known[k]=1;s->blocked[k]=s->failed[k]=0;
@@ -93,13 +94,14 @@ static int s2_read_one(S2Reader *s,uint32_t now)
   j=s->slot++%S2_READS;k=s2_read[j].unit;
   if(s->blocked[k]||!s->known[k]||now-s->identity[k]>=60000u)continue;
   if(!s2_id_allowed(k,k?s->d.vtg:s->d.dsc))continue;
-  if((s->d.mask&(1u<<j))&&now-s->d.when[j]<2400u)continue;
+  if((s->d.mask&(1u<<j))&&now-s->d.when[j]<(j?2400u:900u))continue;
   break;
  }
  if(i==S2_READS)return 0;
  ok=s2_query(s,k,s2_read[j].ask,s2_read[j].prefix,&r);
  s->next=1;s->last=cfw_time_ms();s->d.mask&=~(1u<<j);
  if(!ok){
+  if(!s->failed[k])cfw_log("xdrive: %02X%02X%02X no value, nrc=%02X",s2_read[j].ask[0],s2_read[j].ask[1],s2_read[j].ask[2],r.nrc&255u);
   if(++s->failed[k]>=2){s->blocked[k]=1;s->known[k]=0;s->attempt[k]=s->last;s->d.mask&=k?1u:6u;}
   return 1;
  }

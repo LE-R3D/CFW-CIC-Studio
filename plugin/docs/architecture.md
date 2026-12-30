@@ -61,7 +61,7 @@ N57/1 PAGE <page> <needed_mask_hex64> <bank>
 N57/1 CAP <available_mask_hex64> <bank> <identity>
 N57/1 POS <lat_2^32> <lon_2^32>
 N57/1 SPEED <km_h>
-N57/1 DRV <valid_mask> <dsc_id> <vtg_id> <mode> <target_nm> <protection> <ms> <ms> <ms>
+N57/1 DRV <valid_mask> <icm_id> <vtg_id> <mode> <target_nm> <protection> <ms> <ms> <ms>
 N57/1 C <id> LOG <0|1>
 N57/1 C <id> EXPORT
 N57/1 A <id>
@@ -100,7 +100,7 @@ mask of the signals it needs (`n57_needed`): the cards of the visible page, the 
 behind any personal alert limit that is set, and the inputs of derived values (boost needs manifold and barometric
 pressure, power needs RPM and torque). Settings requests nothing. A job none of whose signals is needed
 is skipped. With the CSV log on, every signal is read so the log is complete. Fast values are read
-every 100 ms, temperatures every second and DPF values every 5 s; due jobs run back to back. One query
+every 100 ms (engine speed and torque without a pause while a rev bar is in front, bit 61 of the mask of `PAGE`), temperatures every second and DPF values every 5 s; due jobs run back to back. One query
 has a global 2 s deadline and at most 32 frames of 512 bytes. Repeated loss forces a re-identification
 before the next job.
 
@@ -111,9 +111,10 @@ each reply. `tools/s2_profile.py` turns it into the table of the app and refuses
 The app sends them through `N57Session`, so `n57_request_allowed()` checks them again, as it does with the engine reads.
 
 - They are read only while the panel is in front, the main engine ECU is identified and its bank is selected.
-- The first request goes out 400 ms after the panel opens. Then there is at most one every 650 ms, with a limit of 350 ms.
-- DSC and VTG identify themselves first (`22 F1 50`). An unknown index, or two failures, rests that unit for 60 s.
-- A value is read again after 2.4 s and disappears from the panel after 8 s.
+- The first request goes out 400 ms after the panel opens. Then there is at most one every 450 ms, with a limit of 350 ms.
+- ICM and VTG identify themselves first (`22 F1 50`). An unknown index of the VTG, or two failures, rests that unit for 60 s. Any index of
+  the ICM is taken: only the size and the range of `22 DC12` are checked.
+- The mode of the ICM is read again after 0.9 s, the values of the VTG after 2.4 s; a value disappears from the panel after 8 s.
 
 ## Performances
 
@@ -178,7 +179,7 @@ copy in `CFW_DATA`. One value per second of every signal is kept while the graph
 | Preparation step of a job fails | The read is not sent |
 | Screens file with an error | Nothing changes; Settings shows the line and the reason |
 | Position or speed missing or not understood | Its rows are left out of the log |
-| DSC or VTG unknown or silent | Its rows show `--`; that unit is not asked again for 60 s |
+| ICM or VTG unknown or silent | Its rows show `--`; that unit is not asked again for 60 s |
 | Profile unverified or identity mismatch | No engine value is read |
 | App fails or stops answering | CFW ends its process and gives the screen back |
 

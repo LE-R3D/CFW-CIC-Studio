@@ -63,7 +63,8 @@ int main(void){
   m.night=0;assert(!n57_settings_save(&m));assert(!n57_settings_load(&n) && !n.night);
   k=cfw_file_read(CFW_DATA,"settings.ini",0,saved,sizeof saved);assert(k>0 && !memcmp(saved,"N57SETTINGS 3\n",14));
   for(k=0;k<2;k++){m.eco=1;m.night=(unsigned)k;assert(!n57_settings_save(&m));n57_init(&n,1);assert(!n57_settings_load(&n) && n.eco && n.night==(unsigned)k);}
-  m.eco=m.night=0;assert(!n57_settings_save(&m));assert(!n57_settings_load(&n) && !n.eco && !n.night);}
+  for(k=0;k<=8;k+=2){m.lead=(unsigned)k;m.eco=k==2;m.night=k==6;assert(!n57_settings_save(&m));n57_init(&n,1);assert(n.lead==4 && !n57_settings_load(&n) && n.lead==(unsigned)k && n.eco==(k==2) && n.night==(k==6));}
+  m.lead=4;m.eco=m.night=0;assert(!n57_settings_save(&m));assert(!n57_settings_load(&n) && !n.eco && !n.night);}
  cfw_file_write(CFW_DATA,"settings.ini","N57SETTINGS 1\nunits_cv 1\nfavorites 1 2 3\n",41);assert(!n57_settings_load(&n) && n.units_cv);
  cfw_file_write(CFW_DATA,"settings.ini","N57SETTINGS 1\nunits_cv 1\nfavorites 1 2 3\nx",42);assert(n57_settings_load(&n)<0);
  cfw_file_write(CFW_DATA,"session-00000001.csv","kept",4);              /* a log the index does not know */

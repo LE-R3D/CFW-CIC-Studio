@@ -116,7 +116,7 @@ void n57_collect(void *unused)
  /* length: data bytes of each job's own reply, known after its first read. */
  unsigned char length[N57_PROFILE_READS];N57Group group;unsigned group_limit=N57_GROUP_JOBS,group_failures=0;
  N57Mask need=~(N57Mask)0;unsigned page=0,ready=0,valid_profile,next=0,cursor=0,failures=0,retry_ms=0,mute=0;uint32_t mute_ms=0; /* mute: no ECU answers, since mute_ms */
- int automatic,loaded;
+ int automatic,loaded,quick=0; /* quick: a rev bar is in front */
  (void)unused;
  n57_init(&m,0);m.available=0;memset(&log,0,sizeof log);memset(due,0,sizeof due);memset(refused,0,sizeof refused);
  memset(switched,0,sizeof switched);memset(fault,0,sizeof fault);memset(length,0,sizeof length);
@@ -144,7 +144,7 @@ void n57_collect(void *unused)
    unsigned bank;
    if(sscanf(packet,"N57/1 PAGE %u %llx %u %n",&v,&wide,&bank,&used)==3 &&
       used && !packet[used] && v<N57_PAGES && bank<=1){
-    page=v;need=wide & ~S2_WATCH;s2_enable(&reader,!!(wide&S2_WATCH),now);
+    page=v;quick=!!(wide&N57_QUICK);need=wide & ~(S2_WATCH|N57_QUICK);s2_enable(&reader,!!(wide&S2_WATCH),now);
     if(bank!=m.secondary){
      unsigned kwp=profile.version==3;retry_ms=0;memset(&reader,0,sizeof reader);
      n57_session_close(&diag);
@@ -157,7 +157,7 @@ void n57_collect(void *unused)
     }
     continue;
    }
-   if(sscanf(packet,"N57/1 PAGE %u %llx %n",&v,&wide,&used)==2 && used && !packet[used] && v<N57_PAGES){page=v;need=wide & ~S2_WATCH;s2_enable(&reader,!!(wide&S2_WATCH),now);continue;}
+   if(sscanf(packet,"N57/1 PAGE %u %llx %n",&v,&wide,&used)==2 && used && !packet[used] && v<N57_PAGES){page=v;quick=!!(wide&N57_QUICK);need=wide & ~(S2_WATCH|N57_QUICK);s2_enable(&reader,!!(wide&S2_WATCH),now);continue;}
    if(!strcmp(packet,"N57/1 WAKE")){if(mute){mute_ms=now;retry_ms=RETRY_MS;}continue;}
    if(n57_place_read(&m,packet,now))continue;
   n=n57_command_accept(&control,packet,&id,&op,&arg);if(n<0)continue;
@@ -222,7 +222,8 @@ void n57_collect(void *unused)
     unsigned ms;j=profile.reads[i].job;
     if(refused[j]>=2u || !(readable & N57_BIT(profile.reads[i].signal)) ||
        !(m.logging || (need & N57_BIT(profile.reads[i].signal))))continue;
-    ms=n57_interval(profile.reads[i].signal,page);if(ms<wanted[j])wanted[j]=ms;
+    ms=n57_interval(profile.reads[i].signal,page);if(quick && (profile.reads[i].signal==N57_RPM || profile.reads[i].signal==N57_TORQUE))ms=20u;
+    if(ms<wanted[j])wanted[j]=ms;
    }
    for(checked=0;checked<profile.job_count;checked++){
     unsigned at=(next+checked)%profile.job_count,interval=wanted[at];

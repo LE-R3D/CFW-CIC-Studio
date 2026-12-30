@@ -1,5 +1,19 @@
 # Validation status
 
+## CIC Studio S2 0.9.14 · 2026-12-30
+
+Host, build, browser and SH4 emulation (QEMU, simulated ECU). The owner drove with 0.9.13: everything worked, but the rev bar was late
+and the state of the DSC did not follow the button. **0.9.14 itself was not checked on a real CIC or in a vehicle.** The address and the
+values of `22 DC12` come from the descriptions of the BMW diagnosis files (emdzej/ediabasx-docs-sgbd: f01, icmql, icm_25); no car has
+confirmed them here.
+
+| Check | Result |
+|---|---|
+| `tests/verify_s2.sh` | pass |
+| Rev warning (`tests/test_rev.c`), 800 to 4000 rpm a second, each phase of the reads | 320 ms before the red zone, before 200 ms after it; steady, noisy and falling speed: no false warning |
+| Engine speed with a rev bar in front (`tests/test_fresh.c`), ECU that answers in 60 ms | one value each 82 ms, before 162 |
+| xDrive reads (`tests/drive_host.c`) | ICM and VTG only, service 22 only |
+
 ## CIC Studio S2 0.9.13 · 2026-12-30
 
 Host, build, browser and SH4 emulation (QEMU, simulated ECU). The owner drove with an earlier build and reported needles that were not

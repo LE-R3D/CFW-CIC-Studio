@@ -25,7 +25,7 @@ class BuildTests(unittest.TestCase):
         s2=importlib.util.module_from_spec(spec);spec.loader.exec_module(s2)
         self.assertEqual(s2.OUTPUT.read_text(encoding='ascii'),s2.generate())
         text=s2.PROFILE.read_text(encoding='ascii')
-        for old,new in (('22DBE1 62DBE1','2EDBE1 6EDBE1'),('22F150 62F150 0F1480','1003 5003 0F1480'),('verified 1','verified 0'),
+        for old,new in (('22DC12 62DC12','2EDC12 6EDC12'),('22F150 62F150 0F1480','1003 5003 0F1480'),('verified 1','verified 0'),
                         ('224002 624002 7','224002 624003 7'),('S2PROFILE 1','S2PROFILE 2')):
             with self.assertRaises(ValueError):
                 fields=s2.parse(text.replace(old,new));self.fail(fields)

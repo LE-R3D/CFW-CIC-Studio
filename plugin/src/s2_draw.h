@@ -92,7 +92,7 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
  static const char *const names[3][8][5]={
   {
    {"Sport","Boost","Oil","Coolant","RPM"},
-   {"xDrive","DSC state","Front target","Protection",""},
+   {"xDrive","DSC state","Front target","VTG protection",""},
    {"Temperatures","Oil","Coolant","Intake air","DPF inlet"},
    {"Turbo","Boost","Absolute pressure","Absolute target","Air flow"},
    {"Timing","0-100","100-200","100-0","Peak braking"},
@@ -101,7 +101,7 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
    {"Injection","Rail pressure","Cylinders 1 / 2","Cylinders 3 / 4","Cylinders 5 / 6"}
   },{
    {"Sport","Turbo","Aceite","Refrigerante","RPM"},
-   {"xDrive","Estado DSC","Objetivo del.","Proteccion",""},
+   {"xDrive","Estado DSC","Objetivo del.","Proteccion VTG",""},
    {"Temperaturas","Aceite","Refrigerante","Aire admision","Entrada DPF"},
    {"Turbo","Sobrepresion","Presion absoluta","Objetivo absoluto","Caudal aire"},
    {"Tiempos","0-100","100-200","100-0","Pico frenada"},
@@ -109,7 +109,7 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
    {"DPF","Regeneracion","Hollin","Presion diferencial","Desde regeneracion"},
    {"Inyeccion","Presion rail","Cilindros 1 / 2","Cilindros 3 / 4","Cilindros 5 / 6"}
   },{
-   {"Sport","Turbo","Huile","Eau","Regime"},{"xDrive","Etat DSC","Consigne AV","Protection",""},
+   {"Sport","Turbo","Huile","Eau","Regime"},{"xDrive","Etat DSC","Consigne AV","Protection VTG",""},
    {"Temperatures","Huile","Eau","Air admis","Entree FAP"},{"Turbo","Suralimentation","Pression absolue","Cible absolue","Debit air"},
    {"Chronos","0-100","100-200","100-0","Pic frein"},{"Acces","Haut","Bas","Appui iDrive","Android Auto"},
    {"FAP","Regeneration","Suies","Pression differentielle","Depuis regeneration"},
@@ -143,13 +143,15 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
  }else if(id==2){
   val[3][0]=0;
   for(i=0;i<3;i++)if((d->mask&(1u<<i)) && now-d->when[i]<=8000u)ok|=1u<<i;
-  if(ok&1)strcpy(val[0],d->mode?"ON":"OFF");
+  /* Short press of the button, or Sport+: traction (DTC). Long press: off. */
+  if(ok&1 && !d->mode)ok&=~1u;
+  if(ok&1)strcpy(val[0],d->mode==6?"OFF":d->mode==1 || d->mode==5?"DTC":"ON");
   if(ok&2)snprintf(val[1],128,"%d Nm",d->target);
   if(ok&4)strcpy(val[2],d->protection?S2T(S2_ACTIVE):S2T(S2_INACTIVE));
   /* What is missing and why: the numbers of the units that answered tell whether the list has them. */
   if(!m->secondary && (d->dsc || d->vtg) && !((ok&1) && ((ok&6)==6 || (th_dressed() && th_rear()))))
    {char a[8]="--",b[8]="--";if(d->dsc)snprintf(a,8,"%06X",d->dsc&0xffffffu);if(d->vtg)snprintf(b,8,"%06X",d->vtg&0xffffffu);
-    snprintf(units,sizeof units,"DSC %s   VTG %s",a,b);tag=units;}
+    snprintf(units,sizeof units,"ICM %s   VTG %s",a,b);tag=units;}
   else tag=ok?S2T(S2_READ_ONLY):m->secondary?S2T(S2_SECONDARY):S2T(S2_NO_SIGNAL);
  }else if(id==7){
   static const unsigned keys[]={N57_REGEN,N57_SOOT,N57_DPF_DIFF,N57_REGEN_DISTANCE};
@@ -181,7 +183,7 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
  for(i=0;i<4;i++){
   lv_obj_t *o=u->block[2+i*2];unsigned rgb=0xfff6ec;
   if(!strcmp(val[i],"--")||!strcmp(val[i],"--  /  --"))rgb=MUTED;
-  if(id==2 && !i && (ok&1))rgb=d->mode?0x5ce1ab:0xffaa47;
+  if(id==2 && !i && (ok&1))rgb=d->mode==6?0xff5a4a:d->mode==1 || d->mode==5?0xffaa47:0x5ce1ab;
   th_show(o,id==2 && i==1 && th_dressed()?th_front_font(u):u->read_font,rgb,val[i]);
  }
  s2_set(u->block[9],th_accents(tag));

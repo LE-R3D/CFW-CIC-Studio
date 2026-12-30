@@ -50,12 +50,27 @@ static float glide(N57Glide *g,float to,uint32_t stamp,uint32_t now,int jump)
  if(g->aim==g->to && g->at-g->to<0.0004f && g->to-g->at<0.0004f)g->at=g->to;
  return g->at;
 }
-/* The rev bar goes out and on, three times a second, from its red zone on. 1 = out now. A little below the zone it still
- * blinks, so that it does not hesitate at the edge. */
-static int red_out(unsigned *red,float part,float from,uint32_t now)
+/* Where the engine speed is going. The last value is some 100 ms old when it is seen and a driver needs a moment more, so
+ * the warning goes by the speed of `lead` tenths of a second later. A slow rise is not anticipated: it would only waver. */
+static void rev_track(N57Rev *r,const N57Model *m,uint32_t now)
 {
- *red=part>=from || (*red && part>=from-0.02f);
- return *red && (now/170u&1u);
+ const N57Sample *s=&m->sample[N57_RPM];float age,part;uint32_t gap=s->stamp-r->stamp;
+ if(!n57_valid(m,N57_RPM,now)){memset(r,0,sizeof *r);return;}
+ if(!r->on || gap>=400u){r->rate=0;r->on=1;r->value=(float)s->value;r->stamp=s->stamp;}
+ else if(gap){r->rate=0.35f*r->rate+0.65f*((float)s->value-r->value)/(float)gap;r->value=(float)s->value;r->stamp=s->stamp;}
+ age=(float)(now-s->stamp);if(age>250)age=250;
+ part=(r->rate-0.2f)/0.4f;part=part<0?0:part>1?1:part; /* from 200 rpm a second on, whole from 600 */
+ r->ahead=r->rate<0?r->rate*age:part*r->rate*(age+100.0f*(float)m->lead);
+ if(r->ahead>2000)r->ahead=2000;
+}
+/* The rev bar in its red zone, or about to enter it: 1 = all lit, 2 = out, a tenth of a second each, beginning at once with
+ * all lit; 0 = as usual. It stays a little below the zone too, so that it does not hesitate at the edge. */
+static int red_out(N57Red *red,const N57Rev *r,float part,float from,float ahead,uint32_t now)
+{
+ if(part<0)red->on=0;
+ else if(part+ahead>=from){if(!red->on){red->on=1;red->since=now;}}
+ else if(red->on && part+ahead<from-0.02f && (r->rate<0 || now-red->since>=300u))red->on=0;
+ return !red->on?0:(now-red->since)/100u&1u?2:1;
 }
 static const char *pages[]={"Conduccion","Motor","DPF","Graficas","Ajustes"};
 /* Petrol engines have no particulate filter: the DPF slot shows mixture, ignition and boost control. */
@@ -321,7 +336,7 @@ static void build_page(N57Ui *u,const N57Model *m)
  lv_obj_clean(u->screen);memset(u->values,0,sizeof u->values);memset(u->gauge,0,sizeof u->gauge);
  memset(u->needle,0,sizeof u->needle);
  memset(u->value_fonts,0,sizeof u->value_fonts);memset(u->bars,0,sizeof u->bars);
- memset(u->seg,0,sizeof u->seg);u->seg_count=u->seg_lit=u->seg_red=0;
+ memset(u->seg,0,sizeof u->seg);u->seg_count=u->seg_lit=0;memset(&u->seg_red,0,sizeof u->seg_red);
  u->user=NULL;memset(u->widget,0,sizeof u->widget);
  memset(u->series,0,sizeof u->series);u->chart=NULL;u->fps=NULL;u->detail=NULL;u->page=m->page;u->detail_id=m->detail;
  /* No header: the whole screen above the tabs is data. The identity is in Settings. */
@@ -386,7 +401,7 @@ static void build_page(N57Ui *u,const N57Model *m)
  }else {
   const char *items[N57_SETTINGS_ITEMS];static const char *layouts[]={"Presentacion: relojes","Presentacion: digital","Presentacion: barras","Presentacion: minima"};char limits[3][96],import[128],ecu[160];items[0]=m->units_cv?"Potencia: CV":"Potencia: kW";
   snprintf(import,sizeof import,"%s%s%s","Importar pantallas del USB",m->screens_note[0]?": ":"",m->screens_note);
-  items[9]=import;items[10]="Volver a las pantallas de serie";items[11]=m->night?"Modo noche: activado":"Modo noche: desactivado";items[13]=n57_set_name[m->set%3u];items[12]=m->eco?"Fluidez: 30 imagenes/s":"Fluidez: maxima";
+  items[9]=import;items[10]="Volver a las pantallas de serie";items[11]=m->night?"Modo noche: activado":"Modo noche: desactivado";items[13]=n57_set_name[m->set%3u];items[14]=n57_lead_name[m->lead/2u%5u];items[12]=m->eco?"Fluidez: 30 imagenes/s":"Fluidez: maxima";
   items[8]=layouts[m->layout%N57_LAYOUTS];
   static const char *const first[]={"Primary ECU (12)","Centralita principal (12)","ECU principal (12)"};
   static const char *const second[]={"Secondary ECU (13)","Centralita secundaria (13)","ECU secondaire (13)"};
@@ -456,7 +471,7 @@ static unsigned long build_key(const N57Model *m)
  if(m->detail)h=mix(h,&m->selected,sizeof m->selected);
  h=mix(h,&m->demo,sizeof m->demo);
  h=mix(h,m->favorites,sizeof m->favorites);h=mix(h,&m->favorite_slot,sizeof m->favorite_slot);
- h=mix(h,&m->units_cv,sizeof m->units_cv);h=mix(h,&m->layout,sizeof m->layout);h=mix(h,&m->night,sizeof m->night);h=mix(h,&m->eco,sizeof m->eco);h=mix(h,&m->set,sizeof m->set);h=mix(h,&m->imported,sizeof m->imported);h=mix(h,&m->logging,sizeof m->logging);
+ h=mix(h,&m->units_cv,sizeof m->units_cv);h=mix(h,&m->layout,sizeof m->layout);h=mix(h,&m->night,sizeof m->night);h=mix(h,&m->eco,sizeof m->eco);h=mix(h,&m->lead,sizeof m->lead);h=mix(h,&m->set,sizeof m->set);h=mix(h,&m->imported,sizeof m->imported);h=mix(h,&m->logging,sizeof m->logging);
  h=mix(h,m->limits,sizeof m->limits);h=mix(h,m->identity,strlen(m->identity));
  if(m->detail && m->selected<N57_SIGNALS){
   h=mix(h,&m->peak_valid[m->selected],sizeof(unsigned));h=mix(h,&m->peaks[m->selected],sizeof(double));
@@ -510,7 +525,7 @@ void n57_ui_update(N57Ui *u,const N57Model *m,uint32_t now)
   }else {strcpy(b,"--");set_color(u->values[i],MUTED);}
   put_value(u->values[i],u->value_fonts[i],b);
  }
- user_trace(u,m,now);
+ user_trace(u,m,now);rev_track(&u->rev,m,now);
  if(u->user && th.front)th_update(u,m,now);else if(u->user)user_update(u,m,now);
  th_idle(u,m);
  for(i=0;i<N57_SIGNALS;i++)if(u->bars[i]){
@@ -523,7 +538,7 @@ void n57_ui_update(N57Ui *u,const N57Model *m,uint32_t now)
   float v=n57_valid(m,N57_RPM,now)?(float)m->sample[N57_RPM].value:0.0f;
   float f=(v-u->bar_min[N57_RPM])/(u->bar_max[N57_RPM]-u->bar_min[N57_RPM]);
   unsigned lit=f<=0?0u:(f>=1?u->seg_count:(unsigned)(f*(float)u->seg_count+0.5f)),k;
-  if(red_out(&u->seg_red,f,0.85f,now))lit=0;
+  {int red=red_out(&u->seg_red,&u->rev,f<0?0:f,0.85f,u->rev.ahead/(u->bar_max[N57_RPM]-u->bar_min[N57_RPM]),now);if(red)lit=red==1?u->seg_count:0;}
   if(lit!=u->seg_lit){
    for(k=0;k<u->seg_count;k++)if((k<lit)!=(k<u->seg_lit)){
     unsigned c=k<lit?(k*100u<u->seg_count*60u?GREEN:(k*100u<u->seg_count*85u?0xffd21f:HOT)):SEG_OFF;

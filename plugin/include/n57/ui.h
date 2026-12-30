@@ -6,6 +6,9 @@
 /* A needle between two values of the ECU. It goes at an even speed from one to the next, in the time that they take to come,
  * whatever the number of pictures a second. In parts of the scale. */
 typedef struct {int on;float at,aim,from,to;uint32_t start,last,stamp;unsigned span;} N57Glide;
+/* How the engine speed moves, to warn before the red zone. rate: rpm per ms; ahead: rpm to add to the last value. */
+typedef struct {int on;float value,rate,ahead;uint32_t stamp;} N57Rev;
+typedef struct {unsigned on;uint32_t since;} N57Red;
 /* What a widget of the user has on the screen (screens.h). */
 typedef struct {
  lv_obj_t *objects[8];unsigned roots;
@@ -14,7 +17,7 @@ typedef struct {
  lv_meter_indicator_t *needle;lv_chart_series_t *series[3];const lv_font_t *font;
  float min,max,scale,needle_at;int cached,decimals; /* in the unit on screen; scale: integers of the dial per unit */
  N57Glide glide;
- unsigned red; /* a rev bar in its red zone: it blinks */
+ N57Red red; /* a rev bar in its red zone: it blinks */
  unsigned segments,lit,drawn,every,points,split; /* split: the unit has its own label */
  float lo[3],hi[3];lv_obj_t *digit[3][5];unsigned char axis_of[3],marks; /* a chart with #L3C: scale and numbers of each curve; axis_of: the curve whose scale it shares */
  lv_obj_t *name;const lv_font_t *name_font[2];const char *names[2];float back_from;int back,zero,name_y; /* torque and power below zero (s2_theme.h) */
@@ -34,7 +37,7 @@ typedef struct {
  lv_obj_t *bars[N57_SIGNALS]; /* level bars of the Driving presentations */
  float bar_min[N57_SIGNALS],bar_max[N57_SIGNALS];
  lv_obj_t *seg[24]; /* RPM shift lights */
- unsigned seg_count,seg_lit,seg_red;
+ unsigned seg_count,seg_lit;N57Red seg_red;N57Rev rev;
  unsigned page,detail_id;int width,height;
  unsigned long key,chart_key; /* rebuild / chart refresh only when these change */
  int needle_value[2];
