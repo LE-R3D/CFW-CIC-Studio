@@ -13,11 +13,11 @@ L'installation se fait en quatre temps : **vérifier la voiture avec la [clé de
 | Élément | Où le trouver |
 |---|---|
 | Un CIC HIGH compatible | À contrôler d'abord avec la clé de vérification, étape 2 |
-| `CFW-CIC-USB-CHECK-<version>.zip` | Page **Releases** de ce dépôt, ou l'auteur tant que cette page est vide |
+| `CFW-CIC-USB-CHECK-<version>.zip` | Page [Releases](https://github.com/LE-R3D/CFW-CIC-Studio/releases) de ce dépôt |
 | `REMOTE_HMI` actif | À coder une fois, voir l'étape 3 |
 | Deux clés USB en **FAT32** | Une pour la vérification, une pour l'installation. Ou une seule, vidée entre les deux |
 | `CFW-0.12.0-usb.zip` | [CFW de josemalm32](https://github.com/josemalm32/cic-plugin-framework) |
-| `CIC-Studio-<version>.zip` | Page **Releases** de ce dépôt, ou l'auteur tant que cette page est vide |
+| `CIC-Studio-<version>.zip` | Page [Releases](https://github.com/LE-R3D/CFW-CIC-Studio/releases) de ce dépôt |
 | `CIC-Studio-<version>.html` | Même endroit. C'est l'éditeur, pour l'ordinateur |
 
 ## 2. Vérifier la voiture avant d'installer

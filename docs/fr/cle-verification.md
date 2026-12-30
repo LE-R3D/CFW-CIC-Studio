@@ -13,7 +13,7 @@
 1. Prenez une clé en **FAT32**, **vide**. Ne la mélangez pas avec la clé d'installation de CFW ou d'Android Auto : elles utilisent le même
    fichier `copie_scr.sh`.
 2. Extrayez **tout** `CFW-CIC-USB-CHECK-<version>.zip` à la racine : `copie_scr.sh`, `LISEZMOI.txt` et le dossier `VERIFICATION/`. Le
-   ZIP est sur la page **Releases**, ou auprès de l'auteur tant que cette page est vide.
+   ZIP est sur la page [Releases](https://github.com/LE-R3D/CFW-CIC-Studio/releases).
 3. Voiture à l'arrêt, contact mis, CIC complètement démarré et sur un menu BMW : insérez la clé.
 4. Un écran « CIC PLUGIN FRAMEWORK » s'affiche. C'est l'essai d'affichage : CFW ne s'installe pas.
 5. **Le CIC redémarre tout seul.** Ce redémarrage signifie que le rapport a été écrit sur la clé, puis relu sans erreur. Attendez la fin du

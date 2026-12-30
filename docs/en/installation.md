@@ -13,11 +13,11 @@ needs no installation: it is a web page.
 | Item | Where to get it |
 |---|---|
 | A compatible CIC HIGH | Check it first with the check stick, step 2 |
-| `CFW-CIC-USB-CHECK-<version>.zip` | **Releases** page of this repository, or the author while that page is empty |
+| `CFW-CIC-USB-CHECK-<version>.zip` | [Releases](https://github.com/LE-R3D/CFW-CIC-Studio/releases) page of this repository |
 | `REMOTE_HMI` enabled | Coded once, see step 3 |
 | Two **FAT32** USB sticks | One for the check, one for the installation. Or a single one, emptied in between |
 | `CFW-0.12.0-usb.zip` | [CFW by josemalm32](https://github.com/josemalm32/cic-plugin-framework) |
-| `CIC-Studio-<version>.zip` | **Releases** page of this repository, or the author while that page is empty |
+| `CIC-Studio-<version>.zip` | [Releases](https://github.com/LE-R3D/CFW-CIC-Studio/releases) page of this repository |
 | `CIC-Studio-<version>.html` | Same place. This is the editor, for your computer |
 
 ## 2. Check the car before installing

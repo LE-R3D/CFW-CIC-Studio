@@ -13,7 +13,7 @@
 1. Take an **empty** stick, **FAT32**. Do not mix it with the installation stick of CFW or Android Auto: they use the same file name,
    `copie_scr.sh`.
 2. Extract **all** of `CFW-CIC-USB-CHECK-<version>.zip` to the root: `copie_scr.sh`, `LISEZMOI.txt` and the `VERIFICATION/` folder. The ZIP
-   is on the **Releases** page, or with the author while that page is empty.
+   is on the [Releases](https://github.com/LE-R3D/CFW-CIC-Studio/releases) page.
 3. Car standing still, ignition on, CIC fully started and showing a BMW menu: insert the stick.
 4. A "CIC PLUGIN FRAMEWORK" screen appears. It is the display test: CFW is not being installed.
 5. **The CIC restarts by itself.** That restart means that the report was written to the stick and read back without an error. Wait until the
