@@ -75,6 +75,7 @@ Les listes en lettres latines restent de vraies listes BMW.
 ## Ce qui a été vérifié
 
 Les tests automatiques dessinent des noms en sept langues, avec et sans thème, sur les deux largeurs d'écran, et le module compilé pour le
-CIC a été essayé en simulation. **Aucun retour précis sur ces écritures dans une vraie voiture n'a encore été noté.**
+CIC a été essayé en simulation. **Le propriétaire de la voiture d'essai a vu
+ces écritures s'afficher sur son CIC** (30 décembre 2026).
 
 Format des lignes `#L3G` et `#L3L` : [`plugin/docs/screens.md`](../../plugin/docs/screens.md#names-and-sizes-since-098).
