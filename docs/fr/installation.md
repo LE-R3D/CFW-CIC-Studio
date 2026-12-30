@@ -63,24 +63,9 @@ Au premier lancement, l'écran fourni est affiché. Vous pouvez changer de confi
 
 Un fichier qui contient une erreur ne change rien : la voiture indique la ligne et la raison.
 
-## 6. Régler l'application
+## 6. Utiliser et régler l'application
 
-Dans **CIC Studio > Réglages** :
-
-| Réglage | Effet |
-|---|---|
-| Configuration | Passer des configurations fournies à la vôtre, sans rien effacer |
-| Puissance | CV ou kW |
-| Affichage | Pages d'origine en cadrans, numérique, barres ou minimal |
-| Mode nuit | Assombrir les écrans |
-| Fluidité | Maximale, ou 30 images par seconde pour ménager le CIC |
-| Alerte régime | Avance de la barre clignotante, de 0 à 0,8 s |
-| Alerte eau, huile, turbo | Vos seuils personnels |
-| Journal CSV | Enregistrer une session, puis l'exporter sur la clé pour les Chronos |
-| Effacer les maximums de session | Efface les valeurs maximales mémorisées par l'application |
-| Écrans d'origine | Retire votre fichier importé |
-
-L'application est en français, en espagnol, ou en anglais pour toutes les autres langues du CIC.
+Les commandes, les listes, les chronos en direct et tous les réglages sont expliqués dans [Dans la voiture](dans-la-voiture.md).
 
 ## Mettre à jour, désinstaller
 

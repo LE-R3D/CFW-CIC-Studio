@@ -23,6 +23,8 @@ voiture avec les valeurs du moteur en direct.
 | [Véhicules testés et compatibles](docs/fr/vehicules.md) | La voiture d'essai, et comment vérifier la vôtre |
 | [Installation](docs/fr/installation.md) | Toutes les étapes, les réglages et les problèmes courants |
 | [Guide de l'éditeur HTML](docs/fr/editeur.md) | Chaque fonction, avec des captures |
+| [Russe, arabe, chinois, japonais](docs/fr/polices.md) | Comment ces écritures arrivent sur le CIC, et leurs limites |
+| [Dans la voiture](docs/fr/dans-la-voiture.md) | Les commandes, les listes, les chronos en direct et tous les réglages |
 | [Comment le projet fonctionne](docs/fr/fonctionnement.md) | Les briques, le trajet des données, la sécurité |
 | [Charge sur le CIC et optimisations](docs/fr/charge.md) | L'étude de la version 0.9.14, et comment ménager le CIC |
 | [Avertissement](docs/fr/avertissement.md) | Vos responsabilités et les limites de celles des auteurs |
@@ -81,6 +83,8 @@ la fluidité et les valeurs dépendent du véhicule. Faites le premier essai à 
 Ouvrez l'onglet **Issues**, puis **New issue**, et remplissez le formulaire. **Retirez d'abord le numéro de châssis (VIN) des photos et la
 position GPS des journaux CSV.**
 
+Pour une faille de sécurité, suivez plutôt [SECURITY.md](SECURITY.md).
+
 ## Compiler
 
 ```bash
@@ -89,6 +93,20 @@ bash outils/verifier.sh
 ```
 
 Le script lance tous les tests, compile le module (`plugin/out/`) et assemble l'éditeur (`out/CIC-Studio.html`).
+
+## Remerciements
+
+Un grand merci à **[josemalm32](https://github.com/josemalm32)**. CIC Studio n'existerait pas sans ces projets, partagés librement :
+
+- **[CFW](https://github.com/josemalm32/cic-plugin-framework)**, qui permet d'ajouter des applications au CIC ;
+- **[BMW CIC Live Monitor](https://github.com/josemalm32/cic-live-monitor)**, le projet dont CIC Studio est l'adaptation : lecture du moteur, 85 profils,
+  pages et premier éditeur ;
+- **[xDrive](https://github.com/josemalm32/cic-xdrive)** et **[BMW Diagnostics](https://github.com/josemalm32/cic-bmw-diagnostics)**, dont viennent les
+  informations du volet xDrive ;
+- **[Android Auto pour CIC](https://github.com/josemalm32/bmw-cic-androidauto)**, qui fonctionne à côté de CIC Studio dans la voiture d'essai.
+
+Si CIC Studio vous plaît, mettez aussi une étoile à ces projets. josemalm32 n'a pas participé à cette adaptation et n'en est pas responsable :
+signalez les problèmes de CIC Studio ici, pas dans ces dépôts.
 
 ## Licence
 

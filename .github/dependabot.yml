@@ -1,0 +1,8 @@
+# Propose les mises à jour des actions GitHub, fixées par empreinte dans les workflows.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2

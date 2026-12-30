@@ -22,6 +22,8 @@ Your own driving screens on the BMW CIC: gauges, bars, charts and lists, designe
 | [Tested and compatible vehicles](docs/en/vehicles.md) | The test car, and how to check yours |
 | [Installation](docs/en/installation.md) | Every step, the settings and common problems |
 | [HTML editor guide](docs/en/editor.md) | Every feature, with pictures and the French button names translated |
+| [Russian, Arabic, Chinese, Japanese](docs/en/fonts.md) | How these scripts get onto the CIC, and their limits |
+| [In the car](docs/en/in-the-car.md) | The controls, the lists, live timing and every setting |
 | [How the project works](docs/en/how-it-works.md) | The building blocks, the path of the data, safety |
 | [Load on the CIC and optimisations](docs/en/cic-load.md) | The study of version 0.9.14, and how to go easy on the CIC |
 | [Disclaimer](docs/en/disclaimer.md) | Your responsibilities and the limits of the authors' |
@@ -78,12 +80,28 @@ depend on the vehicle. Make your first test while parked, and do not change any 
 Open the **Issues** tab, then **New issue**, and fill in the form. English is welcome. **First remove the VIN from photos and the GPS position
 from CSV logs.**
 
+For a security problem, follow [SECURITY.md](SECURITY.md) instead.
+
 ## Build
 
 ```bash
 sudo apt-get install -y gcc gcc-14-sh4-linux-gnu libc6-dev-sh4-cross nodejs
 bash outils/verifier.sh
 ```
+
+## Thanks
+
+Many thanks to **[josemalm32](https://github.com/josemalm32)**. CIC Studio would not exist without the work they share freely:
+
+- **[CFW](https://github.com/josemalm32/cic-plugin-framework)**, which makes extra apps possible on the CIC;
+- **[BMW CIC Live Monitor](https://github.com/josemalm32/cic-live-monitor)**, the project CIC Studio adapts: engine reading, 85 profiles, pages and the
+  first editor;
+- **[xDrive](https://github.com/josemalm32/cic-xdrive)** and **[BMW Diagnostics](https://github.com/josemalm32/cic-bmw-diagnostics)**, the source of the
+  information behind the xDrive panel;
+- **[Android Auto for the CIC](https://github.com/josemalm32/bmw-cic-androidauto)**, which works next to CIC Studio in the test car.
+
+If you like CIC Studio, please star these projects too. josemalm32 did not take part in this adaptation and is not responsible for it: report CIC
+Studio problems here, not there.
 
 ## Licence
 

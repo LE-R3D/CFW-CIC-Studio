@@ -63,24 +63,9 @@ On first start the supplied screens are shown. You can switch configuration in *
 
 A file with an error changes nothing: the car shows the line and the reason.
 
-## 6. Settings in the car
+## 6. Use and set up the app
 
-In **CIC Studio > Settings**:
-
-| Setting | Effect |
-|---|---|
-| Screens | Switch between the supplied configurations and yours; nothing is deleted |
-| Power | PS or kW |
-| Layout | Built-in pages as gauges, digital, bars or minimal |
-| Night mode | Darkens the screens |
-| Smoothness | Maximum, or 30 pictures per second to go easy on the CIC |
-| Rev warning | How early the bar starts flashing, 0 to 0.8 s |
-| Coolant, oil, boost warning | Your own thresholds |
-| CSV log | Record a session, then export it to the stick for the Chronos page |
-| Reset session peaks | Clears the maximum values stored by the app |
-| Standard screens | Removes your imported file |
-
-The app is in French, in Spanish, or in English for every other CIC language.
+The controls, lists, live timing and every setting are explained in [In the car](in-the-car.md).
 
 ## Update and uninstall
 

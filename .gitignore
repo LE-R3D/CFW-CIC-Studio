@@ -7,3 +7,14 @@ private/
 session-*.csv
 CFWINSTALL.TXT
 CFW_DATA/
+# Ni profil propre à une voiture, ni firmware, ni clé, ni réglage local
+dde.profile
+*.prg
+*.PRG
+*.ncd
+*.NCD
+.env
+.env.*
+*.pem
+*.key
+id_rsa*

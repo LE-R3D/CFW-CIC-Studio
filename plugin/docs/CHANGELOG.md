@@ -4,6 +4,9 @@
 
 - **Original emblems.** The M and ALPINA logos of the supplied screens, tests and editor templates are replaced by drawings made for this
   project (`tools/emblems.py`), with the text "CIC Sport" or "ALTITUDE". Screens that a user imported before are not touched.
+- **`dde.profile` is gone** from the app and the repository: it held the identification answer of one real ECU, and only served that car.
+  Live Monitor dropped it in 0.9.4. The 85 built-in profiles are the same.
+- The package contains `LICENSE.md` and `NOTICE.md`.
 
 ## 0.9.14 · experimental
 
