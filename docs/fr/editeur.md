@@ -107,7 +107,7 @@ Pour placer un élément, faites-le glisser ; tirez ses coins pour le redimensio
 
 Dans **Propriétés** :
 
-- **Nom affiché** : votre propre nom, en français, anglais, allemand, russe, arabe, chinois, japonais… Laissez vide pour le nom habituel,
+- **Nom affiché** : votre propre nom, en français, anglais, allemand, russe, arabe, chinois, japonais… ([comment ça marche](polices.md)). Laissez vide pour le nom habituel,
   traduit par la voiture. **Utiliser ce nom partout** l'applique à toutes les pages et à toutes les listes.
 - **Nom en décélération** : pour la puissance et le couple, le nom montré quand vous levez le pied.
 - **Affichage** : transforme l'élément en cadran, valeur, barre ou courbe sans le recréer.

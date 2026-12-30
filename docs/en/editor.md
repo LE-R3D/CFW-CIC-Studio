@@ -111,7 +111,7 @@ bottom.
 
 In **Propriétés** (properties):
 
-- **Nom affiché** (displayed name): your own name in English, French, German, Russian, Arabic, Chinese, Japanese… Leave it empty for the usual
+- **Nom affiché** (displayed name): your own name in English, French, German, Russian, Arabic, Chinese, Japanese… ([how it works](fonts.md)). Leave it empty for the usual
   name, which the car translates. **Utiliser ce nom partout** applies it to every page and every list.
 - **Nom en décélération** (name when slowing down): for power and torque, the name shown when you lift off.
 - **Affichage** (display): turns the element into a gauge, value, bar or chart without creating it again.
