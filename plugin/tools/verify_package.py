@@ -7,7 +7,7 @@ import sys
 import zipfile
 
 BINARIES={'app.so'}
-REQUIRED=BINARIES | {'plugin.ini','dependencies.lock.json','LVGL-LICENCE.txt', 'BARLOW-OFL.txt', 'screens.txt', 'screens-2.txt'}
+REQUIRED=BINARIES | {'plugin.ini','dependencies.lock.json','LVGL-LICENCE.txt', 'BARLOW-OFL.txt', 'LICENSE.md', 'NOTICE.md', 'screens.txt', 'screens-2.txt'}
 PREFIX='plugins/cic-studio-s2/'
 
 def profile_files():
@@ -20,7 +20,9 @@ def profile_files():
         if name in files:
             raise ValueError('Duplicate profile: ' + name)
         files[name] = path
-    if len(files) < 90 or len(list((root / 'ef').glob('*.profile'))) < 85:
+    if 'dde.profile' in files:
+        raise ValueError('dde.profile holds the identification of one car: only for a private package')
+    if len(files) < 89 or len(list((root / 'ef').glob('*.profile'))) < 85:
         raise ValueError('Incomplete profile catalog')
     return files
 
@@ -55,10 +57,8 @@ def verify_package(path):
         if 'receipt.json' not in names:raise ValueError('Missing receipt')
         receipt=json.loads(z.read('receipt.json'))
         profiles = profile_files()
-        required = REQUIRED | set(profiles)
+        required = REQUIRED | set(profiles) | ({'dde.profile'} if receipt.get('private_profile') else set())
         for name, source in profiles.items():
-            if name == 'dde.profile' and receipt.get('private_profile'):
-                continue
             if PREFIX+name not in names or z.read(PREFIX+name) != source.read_bytes():
                 raise ValueError('Missing or changed profile: ' + name)
         if len(set(names))!=len(names) or set(names)!={PREFIX+p for p in required}|{'receipt.json'}:

@@ -2,6 +2,8 @@
 
 **Un problème ou une idée ?** Ouvrez une *issue* avec le formulaire. C'est le plus utile, même sans savoir programmer.
 
+**Une faille de sécurité ?** Ne passez pas par une *issue* : suivez [SECURITY.md](SECURITY.md).
+
 **Avant d'envoyer une photo ou un journal**, retirez le numéro de châssis (VIN) et la position GPS. Un journal CSV contient les trajets de la
 voiture : l'analyseur propose **Download CSV without position**.
 

@@ -12,7 +12,7 @@ official release of that project. PolyForm Noncommercial license, see `LICENSE.m
 - English, French and Spanish, following the CIC language.
 - The first row of the menu shows the module and the code of the screens file in use.
 
-Design the pages in [CIC Studio](https://cic-studio-live-monitor.berry-kid-5499.chatgpt.site). The editor of Live Monitor opens these files but
+Design the pages in the CIC Studio editor (`studio/` at the root of this repository). The editor of Live Monitor opens these files but
 drops their styles, logos and panels when it saves.
 
 Tests: `bash tests/verify_s2.sh --sh4` with `CFW_SDK` set. They use simulated data. Up to 0.9.13 the app was
@@ -29,7 +29,7 @@ What follows describes Live Monitor 0.9.1. Its id and folder are `n57-monitor`; 
 
 S1 kept the n57-monitor identifier and replaced the Live Monitor app. S2 has its own since 0.9.1-s2.1. No CFW image is supplied. The supplied SH4 ZIP is for a system with CFW 0.12.0 and REMOTE_HMI already active. The rest of the original README describes upstream Live Monitor.
 
-Use [CIC Studio](https://cic-studio-live-monitor.berry-kid-5499.chatgpt.site) for S1 designs. The upstream editor can discard extension comments. See docs/screens.md and docs/validation.md. The optional Performances list uses passive speed events only while visible. Source modifications and new numeric glyphs are distributed under the accompanying PolyForm Noncommercial license. The design is independent of BMW. Host-tested only.
+Use the CIC Studio editor for S1 designs. The upstream editor can discard extension comments. See docs/screens.md and docs/validation.md. The optional Performances list uses passive speed events only while visible. Source modifications and new numeric glyphs are distributed under the accompanying PolyForm Noncommercial license. The design is independent of BMW. Host-tested only.
 
 **Live engine data on the original BMW CIC HIGH screen.** RPM, boost, power, temperatures, rail
 pressure, DPF state, ignition and lambda, read straight from the engine ECU and shown full screen,

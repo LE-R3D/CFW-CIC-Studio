@@ -113,6 +113,7 @@ def package(binaries,sdk,sdk_info,private_profile=None,dev=False):
     target.mkdir(parents=True,exist_ok=True)
     sources={'plugin.ini':ROOT/'packaging/plugin.ini','dependencies.lock.json':ROOT/'dependencies.lock.json',
              'LVGL-LICENCE.txt':sdk/'LVGL-LICENCE.txt','BARLOW-OFL.txt':ROOT/'packaging/BARLOW-OFL.txt',
+             'LICENSE.md':ROOT/'LICENSE.md','NOTICE.md':ROOT/'NOTICE.md',
              'screens.txt':ROOT/'tests/msport-bleu.txt','screens-2.txt':ROOT/'tests/msport-ambre.txt'}
     from verify_package import profile_files
     sources.update(profile_files())

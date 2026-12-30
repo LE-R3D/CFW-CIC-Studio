@@ -78,6 +78,8 @@ depend on the vehicle. Make your first test while parked, and do not change any 
 Open the **Issues** tab, then **New issue**, and fill in the form. English is welcome. **First remove the VIN from photos and the GPS position
 from CSV logs.**
 
+For a security problem, follow [SECURITY.md](SECURITY.md) instead.
+
 ## Build
 
 ```bash

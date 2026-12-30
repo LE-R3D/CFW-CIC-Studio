@@ -81,6 +81,8 @@ la fluidité et les valeurs dépendent du véhicule. Faites le premier essai à 
 Ouvrez l'onglet **Issues**, puis **New issue**, et remplissez le formulaire. **Retirez d'abord le numéro de châssis (VIN) des photos et la
 position GPS des journaux CSV.**
 
+Pour une faille de sécurité, suivez plutôt [SECURITY.md](SECURITY.md).
+
 ## Compiler
 
 ```bash
