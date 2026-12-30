@@ -18,8 +18,8 @@
 #define FAST_DRAW_MS 12u
 #define ECO_MS 33u        /* chosen in Settings: about 30 a second, over turns of 20 ms */
 #define PAGE_MS 300u      /* what to read is repeated: the queue may have been full */
-#define EASE_OFF_MS 40u   /* average frame above this: needles jump to each value */
-#define EASE_ON_MS 25u
+#define EASE_OFF_MS 70u   /* average frame above this: needles jump to each value */
+#define EASE_ON_MS 50u
 
 enum View {LIST,BMW,GRAPHIC,PERFORMANCE};
 static N57Bmw bmw;        /* both views share its model and client */
@@ -429,7 +429,7 @@ static void draw(uint32_t now,uint32_t elapsed)
   if(painted!=ui.painted){cfw_log("theme: page=%u painted=%u slowest=%u kB=%u",bmw.m.page,ui.painted,slow,ui.painted_kb);slow=0;}
   /* Drawn now and not when the timer of LVGL comes round, up to a turn later. Nothing changed: nothing is drawn. */
   {lv_disp_t *d=lv_disp_get_default();if(lv_timer_ready && d && d->refr_timer)lv_timer_ready(d->refr_timer);}
-  baked=ms>=EASE_ON_MS; /* painting a decoration says nothing about how fast the needles are drawn */
+  baked=ms>=25u; /* painting a decoration says nothing about how fast the needles are drawn */
  }
  if(span>=5000u){
   unsigned mean=perf.frames?perf.ms/perf.frames:0,ease=ui.ease;

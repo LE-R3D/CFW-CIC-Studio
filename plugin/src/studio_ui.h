@@ -91,12 +91,10 @@ static void st_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s,
   }
  }
 }
-static void st_move(N57Ui *u,N57UserUi *s,StudioDial *g,int valid,float part)
+static void st_move(N57UserUi *s,StudioDial *g,int valid,float part)
 {
  int a,lit,k;lv_area_t o;
- float target=part*g->span;
- if(!valid || g->angle<0 || !u->ease)s->needle_at=target;
- else{float step=(target-s->needle_at)*0.45f;s->needle_at=step<0.5f && step> -0.5f?target:s->needle_at+step;}
+ s->needle_at=part*g->span; /* already between two values, see glide() */
  a=valid?g->start+(int)(s->needle_at+0.5f):-1;
  lit=valid?(int)(s->needle_at*g->n/g->span+0.5f):0;
  if(g->availability && !!valid!=g->known){

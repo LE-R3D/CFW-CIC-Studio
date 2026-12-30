@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.13 · experimental
+
+After a first drive with 0.9.12.
+
+- **Needles** go at an even speed from one value of the ECU to the next (`glide()` in `src/ui.c`), in every kind of dial. Before, they ran
+  most of the way at once, waited, and jumped the last degree. In the test, with a value each 162 ms, the speed of the needle varies by
+  5 % and not by 49 %; it is about 80 ms further behind the engine. New values also reach the view at once, up to 82 ms before, and the
+  needles go on gliding down to about 15 pictures a second.
+- **Charts have scales** (`#L3C`): seconds shown, size of the numbers, and for each curve the usual scale, one that follows the values or
+  one of the user. Curves of the same unit share it. Without the line a chart is drawn as before. The charts of M Sport blue and amber
+  now show two minutes with scales that follow the values.
+
 ## 0.9.12 · experimental
 
 - **Two sets of screens come with the app**, M Sport blue (`screens.txt`, the first one shown) and M Sport amber (`screens-2.txt`), instead of

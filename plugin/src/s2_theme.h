@@ -384,7 +384,7 @@ static void th_dirty(int x0,int y0,int x1,int y1)
 static void th_turn(ThDial *d,float to)
 {
  int x0=9999,y0=9999,x1=-1,y1=-1,i,j;float a=d->at,b=to;
- if(th_abs(to-d->at)<0.0012f)return;
+ if(to==d->at || (th_abs(to-d->at)<0.0005f && !TH_NO(to)))return; /* a third of a pixel at the tip */
  if(th.plain){d->at=to;tp_turn((int)(d-th.dial),to);return;}
  if((d->at<0)!=(to<0) || TH_NO(d->at)!=TH_NO(to)){d->at=to;i=d->ring->size/2;th_dirty(d->cx-i,d->cy-i,d->cx+i,d->cy+i);return;}
  for(i=0;i<=8;i++){
@@ -764,7 +764,11 @@ static void th_chart(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int W,
   if(w->zoom[1])f=tx_fit(f,name,0,32);
   th_text(x+10+(int)i*(W-20)/w->count,y+4+(w->zoom[1]?(25-f->line_height)/2:0),0,f,color,name);
  }
- for(i=0;i<5;i++)th_hline(x+8,x+W-10,y+34+(int)i*(H-44)/4,0xffffff,0.14f);
+ if(w->axis.active){
+  ChartBox o;int k;ax_box(w,W,H,&th_font_18,&o);
+  for(k=0;k<=o.rows;k++)th_hline(x+o.left,x+o.right,y+o.bottom-(o.bottom-o.top)*k/o.rows,0xffffff,0.16f);
+  for(k=0;k<=(int)w->axis.seconds;k+=o.step)th_vline(x+o.right-(o.right-o.left)*k/(int)w->axis.seconds,y+o.top,y+o.bottom,0xffffff,0.10f);
+ }else for(i=0;i<5;i++)th_hline(x+8,x+W-10,y+34+(int)i*(H-44)/4,0xffffff,0.14f);
  if(!th.live)return;
  user_chart(u,w,s,x,y,W,H); /* same data path; the box, the grid and the names come from the decoration */
  c=lv_obj_get_child(u->screen,-1);lv_obj_set_style_bg_opa(c,LV_OPA_TRANSP,0);lv_obj_set_style_border_width(c,0,0);
@@ -1054,15 +1058,12 @@ static int th_ahead(N57Ui *u,const N57Model *m)
 }
 static void th_update(N57Ui *u,const N57Model *m,uint32_t now)
 {
- unsigned i,dials=0;char b[128];static uint32_t before;float dt=(float)(now-before),glide;
- /* By time and not by frame: the needle is still moving when the next value arrives, a few a second, so it does not go by jerks. */
- before=now;if(dt>200)dt=200;
- glide=dt/(dt+75);
+ unsigned i,dials=0;char b[128];
  for(i=0;i<u->user->count;i++){
   const N57Widget *w=u->user->widget+i;N57UserUi *s=u->widget+i;unsigned id=w->signal[0];int valid;float v,part,charge;
   if(w->panel && (!u->panel_time || now-u->panel_time>=125u)){s2_render_block(u,m,w->panel,now);u->panel_time=now;}
   if(w->kind==N57_W_TEXT)continue;
-  if(w->kind==N57_W_CHART){user_series(u,w,s);continue;}
+  if(w->kind==N57_W_CHART){user_series(u,m,w,s);continue;}
   valid=n57_valid(m,id,now);v=valid?(float)n57_display_value(m,id):s->min;part=th_cl((v-s->min)/(s->max-s->min)),charge=valid?th_recover(s,w,v):0;
   if(s->value){
    if(!valid)strcpy(b,"--");
@@ -1076,7 +1077,7 @@ static void th_update(N57Ui *u,const N57Model *m,uint32_t now)
    ThDial *d=th.dial+dials++;
    if(!d->on)continue;
    if(charge>0 && !s->zero)part=-charge;
-   if(valid && !TH_NO(d->at) && u->ease){float step=(part-d->at)*glide;if(step>0.0012f || step<-0.0012f)part=d->at+step;}
+   part=glide(&s->glide,part,m->sample[id].stamp,now,!valid || TH_NO(d->at) || !u->ease);
    th_turn(d,valid?part:TH_NONE);
   }else if(th.bar[i].on)th_level(th.bar+i,!valid?0:charge>0 && !s->zero?-charge:blink(m,w,s,valid,part,0.86f,now));
  }

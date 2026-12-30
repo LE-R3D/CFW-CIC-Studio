@@ -51,6 +51,12 @@ static void theme(void)
   FILE *f=fopen(files[i],"rb");assert(f);n=fread(text,1,sizeof text,f);fclose(f);assert(n<sizeof text);
   assert(!n57_screens_parse(text,n,&pages,&line) && pages.pages==6 && pages.theme.style==i && n57_theme_night(&pages)==(i!=2));
  }
+ {/* the scales of a chart */
+  static const char *const good[]={"#L3C 120 100 a - 0:3.5","#L3C 30 0 - - -","#L3C 300 250 -5:5 a a"},*const bad[]={"#L3C 120 100 a -","#L3C 120 100 a - - -","#L3C 29 100 a a a","#L3C 301 100 a a a","#L3C 60 39 a a a","#L3C 60 251 a a a","#L3C 60.5 100 a a a","#L3C 60 100 b a a","#L3C 60 100 3:3 a a","#L3C 60 100 4:3 a a","#L3C 60 100 1: a a","#L3C 60  100 a a a","#L3C 60 100 a a a\n#L3C 60 100 a a a","#L3C "};
+  char text[300];unsigned k;
+  for(k=0;k<sizeof good/sizeof *good;k++){snprintf(text,sizeof text,"LIVESCREENS 1\npage \"A\"\nchart rpm,boost,oil 0 0 6 3\n%s\n",good[k]);assert(!parse(text) && pages.page[0].widget[0].axis.active);}
+  for(k=0;k<sizeof bad/sizeof *bad;k++){snprintf(text,sizeof text,"LIVESCREENS 1\npage \"A\"\nchart rpm,boost,oil 0 0 6 3\n%s\n",bad[k]);assert(parse(text) && !pages.pages);}
+  assert(parse("LIVESCREENS 1\npage \"A\"\ngauge rpm 0 0 4 4\n#L3C 60 100 a\n"));}
  puts("themes: three files, night line and rejection tests OK");
 }
 /* What an element has of its own: after it or after its style, once, within range. */

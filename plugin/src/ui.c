@@ -27,6 +27,29 @@ static unsigned language; /* N57_ENGLISH... of text.h */
 #define RED 0xff5a5a
 #define SELECT 0x2a1416
 #include "face.h"
+/* jump: the value is shown at once. stamp: of the sample, a new one tells that a new value has come. */
+static float glide(N57Glide *g,float to,uint32_t stamp,uint32_t now,int jump)
+{
+ float part,dt;
+ if(jump || !g->on){
+  unsigned span=g->on && g->span?g->span:160u;
+  g->on=1;g->at=g->aim=g->from=g->to=to;g->start=g->last=now;g->stamp=stamp;g->span=span;return to;
+ }
+ part=(float)(now-g->start)/(1.15f*(float)g->span); /* a little longer, so that it is still moving when the next one is late */
+ g->aim=part>=1?g->to:g->from+(g->to-g->from)*part;
+ if(stamp!=g->stamp){
+  uint32_t gap=stamp-g->stamp;
+  if(gap>500u)gap=500u;
+  if(gap<40u)gap=40u;
+  g->span=(3u*g->span+gap+2u)/4u;g->stamp=stamp;
+  g->from=g->aim;g->to=to;g->start=now;
+ }else if(to!=g->to){g->from=g->aim;g->to=to;g->start=now;}
+ dt=(float)(now-g->last);g->last=now;
+ if(dt>200)dt=200;
+ g->at+=(g->aim-g->at)*dt/(dt+35); /* takes the edge off each change of speed */
+ if(g->aim==g->to && g->at-g->to<0.0004f && g->to-g->at<0.0004f)g->at=g->to;
+ return g->at;
+}
 /* The rev bar goes out and on, three times a second, from its red zone on. 1 = out now. A little below the zone it still
  * blinks, so that it does not hesitate at the edge. */
 static int red_out(unsigned *red,float part,float from,uint32_t now)
@@ -516,14 +539,10 @@ void n57_ui_update(N57Ui *u,const N57Model *m,uint32_t now)
    float target=valid?(float)m->sample[id].value*u->dial_scale[g]:0.0f;
    if(target<(float)u->dial_min[g])target=(float)u->dial_min[g];
    if(target>(float)u->dial_max[g])target=(float)u->dial_max[g];
-   /* Ease toward the latest sample: ECU data arrives at ~10 Hz, the needle moves every frame. */
-   if(u->needle_value[g]<0 || !valid || !u->ease)u->needle_shown[g]=target;
-   else {
-    float step=(target-u->needle_shown[g])*0.45f;
-    u->needle_shown[g]+=step;
-    if(step<0.5f && step>-0.5f)u->needle_shown[g]=target;
-   }
-   value=(int)(u->needle_shown[g]+0.5f);cached=valid?value:-2;
+   /* Ease toward the latest sample: ECU data arrives 5 to 10 times a second, the needle moves every frame. */
+   {float whole=(float)(u->dial_max[g]-u->dial_min[g]);
+    target=(float)u->dial_min[g]+whole*glide(&u->glide[g],(target-(float)u->dial_min[g])/whole,m->sample[id].stamp,now,u->needle_value[g]<0 || !valid || !u->ease);}
+   value=(int)(target+0.5f);cached=valid?value:-2;
    if(u->needle_value[g]==cached)continue;
    if((u->needle_value[g]==-2)!=(cached==-2) || u->needle_value[g]==-1){
     /* visibility change: the indicator opacity is not part of the needle's own invalidation */

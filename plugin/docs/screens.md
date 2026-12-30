@@ -58,6 +58,14 @@ Three lines that earlier versions and Live Monitor read as comments. They work w
   The names of the other lists are painted by BMW and kept as typed.
 - `#L3S vvnnuu` after an element: percent of the value, the name and the unit in hexadecimal, 28 to FA, 00 as usual.
 
+### Scales of a chart (since 0.9.13)
+
+`#L3C 120 100 a - 0:3.5` after a `chart`: seconds on the screen (30 to 300), size of the numbers in percent (40 to 250, 0 hides them), then
+one word per curve: `-` its usual scale, `a` one that follows the values, `low:high` one of the user, in the unit on the screen and power in
+kW. The numbers have the colour of their curve: the first one on the left, the others on the right. Curves of the same unit that choose
+their scale the same way share it. Numbers that would take more than half of the width are drawn smaller. Older versions and Live Monitor
+read a comment.
+
 ### Shape of a dial or a bar (since 0.9.10)
 
 `#L3D ss` after a gauge, a bar or a shift widget: 01 blocks, 02 ribbon, 03 twin lines, 04 thin lines, 05 beads, 06 crescent, 07 slanted.

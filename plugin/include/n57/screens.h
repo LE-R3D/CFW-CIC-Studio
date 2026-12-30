@@ -39,6 +39,9 @@ typedef struct {
  char text[N57_TITLE];
  unsigned short label[5];              /* names of the user, in N57Screens.names; 0 = the usual one. Of a panel: its title and rows */
  unsigned char shape;                  /* drawing of the ring of a dial or of a bar, (#L3D); 0 = the usual one */
+ /* Of a chart (#L3C): the seconds it covers, the size of its numbers in hundredths (0 = none) and, per curve, its scale:
+  * 0 the usual one, 1 as the values go, 2 lo to hi. */
+ struct N57Axis {unsigned char active,size,mode[3];unsigned short seconds;float lo[3],hi[3];} axis;
  unsigned char zoom[3];                /* value, name and unit, in hundredths of their usual size; 0 = as usual */
 } N57Widget;
 typedef struct {

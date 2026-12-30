@@ -1,5 +1,17 @@
 # Validation status
 
+## CIC Studio S2 0.9.13 · 2026-12-30
+
+Host, build, browser and SH4 emulation (QEMU, simulated ECU). The owner drove with an earlier build and reported needles that were not
+fluid; **0.9.13 itself was not checked on a real CIC or in a vehicle.**
+
+| Check | Result |
+|---|---|
+| `tests/verify_s2.sh`, with `tests/chart-axis.txt` in every size | pass |
+| Needles (`tests/test_glide.c`): values each 100, 162 and 250 ms, regular or not | speed varies by 4 to 18 %, before 30 to 77 %; no overshoot |
+| New values (`tests/test_fresh.c`), ECU that answers in 60 ms | in the view 2 ms after the reply, before 36 ms on average and up to 82 |
+| SH4 app: charts with their scales, choice of screens, clean stop, no new system call | pass |
+
 ## CIC Studio S2 0.9.12 · 2026-12-29
 
 Host, build, browser and SH4 emulation (QEMU, simulated ECU). **Nothing here was checked on a real CIC or in a vehicle.**

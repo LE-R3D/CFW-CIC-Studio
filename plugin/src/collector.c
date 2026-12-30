@@ -63,9 +63,19 @@ static int identify(N57Session *s,const N57Profile *p,int automatic,N57Response 
 }
 /* Goes on where the queue was full. Every value, status and result is sent again and again. */
 static void publish(const N57Model *m,const char *status,
-                    const char *identity,unsigned *cursor)
+                    const char *identity,unsigned *cursor,uint32_t told[N57_BOOST])
 {
- unsigned burst;
+ unsigned burst,i;
+ /* What has just been read goes first, at once and all together: the needles move by it. */
+ for(i=0;i<N57_BOOST;i++){
+  const N57Sample *a=&m->sample[i],*t=&m->sample[N57_TORQUE];char b[N57_WIRE_MAX];int pair;
+  if(a->quality!=N57_VALID || a->stamp==told[i])continue;
+  pair=i==N57_RPM && t->quality==N57_VALID && t->stamp==a->stamp && t->source==a->source;
+  if(pair)snprintf(b,sizeof b,"N57/1 P %.9g %.9g %lu %u",a->value,t->value,(unsigned long)a->stamp,a->source);
+  else n57_wire_sample(b,sizeof b,i,a);
+  if(n57_link_send(N57_TO_VIEW,b))return;
+  told[i]=a->stamp;if(pair)told[N57_TORQUE]=t->stamp;
+ }
  for(burst=0;burst<8;burst++){
   char b[N57_WIRE_MAX];unsigned slot=*cursor;
   const N57Sample *rpm=&m->sample[N57_RPM],*torque=&m->sample[N57_TORQUE];
@@ -97,6 +107,7 @@ void n57_collect(void *unused)
  char packet[N57_WIRE_MAX],status[96],identity[96],shown[96]="";
  uint32_t now,last_log=0,last_id=0,due[N57_PROFILE_READS];
  /* Per job: times the ECU answered that it does not have it. Kept while the same ECU answers. */
+ uint32_t told[N57_BOOST]; /* stamp of what the view has */
  unsigned char refused[N57_PROFILE_READS],known[64];unsigned known_size=0;
  /* switched: read the other way (direct or F303) since the profile's own way failed. silent: blocks
     in a row without a usable answer, on an ECU that never gave one. */
@@ -109,6 +120,7 @@ void n57_collect(void *unused)
  (void)unused;
  n57_init(&m,0);m.available=0;memset(&log,0,sizeof log);memset(due,0,sizeof due);memset(refused,0,sizeof refused);
  memset(switched,0,sizeof switched);memset(fault,0,sizeof fault);memset(length,0,sizeof length);
+ memset(told,0,sizeof told);
  memset(&group,0,sizeof group);memset(&control,0,sizeof control);
  n57_session_init(&diag);
  strcpy(status,"Falta perfil ECU verificado");strcpy(identity,"Sin identificacion verificada");
@@ -292,7 +304,7 @@ void n57_collect(void *unused)
    }
   }
   if(strcmp(shown,status)){strcpy(shown,status);cfw_log("status: %s",status);}
-  now=cfw_time_ms();n57_tick(&m,now);publish(&m,status,identity,&cursor);
+  now=cfw_time_ms();n57_tick(&m,now);publish(&m,status,identity,&cursor,told);
   if(m.logging && (uint32_t)(now-last_log)>=1000u){
    if(n57_log_write(&log,&m,now)){m.logging=0;m.log_error=1;strcpy(status,"Registro detenido: almacenamiento no disponible");}
    last_log=now;

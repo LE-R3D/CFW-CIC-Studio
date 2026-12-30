@@ -37,7 +37,7 @@ for w in 800 1280;do
 done
 # Themes: every page by day and by night. nav also compares each partial switch with a full repaint, pixel by pixel.
 for w in 800 1280;do
- for k in theme-carbone theme-horizon theme-nuit s3-carbone-m s3-horizon-m s3-nuit-m msport-bleu msport-ambre names shapes shapes-bars shapes-studio shapes-bars-studio;do
+ for k in theme-carbone theme-horizon theme-nuit s3-carbone-m s3-horizon-m s3-nuit-m msport-bleu msport-ambre chart-axis names shapes shapes-bars shapes-studio shapes-bars-studio;do
   out/host/studio "$w" "tests/$k.txt" "$k" 60
   out/host/studio "$w" "tests/$k.txt" "$k" nav
  done
@@ -46,6 +46,11 @@ for w in 800 1280;do
  for l in 0 1;do S2_LANGUAGE=$l out/host/studio "$w" tests/theme-carbone.txt "lang$l-theme" 0;done
 done
 gcc -std=gnu99 -Wall -Wextra -Werror -Iinclude -DN57_PRODUCTION -isystem "$SDK/include" tests/test_retry.c src/collector.c src/link.c src/car.c src/transport.c src/profile.c src/core.c src/control.c src/place.c src/storage.c src/screens.c -lm -o out/host/test_retry
+# What the needles live from: new values reach the view at once and regularly, and the needle goes evenly between them.
+gcc -std=gnu99 -Wall -Wextra -Werror -Iinclude -DN57_PRODUCTION -isystem "$SDK/include" tests/test_fresh.c src/collector.c src/link.c src/car.c src/transport.c src/profile.c src/core.c src/control.c src/place.c src/storage.c src/screens.c -lm -o out/host/test_fresh
+out/host/test_fresh
+gcc -std=gnu99 -Os -Wall -Wextra -Werror -DLV_CONF_INCLUDE_SIMPLE -Iinclude -Isrc -isystem "$SDK/include" tests/test_glide.c src/core.c src/screens.c src/profile.c tests/fake_cfw.c "$SDK/lib/linux/libcicfw-lvgl8.so.1" -Wl,-rpath,"$SDK/lib/linux" -lm -lpthread -o out/host/test_glide
+out/host/test_glide
 out/host/test_retry
 # English and Spanish: every page of the panels is drawn and stays opaque.
 for l in 0 1;do for w in 800 1280;do
@@ -55,7 +60,7 @@ done;done
 echo '32 full and differential cockpit frames identical'
 # A host without the drawing calls of include/n57/host.h: the same pages, of widgets.
 gcc -std=gnu99 -Os -Wall -Wextra -Werror -DN57_PLAIN -DLV_CONF_INCLUDE_SIMPLE -Iinclude -isystem "$SDK/include" src/ui.c src/core.c src/screens.c src/profile.c tests/studio_test.c tests/fake_cfw.c "$SDK/lib/linux/libcicfw-lvgl8.so.1" -Wl,-rpath,"$SDK/lib/linux" -lm -lpthread -o out/host/studio_plain
-for w in 800 1280;do for k in msport-bleu msport-ambre s3-carbone-m theme-carbone theme-nuit s2-m studio shapes shapes-bars shapes-bars-studio;do out/host/studio_plain "$w" "tests/$k.txt" "plain-$k" 60;done;done
+for w in 800 1280;do for k in msport-bleu msport-ambre chart-axis s3-carbone-m theme-carbone theme-nuit s2-m studio shapes shapes-bars shapes-bars-studio;do out/host/studio_plain "$w" "tests/$k.txt" "plain-$k" 60;done;done
 # The driveline byte of the theme: both drives, the three engines, with and without the front axle values.
 for d in 10 12 14 15 16 18;do
  sed "2s/^\\(#L3T .\{12\}\\)01/\\1$d/" tests/theme-carbone.txt >"out/host/drive-$d.txt"
@@ -78,7 +83,7 @@ PYTHONPATH=tests python3 -m unittest test_host test_screens test_build test_web
 python3 tools/build.py --host-test
 if [[ "${1:-}" == "--sh4" ]]; then
   python3 tools/build.py
-  python3 tools/verify_package.py out/cic-studio-s2-0.9.12-cfw.zip
+  python3 tools/verify_package.py out/cic-studio-s2-0.9.13-cfw.zip
   # Outside of the calls that Live Monitor also makes, only memory may be a strong import.
   if command -v readelf >/dev/null;then
     readelf --dyn-syms -W out/release/plugins/cic-studio-s2/app.so | awk '$7=="UND" && $5=="GLOBAL"{print $8}' | sort >out/host/imports.txt

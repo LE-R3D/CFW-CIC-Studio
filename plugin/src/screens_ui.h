@@ -102,22 +102,25 @@ static void user_gauge(N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *
  l=caps(label(u->screen,name,x+10,y+size*3/5+font->line_height,size-20,&lv_font_montserrat_14,MUTED));
  lv_obj_set_style_text_align(l,LV_TEXT_ALIGN_CENTER,0);
 }
-static unsigned th_curve(unsigned i);
+static unsigned th_curve(unsigned i);static unsigned th_tone(unsigned rgb);
 static int th_dressed(void);
+#include "chart_axis.h"
 static void user_chart(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int width,int height)
 {
- static const unsigned colors[]={AMBER,0x6bbaff,0x6ed6b6};unsigned i;
+ static const unsigned colors[]={AMBER,0x6bbaff,0x6ed6b6};unsigned i,ink[3];ChartBox box;
  lv_obj_t *p=panel(u->screen,x,y,width,height),*c=lv_chart_create(p);
- lv_obj_set_pos(c,8,30);lv_obj_set_size(c,width-18,height-40);
+ if(w->axis.active){ax_box(w,width,height,th_dressed()?&th_font_18:&lv_font_montserrat_14,&box);lv_obj_set_pos(c,(lv_coord_t)box.left,(lv_coord_t)box.top);lv_obj_set_size(c,(lv_coord_t)(box.right-box.left),(lv_coord_t)(box.bottom-box.top));}
+ else{lv_obj_set_pos(c,8,30);lv_obj_set_size(c,width-18,height-40);}
  lv_obj_set_style_bg_color(c,lv_color_hex(PANEL),0);lv_obj_set_style_bg_opa(c,LV_OPA_COVER,LV_PART_MAIN);
  lv_obj_set_style_border_width(c,0,0);lv_obj_set_style_pad_all(c,0,0);
  lv_obj_set_style_line_width(c,1,LV_PART_MAIN);lv_obj_set_style_line_opa(c,LV_OPA_COVER,LV_PART_MAIN);
  lv_obj_set_style_line_color(c,lv_color_hex(LINE),LV_PART_MAIN);
  lv_obj_set_style_line_width(c,2,LV_PART_ITEMS);lv_obj_set_style_line_opa(c,LV_OPA_COVER,LV_PART_ITEMS);
  lv_obj_set_style_size(c,0,LV_PART_INDICATOR);
- s->every=width-18<=(int)N57_HISTORY?2u:1u; /* LVGL needs more pixels than points */
- lv_chart_set_point_count(c,(uint16_t)((N57_HISTORY+s->every-1u)/s->every));lv_chart_set_range(c,LV_CHART_AXIS_PRIMARY_Y,0,1000);
- lv_chart_set_div_line_count(c,5,6);
+ s->points=w->axis.active?w->axis.seconds+1u:N57_HISTORY;
+ s->every=(w->axis.active?box.right-box.left:width-18)<=(int)s->points?2u:1u; /* LVGL needs more pixels than points */
+ lv_chart_set_point_count(c,(uint16_t)((s->points+s->every-1u)/s->every));lv_chart_set_range(c,LV_CHART_AXIS_PRIMARY_Y,0,1000);
+ lv_chart_set_div_line_count(c,w->axis.active?(uint8_t)(box.rows+1):5,w->axis.active?0:6);
  for(i=0;i<w->count;i++){
   unsigned color=!i && w->colored?w->color:colors[i];
   if(w->label[i] || w->zoom[1]){char known[64];named(p,tx_name(w,i,display_text(n57_definition[w->signal[i]].name,language,known,sizeof known)),10+(int)i*(width-20)/w->count,8,(width-20)/w->count-4,&lv_font_montserrat_14,w->zoom[1],color);}
@@ -125,6 +128,10 @@ static void user_chart(N57Ui *u,const N57Widget *w,N57UserUi *s,int x,int y,int 
   s->series[i]=lv_chart_add_series(c,lv_color_hex(th_dressed()?th_curve(i):color),LV_CHART_AXIS_PRIMARY_Y);
  }
  s->chart=c;s->drawn=0;
+ if(w->axis.active){
+  for(i=0;i<w->count;i++){s->axis_of[i]=(unsigned char)ax_joins(w,i);ink[i]=th_dressed()?th_curve(i):!i && w->colored?w->color:colors[i];}
+  ax_labels(p,w,s,&box,ink,th_dressed()?th_tone(MUTED):MUTED);
+ }
 }
 static void user_shift(lv_obj_t *p,N57UserUi *s,int x,int y,int w,int h)
 {
@@ -213,11 +220,24 @@ static void user_trace(N57Ui *u,const N57Model *m,uint32_t now)
  u->trace_head=(u->trace_head+1u)%N57_HISTORY;if(u->trace_count<N57_HISTORY)u->trace_count++;
  u->trace_stamp=now;u->traced++;
 }
-static void user_series(const N57Ui *u,const N57Widget *w,N57UserUi *s)
+static void user_series(const N57Ui *u,const N57Model *m,const N57Widget *w,N57UserUi *s)
 {
  unsigned k,j;
  if(s->drawn==u->traced)return;
  s->drawn=u->traced;
+ if(w->axis.active){
+  ax_scale(u,m,w,s);
+  for(k=0;k<w->count;k++){
+   unsigned id=w->signal[k],of=s->axis_of[k],n=(s->points+s->every-1u)/s->every;lv_coord_t *points=lv_chart_get_y_array(s->chart,s->series[k]);
+   float per=(float)shown(m,id,1),lo=s->lo[of],all=s->hi[of]-lo;
+   for(j=0;j<n;j++){
+    float v=ax_value(u,id,(n-1u-j)*s->every),at;
+    if(v==N57_NO_VALUE){points[j]=LV_CHART_POINT_NONE;continue;}
+    at=(v*per-lo)/all;points[j]=(lv_coord_t)(at<0?0:at>1?1000:(int)(at*1000.0f+0.5f)); /* beyond the scale of the user: along its edge */
+   }
+  }
+  lv_chart_refresh(s->chart);return;
+ }
  for(k=0;k<w->count;k++){
   const N57Definition *d=&n57_definition[w->signal[k]];lv_coord_t *points=lv_chart_get_y_array(s->chart,s->series[k]);
   for(j=0;j<N57_HISTORY;j+=s->every){
@@ -236,7 +256,7 @@ static void user_update(N57Ui *u,const N57Model *m,uint32_t now)
    s2_render_block(u,m,w->panel,now);u->panel_time=now;
   }
   if(w->kind==N57_W_TEXT)continue;
-  if(w->kind==N57_W_CHART){user_series(u,w,s);continue;}
+  if(w->kind==N57_W_CHART){user_series(u,m,w,s);continue;}
   valid=n57_valid(m,id,now);v=valid?(float)n57_display_value(m,id):s->min;
   part=(v-s->min)/(s->max-s->min);part=part<0?0:part>1?1:part;
   if(s->value){
@@ -264,14 +284,10 @@ static void user_update(N57Ui *u,const N57Model *m,uint32_t now)
    }
    s->lit=lit;
   }
-  if(w->style.active && s->gauge && !s->needle){st_move(u,s,&st_dials[styled++],valid,part);continue;}
+  if(w->style.active && s->gauge && !s->needle){st_move(s,&st_dials[styled],valid,glide(&s->glide,part,m->sample[id].stamp,now,!valid || st_dials[styled].angle<0 || !u->ease));styled++;continue;}
   if(s->gauge){
-   float target=(s->min+part*(s->max-s->min))*s->scale;int value,cached;
-   if(s->cached==-1 || s->cached==-2 || !valid || !u->ease)s->needle_at=target;
-   else {
-    float step=(target-s->needle_at)*0.45f;
-    s->needle_at=step<0.5f && step>-0.5f?target:s->needle_at+step;
-   }
+   int value,cached;
+   s->needle_at=(s->min+glide(&s->glide,part,m->sample[id].stamp,now,s->cached==-1 || s->cached==-2 || !valid || !u->ease)*(s->max-s->min))*s->scale;
    value=(int)(s->needle_at<0?s->needle_at-0.5f:s->needle_at+0.5f);cached=valid?value-(int)(s->min*s->scale):-2;
    if(cached==-1)cached=0;
    if(s->cached==cached)continue;

@@ -108,6 +108,35 @@ static int s3_name(N57Screens *a,N57Widget *w,char *row,int where)
  *to=keep_name(a,s);return *to?0:N57_SCREENS_MANY;
 }
 /* #L3S, after an element: size of its value, name and unit in hundredths, 0 = as usual. */
+/* #L3C, after a chart: seconds, size of the numbers, and the scale of each curve: "-", "a" or low:high, power in kW. */
+static int s3_axis(N57Widget *w,char *s)
+{
+ double v;unsigned i;char *next;
+ if(!w || w->kind!=N57_W_CHART || w->axis.active)return N57_SCREENS_ORDER;
+ for(i=0,s+=5;i<2u+w->count;i++,s=next){
+  char *colon;
+  if(!s || !*s)return N57_SCREENS_EMPTY;
+  next=strchr(s,' ');if(next)*next++=0;
+  if(i<2){
+   if(strchr(s,'.') || number(s,&v))return N57_SCREENS_NUMBER;
+   if(i?(v!=0 && (v<40 || v>250)):(v<30 || v>300))return N57_SCREENS_RANGE;
+   if(i)w->axis.size=(unsigned char)v;else w->axis.seconds=(unsigned short)v;
+   continue;
+  }
+  if(!strcmp(s,"-"))continue;
+  if(!strcmp(s,"a")){w->axis.mode[i-2]=1;continue;}
+  if((colon=strchr(s,':'))==NULL)return N57_SCREENS_NUMBER;
+  *colon++=0;
+  if(number(s,&v) || v<-100000 || v>100000)return N57_SCREENS_NUMBER;
+  w->axis.lo[i-2]=(float)v;
+  if(number(colon,&v) || v<-100000 || v>100000)return N57_SCREENS_NUMBER;
+  w->axis.hi[i-2]=(float)v;
+  if(w->axis.lo[i-2]>=w->axis.hi[i-2])return N57_SCREENS_RANGE;
+  w->axis.mode[i-2]=2;
+ }
+ if(s)return N57_SCREENS_MANY;
+ w->axis.active=1;return 0;
+}
 static int s3_sizes(N57Widget *w,const char *s)
 {
  unsigned i,v;

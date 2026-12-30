@@ -66,6 +66,7 @@ bar ash 6 0 3 2 min=0 max=40 color=dec28f
 number egt_dpf 2 2 2 1 color=f5f2ec
 #L3E 00010000020065020000000000000000000000000000000000000000000000
 chart soot,ash,egt_dpf 4 2 8 4 color=ff843e
+#L3C 120 100 a a a
 text "CIC Sport" 0 0 4 1 color=e6e6e7
 #L2I 005ce6e6e71f86d85cb8f5c5e6ff
 page "Turbo"
@@ -84,6 +85,7 @@ number maf 9 0 2 2 color=ff7b32
 #L3E 000100000200650200100000000000000000000000006cd1b2000000000000
 #L3S 3c7800
 chart map,boost_target,maf 4 2 8 4 color=ff843e
+#L3C 120 100 a a a
 page "Injecteurs"
 number injection 0 0 3 2 color=ff7b32
 #L3E 0000000002006502001000000000000000000000000059b2ee000000000000
@@ -95,6 +97,7 @@ number rail_target 7 0 4 2 color=f5f2ec
 #L3E 000000000200650200100000000000000000000000008df0c4000000000000
 #L3S 4b7800
 chart injection,rail,rail_target 0 2 12 2 color=ff843e
+#L3C 120 100 a a a
 bar corr1 0 4 2 2 min=-3 max=3 color=dec28f
 bar corr2 2 4 2 2 min=-3 max=3 color=dec28f
 bar corr3 4 4 2 2 min=-3 max=3 color=dec28f

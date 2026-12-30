@@ -1,7 +1,7 @@
 {
-  "sources": "36f8a08b1da235ca6c0f3f3e8ee110c3b16a08202b584f14f3ace094343d0f17",
+  "sources": "421a93a8ce97f64a61dc718289f17de9578cbcd562a1cdaffd329c06baee826d",
   "files": {
     "live.mjs": "ef59344c64968ff9e175f68539fb9db825a41041904794808ff5f77b18b11e70",
-    "live.wasm": "4c12031bd59dc91a27ef33aa8273f31db3dfdd259467559ae67827a5b0b037f4"
+    "live.wasm": "82b925ba5f130ced97a61a7a1beb9ade60f108044b591608eecc3783414f055f"
   }
 }
