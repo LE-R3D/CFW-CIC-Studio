@@ -66,7 +66,8 @@ L'historique complet des versions est dans [`plugin/docs/CHANGELOG.md`](plugin/d
 - Un contrôle avec la **[clé de vérification](docs/fr/cle-verification.md)**, avant toute installation.
 - Un **CIC HIGH** avec `REMOTE_HMI` actif.
 - La version de `HmiMain`, le programme d'affichage du CIC, **vérifiée par vous-même** : la clé ne la lit pas. [Pourquoi](docs/fr/cle-verification.md#ce-que-vous-devez-vérifier-vous-même)
-- **[CFW](https://github.com/josemalm32/cic-plugin-framework) 0.12.0** de josemalm32, à installer d'abord. Il n'est pas fourni ici.
+- **[CFW](https://github.com/josemalm32/cic-plugin-framework) 0.12.0** de josemalm32, à installer d'abord. Il n'est pas fourni ici : [`CFW-0.12.0-usb.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.0/CFW-0.12.0-usb.zip).
+- Pour le retirer un jour : [`CFW-Uninstaller-0.12.4.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.4/CFW-Uninstaller-0.12.4.zip), du même auteur.
 - Une clé USB en FAT32.
 
 Le module **lit** les calculateurs. Il n'écrit, ne code et n'efface rien dans la voiture.
@@ -75,7 +76,7 @@ Le module **lit** les calculateurs. Il n'écrit, ne code et n'efface rien dans l
 
 1. **Vérifiez d'abord votre voiture** avec `CFW-CIC-USB-CHECK-<version>.zip`, sur une clé USB vide. Elle n'installe rien et écrit un rapport : continuez
    s'il répond « compatible ». [Clé de vérification](docs/fr/cle-verification.md)
-2. Activez `REMOTE_HMI`, installez CFW, puis `CIC-Studio-<version>.zip` depuis une clé USB. [Étapes détaillées](docs/fr/installation.md)
+2. Activez `REMOTE_HMI`, installez [CFW](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.0/CFW-0.12.0-usb.zip), puis `CIC-Studio-<version>.zip` depuis une clé USB. [Étapes détaillées](docs/fr/installation.md)
 3. Dessinez vos pages dans `CIC-Studio-<version>.html`, puis **Exporter USB**. [Guide de l'éditeur](docs/fr/editeur.md)
 4. Dans la voiture : **Vehicle Information > CIC Studio > Réglages > Importer les écrans depuis l'USB**.
 

@@ -60,8 +60,7 @@ You need all three:
 1. a **CIC HIGH**. On an original car this is "Navigation Professional", option **609** in a VIN decoder. Option 609 also exists with the
    NBT, which is not compatible, so check the production date too;
 2. **`REMOTE_HMI` enabled** (see [installation](installation.md));
-3. **CFW 0.12.0**. Also check the version of `HmiMain`, the display program of the CIC, yourself: from B0909 to B1008 (2009-2010), take CFW 0.12.3 or
-   newer.
+3. **[CFW 0.12.0](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.0/CFW-0.12.0-usb.zip)**. Also check the version of `HmiMain`, the display program of the CIC, yourself: from B0909 to B1008 (2009-2010), take CFW 0.12.3 or newer ([`CFW-0.12.4-usb.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.4/CFW-0.12.4-usb.zip)).
 
 Periods in which BMW fitted the CIC, according to [BimmerTech](https://www.bimmer-tech.net/blog/item/54-bmw-cic-nbt-nbtevo). These dates are
 approximate and vary by country:

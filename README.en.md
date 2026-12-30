@@ -53,7 +53,8 @@ The emblems shown are original drawings made for this project.
 
 - A **CIC HIGH** with `REMOTE_HMI` enabled.
 - The version of `HmiMain`, the display program of the CIC, **checked by yourself**: the stick does not read it. [Why](docs/en/check-stick.md#what-you-have-to-check-yourself)
-- **[CFW](https://github.com/josemalm32/cic-plugin-framework) 0.12.0** by josemalm32, installed first. It is not supplied here.
+- **[CFW](https://github.com/josemalm32/cic-plugin-framework) 0.12.0** by josemalm32, installed first. It is not supplied here: [`CFW-0.12.0-usb.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.0/CFW-0.12.0-usb.zip).
+- To remove it some day: [`CFW-Uninstaller-0.12.4.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.4/CFW-Uninstaller-0.12.4.zip), by the same author.
 - A check with the **[check stick](docs/en/check-stick.md)**, before installing anything.
 - A FAT32 USB stick.
 
@@ -63,7 +64,7 @@ The app only **reads** the ECUs. It writes, codes and clears nothing in the car.
 
 1. **Check your car first** with `CFW-CIC-USB-CHECK-<version>.zip`, on an empty USB stick. It installs nothing and writes a report: go on if it says
    "compatible". [Check stick](docs/en/check-stick.md)
-2. Enable `REMOTE_HMI`, install CFW, then `CIC-Studio-<version>.zip` from a USB stick. [Detailed steps](docs/en/installation.md)
+2. Enable `REMOTE_HMI`, install [CFW](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.0/CFW-0.12.0-usb.zip), then `CIC-Studio-<version>.zip` from a USB stick. [Detailed steps](docs/en/installation.md)
 3. Design your pages in `CIC-Studio-<version>.html`, then **Exporter USB**. [Editor guide](docs/en/editor.md)
 4. In the car: **Vehicle Information > CIC Studio > Settings > Import screens from USB**.
 

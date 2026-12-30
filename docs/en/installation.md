@@ -16,7 +16,7 @@ needs no installation: it is a web page.
 | `CFW-CIC-USB-CHECK-<version>.zip` | [Releases](https://github.com/LE-R3D/CFW-CIC-Studio/releases) page of this repository |
 | `REMOTE_HMI` enabled | Coded once, see step 3 |
 | Two **FAT32** USB sticks | One for the check, one for the installation. Or a single one, emptied in between |
-| `CFW-0.12.0-usb.zip` | [CFW by josemalm32](https://github.com/josemalm32/cic-plugin-framework) |
+| [`CFW-0.12.0-usb.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.0/CFW-0.12.0-usb.zip) | [CFW by josemalm32](https://github.com/josemalm32/cic-plugin-framework) |
 | `CIC-Studio-<version>.zip` | [Releases](https://github.com/LE-R3D/CFW-CIC-Studio/releases) page of this repository |
 | `CIC-Studio-<version>.html` | Same place. This is the editor, for your computer |
 
@@ -49,7 +49,7 @@ car, get help. CIC Studio does not do this coding itself.
 
 Skip to step 5 if the car already has **Settings > CFW**.
 
-1. Extract the **whole** content of `CFW-0.12.0-usb.zip` to the root of the stick. You should see `copie_scr.sh`, `CFW/` and `plugins/`.
+1. Extract the **whole** content of [`CFW-0.12.0-usb.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.0/CFW-0.12.0-usb.zip) to the root of the stick. You should see `copie_scr.sh`, `CFW/` and `plugins/`.
 2. With the ignition on, wait until the CIC has fully started, then insert the stick.
 3. A progress screen appears. Let it finish: the CIC restarts by itself if something changed.
 4. After the restart, check that **Settings > CFW** is there.
@@ -111,7 +111,7 @@ your project on the computer.
 **Uninstalling**
 
 - **CIC Studio**: steps 1 and 2 above.
-- **CFW**: use `CFW-Uninstaller-<version>.zip`, supplied by josemalm32. It restarts the CIC. As supplied, it also deletes the apps with their screens and
+- **CFW**: use [`CFW-Uninstaller-0.12.4.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.4/CFW-Uninstaller-0.12.4.zip), supplied by josemalm32. It restarts the CIC. As supplied, it also deletes the apps with their screens and
   settings; its documentation tells how to keep them.
 
 CIC Studio is installed next to BMW CIC Live Monitor and Android Auto (AAPlugin), and does not replace them. Prepare Android Auto and CFW on

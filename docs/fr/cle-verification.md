@@ -56,7 +56,7 @@ La clé ne contrôle **pas** ces trois points, et le rapport le rappelle :
 
 - **`REMOTE_HMI`** : vérifiez-le avec un logiciel de codage ([installation](installation.md)) ;
 - **`HmiMain`**, le programme d'affichage du CIC : c'est à vous de vérifier sa version. Sur un CIC de 2009-2010 (versions B0909 à B1008), prenez
-  CFW 0.12.3 ou plus récent, sinon les applications peuvent manquer dans les menus ;
+  CFW 0.12.3 ou plus récent ([`CFW-0.12.4-usb.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.4/CFW-0.12.4-usb.zip)), sinon les applications peuvent manquer dans les menus ;
 - **le moteur**, donc la liste des mesures disponibles. Voyez les [véhicules](vehicules.md).
 
 ## Pourquoi elle est sans danger pour vos réglages

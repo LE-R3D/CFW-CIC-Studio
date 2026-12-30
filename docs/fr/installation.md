@@ -16,7 +16,7 @@ L'installation se fait en quatre temps : **vérifier la voiture avec la [clé de
 | `CFW-CIC-USB-CHECK-<version>.zip` | Page [Releases](https://github.com/LE-R3D/CFW-CIC-Studio/releases) de ce dépôt |
 | `REMOTE_HMI` actif | À coder une fois, voir l'étape 3 |
 | Deux clés USB en **FAT32** | Une pour la vérification, une pour l'installation. Ou une seule, vidée entre les deux |
-| `CFW-0.12.0-usb.zip` | [CFW de josemalm32](https://github.com/josemalm32/cic-plugin-framework) |
+| [`CFW-0.12.0-usb.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.0/CFW-0.12.0-usb.zip) | [CFW de josemalm32](https://github.com/josemalm32/cic-plugin-framework) |
 | `CIC-Studio-<version>.zip` | Page [Releases](https://github.com/LE-R3D/CFW-CIC-Studio/releases) de ce dépôt |
 | `CIC-Studio-<version>.html` | Même endroit. C'est l'éditeur, pour l'ordinateur |
 
@@ -49,7 +49,7 @@ n'avez jamais codé de voiture, faites-vous aider. CIC Studio ne fait pas ce cod
 
 Passez à l'étape 5 si **Settings > CFW** existe déjà dans la voiture.
 
-1. Extrayez **tout** le contenu de `CFW-0.12.0-usb.zip` à la racine de la clé. Vous devez voir `copie_scr.sh`, `CFW/` et `plugins/`.
+1. Extrayez **tout** le contenu de [`CFW-0.12.0-usb.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.0/CFW-0.12.0-usb.zip) à la racine de la clé. Vous devez voir `copie_scr.sh`, `CFW/` et `plugins/`.
 2. Contact mis, attendez que le CIC soit complètement démarré, puis insérez la clé.
 3. Un écran d'avancement s'affiche. Laissez faire : le CIC redémarre seul s'il a changé quelque chose.
 4. Après le redémarrage, vérifiez que **Settings > CFW** est présent.
@@ -111,7 +111,7 @@ votre projet sur l'ordinateur.
 **Désinstaller**
 
 - **CIC Studio** : les étapes 1 et 2 ci-dessus.
-- **CFW** : utilisez `CFW-Uninstaller-<version>.zip`, fourni par josemalm32. Il redémarre le CIC. Tel qu'il est fourni, il efface aussi les applications avec leurs
+- **CFW** : utilisez [`CFW-Uninstaller-0.12.4.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.4/CFW-Uninstaller-0.12.4.zip), fourni par josemalm32. Il redémarre le CIC. Tel qu'il est fourni, il efface aussi les applications avec leurs
   écrans et leurs réglages ; sa documentation explique comment les garder.
 
 CIC Studio s'installe à côté de BMW CIC Live Monitor et d'Android Auto (AAPlugin), et ne les remplace pas. Préparez Android Auto et CFW sur
