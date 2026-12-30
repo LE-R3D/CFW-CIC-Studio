@@ -15,8 +15,8 @@ official release of that project. PolyForm Noncommercial license, see `LICENSE.m
 Design the pages in the CIC Studio editor (`studio/` at the root of this repository). The editor of Live Monitor opens these files but
 drops their styles, logos and panels when it saves.
 
-Tests: `bash tests/verify_s2.sh --sh4` with `CFW_SDK` set. They use simulated data. Up to 0.9.17 the app was
-driven in one car, a 2012 535d xDrive (F11, N57, CIC HIGH); 0.9.18 has not been confirmed there. See `docs/validation.md`.
+Tests: `bash tests/verify_s2.sh --sh4` with `CFW_SDK` set. They use simulated data. Up to 0.9.18 the app was
+driven in one car, a 2012 535d xDrive (F11, N57, CIC HIGH). See `docs/validation.md`.
 Oil level and tyre pressure are not supported.
 
 Up to 0.9.1-s2 the app used the id `n57-monitor` and took the place of the official one. See `docs/CHANGELOG.md` to change over.

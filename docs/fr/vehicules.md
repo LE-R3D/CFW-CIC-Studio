@@ -28,15 +28,14 @@
 | Corrections des cylindres 1 à 4 | Valeurs en direct |
 | Import d'écrans faits dans l'éditeur | Fonctionne |
 
-La voiture a roulé avec plusieurs versions, jusqu'à la 0.9.15. La barre de régime qui prévient avant la zone rouge, l'état du DSC et le retour rapide depuis le
-multimédia et la navigation y sont confirmés.
+La voiture a roulé avec plusieurs versions, jusqu'à la 0.9.18. La barre de régime qui prévient avant la zone rouge, l'état du DSC et le retour rapide depuis le
+multimédia et la navigation y sont confirmés, ainsi que le choix de la langue (0.9.18).
 
 ### Ce qui reste à confirmer dans cette voiture
 
 - **Version 0.9.15** : le retour plus rapide depuis Android Auto.
 - **Version 0.9.16** : la taille des courbes.
 - **Version 0.9.17** : les valeurs présentes dès la première image au retour.
-- **Version 0.9.18** : le choix de la langue.
 - **Corrections des cylindres 5 et 6**, ajoutées en 0.9.7.
 
 ### Ce qui n'est pas disponible sur cette voiture

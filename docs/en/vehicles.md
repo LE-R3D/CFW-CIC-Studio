@@ -28,15 +28,14 @@
 | Cylinder corrections 1 to 4 | Live values |
 | Importing screens made in the editor | Works |
 
-The car has been driven with several versions, up to 0.9.15. The rev bar that warns before the red zone, the DSC state and the quick return from the
-multimedia and navigation screens are confirmed there.
+The car has been driven with several versions, up to 0.9.18. The rev bar that warns before the red zone, the DSC state and the quick return from the
+multimedia and navigation screens are confirmed there, and so is the choice of the language (0.9.18).
 
 ### Still to be confirmed in this car
 
 - **Version 0.9.15**: the faster return from Android Auto.
 - **Version 0.9.16**: the size of the curves.
 - **Version 0.9.17**: the values in the first picture on coming back.
-- **Version 0.9.18**: the choice of the language.
 - **Cylinder corrections 5 and 6**, added in 0.9.7.
 
 ### Not available in this car
