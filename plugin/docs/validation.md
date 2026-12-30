@@ -50,7 +50,10 @@ The S1 styles cost more a second than in 0.9.10, because twice as many pictures 
 
 ## CIC Studio S2 0.9.20 · 2026-12-30
 
-Not tried in a car. Host and SH4 build, with a simulated CFW and ECU:
+In the development car (535d F11), the owner saw the three screens, Default, Screen 1 and Screen 2, displayed correctly (31 December 2026). No log of
+that try was read, and nothing else of 0.9.20 was reported.
+
+Before that, host and SH4 build, with a simulated CFW and ECU:
 
 | Check | Result |
 |---|---|

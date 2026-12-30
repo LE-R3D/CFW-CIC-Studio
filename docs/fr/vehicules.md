@@ -27,9 +27,10 @@
 | Air et injection : pression et consigne d'admission, débit d'air, pression de rail et consigne, quantité injectée | Valeurs en direct |
 | Corrections des cylindres 1 à 4 | Valeurs en direct |
 | Import d'écrans faits dans l'éditeur | Fonctionne |
+| Les trois écrans Par défaut, Écran 1 et Écran 2 (0.9.20) | S'affichent bien |
 | [CFW-CIC-USB-CHECK](cle-verification.md) 1.2 | Répond « compatible », puis redémarre le CIC |
 
-La voiture a roulé avec plusieurs versions, jusqu'à la 0.9.18. La barre de régime qui prévient avant la zone rouge, l'état du DSC et le retour rapide depuis le
+La voiture a roulé avec plusieurs versions, jusqu'à la 0.9.18, et la 0.9.20 y est installée. La barre de régime qui prévient avant la zone rouge, l'état du DSC et le retour rapide depuis le
 multimédia et la navigation y sont confirmés, ainsi que le choix de la langue (0.9.18).
 
 ### Ce qui reste à confirmer dans cette voiture
