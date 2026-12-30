@@ -23,6 +23,7 @@ voiture avec les valeurs du moteur en direct.
 | [Véhicules testés et compatibles](docs/fr/vehicules.md) | La voiture d'essai, et comment vérifier la vôtre |
 | [Installation](docs/fr/installation.md) | Toutes les étapes, les réglages et les problèmes courants |
 | [Guide de l'éditeur HTML](docs/fr/editeur.md) | Chaque fonction, avec des captures |
+| [Dans la voiture](docs/fr/dans-la-voiture.md) | Les commandes, les listes, les chronos en direct et tous les réglages |
 | [Comment le projet fonctionne](docs/fr/fonctionnement.md) | Les briques, le trajet des données, la sécurité |
 | [Charge sur le CIC et optimisations](docs/fr/charge.md) | L'étude de la version 0.9.14, et comment ménager le CIC |
 | [Avertissement](docs/fr/avertissement.md) | Vos responsabilités et les limites de celles des auteurs |

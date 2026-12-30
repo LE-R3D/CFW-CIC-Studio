@@ -44,6 +44,11 @@ Below the preview there are three renderings:
 - **Sans thème** (no theme): CIC Studio with a style per element;
 - **Avec thème** (with theme): the full rendering, the one you normally use.
 
+Shortcuts: **Ctrl + Z** undoes, **Ctrl + Y** redoes. The search box above the measures finds one by its name (in French).
+
+**Aide** (help) contains a reminder of how to use the editor, the licences and the **Version hors ligne** button (offline version), which saves the
+editor as a single file to keep or pass on.
+
 The project is saved automatically in the browser. Clearing the browser data deletes it, so keep a copy with **Exporter USB**.
 
 ## Choose your engine
@@ -68,10 +73,12 @@ the right, **Avant** (before) and **Après** (after) change their order, **Dupli
 | Complete projects | M Sport bleu (blue), M Sport ambre (amber), Carbone, Horizon, Nuit: six ready-made pages |
 | Duo Sport | One page with two large gauges, power and torque |
 | BMW 535d xDrive | Sport, FAP (particulate filter), Turbo, Injecteurs (injectors) |
-| Adaptés au profil | Pages made for the engine you chose |
-| Live Monitor | The standard pages of the original project |
+| Adaptés au profil | Pages made for the engine you chose: Sport, Quotidien (daily), Valeurs (values), FAP, Turbo, Courbes (charts), Injecteurs |
+| Live Monitor | The built-in pages of the original project: Conduite (driving), Moteur (engine), FAP, Courbes |
+| Page vide | Empty page, to start from scratch |
 
-A complete project replaces yours; the other templates are added after the current page. Undo takes you back.
+**M Sport bleu, d'origine dans le CIC** (as supplied in the CIC) and **Rétablir les 4 pages 535d** (restore the four 535d pages) bring back starting
+pages. A complete project replaces yours; the other templates are added after the current page. Undo takes you back.
 
 ## Elements and measures
 
@@ -97,15 +104,22 @@ Each measure can be shown in several ways:
 | **Régime** (rev bar) | Engine speed bar that flashes near the red zone |
 | **Texte** (text) | A free title |
 
-Drag an element to place it, and pull its corners to resize it. **Position et dimensions** gives exact numbers.
+A page accepts **one chart** and **one rev bar** only, and at most two gauges. Elements cannot overlap.
+
+Drag an element to place it, and pull its corners to resize it. **Position et dimensions** gives exact numbers, on a grid of 12 columns and 6 rows. **Dupliquer** (duplicate) and **Supprimer** (delete) are at the
+bottom.
 
 In **Propriétés** (properties):
 
 - **Nom affiché** (displayed name): your own name in English, French, German, Russian, Arabic, Chinese, Japanese… Leave it empty for the usual
-  name, which the car translates. **Utiliser ce nom partout** applies it to every page.
+  name, which the car translates. **Utiliser ce nom partout** applies it to every page and every list.
+- **Nom en décélération** (name when slowing down): for power and torque, the name shown when you lift off.
+- **Affichage** (display): turns the element into a gauge, value, bar or chart without creating it again.
 - **Échelle personnalisée** (custom scale): minimum and maximum.
 - **Zones de couleur** (colour zones): start of the high zone and of the red zone. For engine speed this is where the bar flashes.
-- **Courbe** (chart): 30 seconds to 5 minutes, size of the numbers, and a scale for each measure (automatic, full or your own).
+- **Courbe** (chart): up to three measures (**Série 1, 2, 3**), each with its own name; **Graduations et échelles réglables** (adjustable scales); 30
+  seconds, 1, 2, 3 or 5 minutes; numbers shown or not, and their size; one scale per measure: **Automatique** (follows the values), **Complète**
+  (full) or **Personnalisée** (custom).
 
 ## Design: style one element
 
@@ -115,7 +129,7 @@ In **Propriétés** (properties):
 
 | Tab | Settings |
 |---|---|
-| **Couleurs** (colours) | Start, middle and end of the scale, marks, value, name |
+| **Couleurs** (colours) | Start, middle and end of the scale, highlights and marks, value, name and unit |
 | **Cadran** (gauge) or **Barre** (bar) | Eight shapes: Style habituel (usual), Blocs (blocks), Ruban (ribbon), Double filet (twin lines), Traits fins (thin lines), Perles (beads), Croissant (crescent), Inclinés (slanted); width, bezel, glow, numbers |
 | **Aiguille** (needle) | Wide point with shadow, or thin line |
 | **Texte** (text) | Name, and the size of the value, name and unit, each from 40 to 250 % |
@@ -125,7 +139,26 @@ The **Niveau simulé** slider (simulated level) moves the value up and down so y
 
 **Appliquer à** (apply to) sets the scope: this element, the same type on the page, or the same type in the whole project.
 
-Ready-made palettes: Braise (ember), Glacier, Rubis (ruby), Émeraude (emerald), Violet, Platine (platinum), Motorsport.
+Ready-made palettes: Braise (ember), Glacier, Rubis (ruby), Émeraude (emerald), Violet, Platine (platinum), Motorsport. **Comme le thème** (same as
+theme) undoes a single setting; **Modifier le thème** opens the shared settings.
+
+### Design without a theme
+
+With the **Sans thème** rendering, Design offers other, more detailed settings. They are kept apart from those of the theme.
+
+| Tab | Settings |
+|---|---|
+| **Styles** (at the top) | Sport CIC, Sport Plus, Classique (classic), Alpin (alpine), Piste (track), Épure (minimal) |
+| **Cadran** (gauge) | Eight shapes: Segments biseautés (bevelled segments), Ruban (ribbon), Traits classiques (classic lines), Barrettes (short bars), Double arc, Perles (beads), Croissant (crescent), Inclinés (slanted); opening from 180 to 270°; thickness; 3 to 8 divisions and 2 to 5 subdivisions; open, solid or metallic base; rim; fixed or progressive lighting |
+| **Couleurs** (colours) | Single colour, gradient or three zones, with a midpoint; colour of the marks, value, label and background |
+| **Aiguille** (needle) | Outer tip, tapered, straight or short marker; colour, width, reach |
+| **Texte** (text) | Montserrat, narrow (Étroit) or segmented (Segments) numerals; sizes; scale numbers hidden, compact or large; centre with the unit, the value or both; label hidden, standard or in capitals |
+| **Cadre** (frame) | None, square, rounded, top stripe or left stripe |
+
+- **Mémoriser** (remember) keeps this style in the browser, one per type of element. **Rappeler** (recall) applies it again, even in another project.
+- **Style d'origine** (original style) removes all these settings.
+
+With the **0.9.1** rendering, Design only offers the colour (eight ready-made or your own) and the scale: that is all Live Monitor can show.
 
 ## Thème: style every page
 
@@ -135,16 +168,30 @@ A theme changes the whole project at once. There are three bases: **Carbone** (o
 
 | Tab | Settings |
 |---|---|
-| **Couleurs** (colours) | Shared palette and colours |
-| **Fond** (background) | Smooth gradient or woven carbon, in your colours |
+| **Couleurs** (colours) | Seven palettes, or your own colours: scale, titles and active tab, highlights and marks |
+| **Fond** (background) | Anthracite, Bleu nuit (midnight blue), Noir (black), Brun (brown), Vert sombre (dark green), Bordeaux, or two colours of your own; smooth gradient or woven carbon |
 | **Cadrans** (gauges) | Bezel, ring width, glow, needle |
-| **Nuit** (night) | Night mode, which you then switch on in the car |
+| **Nuit** (night) | The night mode theme: **Ambre automatique** (automatic amber), or **Personnalisé** (custom) with its own tint, ring and glow. You then switch it on in the car |
 | **Motricité** (drivetrain) | The drawing of the xDrive panel |
-| **Récupération** (recovery) | When slowing down, show "Frein moteur" (engine braking) or "Récupération" in another colour instead of a negative number |
-| **Partage** (sharing) | Send the theme alone, as a file or a code to paste |
+| **Récupération** (recovery) | How power and torque are shown when slowing down, see below |
+| **Partage** (sharing) | **Télécharger** (download) the theme alone, **Ouvrir un fichier** (open a file) you received, or paste a code and **Utiliser le code** (use the code) |
 
 An element styled in **Design** keeps its own colours when the theme changes. **Tout remettre comme le thème** (reset all to the theme) clears
 them.
+
+The list at the top left chooses the page shown, and the **Nuit** button next to it shows the night preview.
+
+**Récupération** offers four ways to show a negative value when you lift off:
+
+| Choice | Effect |
+|---|---|
+| **Zone** | A recovery zone fills up before zero |
+| **Cadran entier** (whole gauge) | The arc starts again from zero in another colour |
+| **Signe moins** (minus sign) | The value turns negative, the needle stays at zero |
+| **Zéro** | Nothing goes below zero |
+
+With the first two, the name becomes "Engine braking" for torque and "Recovery" for power. The colour can be blue, green, that of the theme or white.
+**Décélération simulée** (simulated deceleration) lets you see the result.
 
 The gauge at the bottom estimates how much work the CIC has to do. If it is high the page may be less smooth: use fewer large gauges.
 
@@ -152,8 +199,8 @@ The gauge at the bottom estimates how much work the CIC has to do. If it is high
 
 ![Settings of the xDrive drawing](../images/studio-motricite.png)
 
-Choose the drivetrain (**xDrive**, **sDrive** or **Sans dessin**, no drawing), the engine shown (**L4**, **L6** or **V8**), the tint of the metal,
-and whether **Consigne AV** is shown. That value is the torque requested for the front axle, not a measured torque.
+Choose the drivetrain (**xDrive**, **sDrive** or **Sans dessin**, no drawing), the engine shown (**L4**, **L6** or **V8**), the tint of the metal
+(seven ready-made or your own), and whether **Consigne AV** is shown. That value is the torque requested for the front axle, not a measured torque.
 
 ![An xDrive panel in the editor](../images/studio-xdrive.png)
 
@@ -167,8 +214,12 @@ The supplied emblems are **original drawings made for this project**. They show 
 
 1. Click **Logo**, then **Importer une image** (import an image). A simple, high-contrast image gives the best result.
 2. Choose **Retirer le blanc** (remove white) for a transparent background, or **Monochrome** for a single colour.
-3. Adjust the colours (four at most), the size and the placement.
-4. Click **Appliquer le logo** (apply).
+3. Adjust the colours, four at most. Blanc (white), Ambre (amber), Bleu (blue), Vert (green) and Rouge (red) change them at once; **Origine** goes
+   back to the image.
+4. Choose the **Emplacement** (placement): replace this logo, add it to this page, or create a Sport page with the logo. Set the **Taille du motif**
+   (size).
+5. **Texte sur 0.9.1** is the word shown instead of the logo in Live Monitor, which cannot draw pictures.
+6. Click **Appliquer le logo** (apply).
 
 The image is converted on your computer and is not uploaded. If you share your configuration, make sure you are allowed to share that logo.
 
@@ -187,13 +238,17 @@ The image is converted on your computer and is not uploaded. If you share your c
 | Chronos | Latest measured times, if speed is available |
 | Accès | Shortcuts between panels, and back to the menu |
 
-**Créer les huit pages** (create all eight pages) fills the whole project at once.
+Click a panel to add it after the current page, or **Créer les huit pages** (create all eight pages) to fill the whole project.
+
+**Duo Sport** adds a page with two large gauges, power and torque. The button appears with the **Sans thème** rendering; with a theme, use
+**Modèles**.
 
 ## Listes BMW: BMW lists
 
 ![The list editor](../images/studio-listes.png)
 
-Lists appear in the car's original menu, with its look. You can create **six** and choose their measures, order and name. A list whose name uses
+Lists appear in the car's original menu, with its look. You can create **six** and choose their measures, order and name. The arrows next to a
+measure move it up or down, and **Noms des mesures** (names of the measures) renames them. A list whose name uses
 a non-Latin alphabet is drawn full screen by the app.
 
 ## Alertes: warnings
@@ -202,6 +257,14 @@ a non-Latin alphabet is drawn full screen by the app.
 
 For coolant, oil and boost: **Conserver** (keep) leaves the car's setting unchanged, **Activer** (enable) sends your threshold, **Désactiver**
 (disable) switches the warning off after the import.
+
+| Warning | Threshold |
+|---|---|
+| Liquide de refroidissement (coolant) | 80 to 130 °C |
+| Huile moteur (oil) | 90 to 160 °C |
+| Suralimentation (boost) | 0.5 to 4 bar |
+
+The built-in pages and the lists show when a threshold is exceeded. These warnings do not replace the car's own warning lights.
 
 ## Export to the car
 
@@ -215,7 +278,11 @@ For coolant, oil and boost: **Conserver** (keep) leaves the car's setting unchan
 
 The file must end up here: `CFW_DATA/cic-studio-s2/screens.txt`.
 
-Note the **eight-character code**. The car shows the same one after the import. **Vérifier sur le CIC** (check on the CIC) helps you compare.
+Note the **eight-character code**. The car shows the same one after the import, on the first row of the CIC Studio menu. **Vérifier
+sur le CIC** (check on the CIC) shows this code and two reference examples, to tell the Live Monitor rendering from that of CIC Studio.
+
+**Pour Live Monitor 0.9.1, sans styles** contains two buttons, **Écrire sans styles** (write without styles) and **ZIP sans styles**, if you still use
+that app.
 
 The import replaces **all** pages and all lists in the car. To add a page, keep your complete project and export the whole of it.
 
@@ -236,9 +303,15 @@ You get:
 
 - 0-100, 100-200, 80-120 and 0-200 km/h times, and a custom range (**Plage personnalisée**);
 - braking, distances and longitudinal g-force;
-- speed and g-force curves, run by run;
-- a CSV export of the results, without position;
+- speed and g-force curves, run by run, with the best time; **Voir le passage** (view the run) zooms in on it;
+- **Exporter CSV**: the results of the selected session, without position;
+- **CSV sans position**: a copy of the log without GPS coordinates, to use before sharing it;
 - **Ajouter au CIC** (add to the CIC): a page with your results, fixed until the next export.
+
+**Exemple CSV** shows the expected format, and **Effacer les sessions** (clear the sessions) empties the page. In the custom range, an end speed lower
+than the start speed measures braking.
+
+The car can also time your runs live: see [In the car](in-the-car.md#performance-live-timing).
 
 G-force is calculated from speed. It is not a sensor reading.
 

@@ -43,6 +43,11 @@ Sous l'aperçu, trois rendus :
 - **Sans thème** : CIC Studio, avec un style par élément ;
 - **Avec thème** : le rendu complet, celui à utiliser normalement.
 
+Raccourcis : **Ctrl + Z** annule, **Ctrl + Y** rétablit. Le champ de recherche au-dessus des mesures trouve une mesure par son nom.
+
+**Aide** contient un rappel de l'utilisation, les licences et le bouton **Version hors ligne**, qui enregistre l'éditeur en un seul fichier à garder
+ou à transmettre.
+
 Le projet est enregistré tout seul dans le navigateur. Vider les données du navigateur l'efface : gardez une copie avec **Exporter USB**.
 
 ## Choisir son moteur
@@ -66,10 +71,11 @@ ajouter et de les choisir ; à droite, **Avant** et **Après** changent leur ord
 | Projets complets | M Sport bleu, M Sport ambre, Carbone, Horizon, Nuit : six pages prêtes à l'emploi |
 | Duo Sport | Une page avec deux grands cadrans, puissance et couple |
 | BMW 535d xDrive | Sport, FAP, Turbo, Injecteurs |
-| Adaptés au profil | Pages faites pour le moteur choisi |
-| Live Monitor | Les pages standard du projet d'origine |
+| Adaptés au profil | Pages faites pour le moteur choisi : Sport, Quotidien, Valeurs, FAP, Turbo, Courbes, Injecteurs |
+| Live Monitor | Les pages intégrées du projet d'origine : Conduite, Moteur, FAP, Courbes |
+| Page vide | Pour partir de zéro |
 
-Un projet complet remplace le vôtre ; les autres modèles s'ajoutent après la page en cours. **Annuler** revient en arrière.
+**M Sport bleu, d'origine dans le CIC** et **Rétablir les 4 pages 535d** remettent des pages de départ. Un projet complet remplace le vôtre ; les autres modèles s'ajoutent après la page en cours. **Annuler** revient en arrière.
 
 ## Éléments et mesures
 
@@ -95,15 +101,21 @@ Chaque mesure peut s'afficher de plusieurs façons :
 | **Régime** | Barre de régime qui clignote près de la zone rouge |
 | **Texte** | Un titre libre |
 
-Pour placer un élément, faites-le glisser ; tirez ses coins pour le redimensionner. **Position et dimensions** donne les chiffres exacts.
+Une page accepte **une seule courbe** et **une seule barre de régime**, et au plus deux cadrans. Les éléments ne peuvent pas se chevaucher.
+
+Pour placer un élément, faites-le glisser ; tirez ses coins pour le redimensionner. **Position et dimensions** donne les chiffres exacts, sur une grille de 12 colonnes et 6 lignes. **Dupliquer** et **Supprimer** sont en bas.
 
 Dans **Propriétés** :
 
 - **Nom affiché** : votre propre nom, en français, anglais, allemand, russe, arabe, chinois, japonais… Laissez vide pour le nom habituel,
-  traduit par la voiture. **Utiliser ce nom partout** l'applique à toutes les pages.
+  traduit par la voiture. **Utiliser ce nom partout** l'applique à toutes les pages et à toutes les listes.
+- **Nom en décélération** : pour la puissance et le couple, le nom montré quand vous levez le pied.
+- **Affichage** : transforme l'élément en cadran, valeur, barre ou courbe sans le recréer.
 - **Échelle personnalisée** : minimum et maximum.
 - **Zones de couleur** : début de la zone haute et de la zone rouge. Pour le régime, c'est la zone où la barre clignote.
-- **Courbe** : durée de 30 secondes à 5 minutes, taille des chiffres, et une échelle par mesure (automatique, complète ou la vôtre).
+- **Courbe** : jusqu'à trois mesures (**Série 1, 2, 3**), chacune avec son nom ; **Graduations et échelles réglables** ; durée de 30 secondes, 1, 2, 3
+  ou 5 minutes ; chiffres affichés ou non, et leur taille ; une échelle par mesure : **Automatique** (suit les valeurs), **Complète** ou
+  **Personnalisée**.
 
 ## Design : régler un élément
 
@@ -113,7 +125,7 @@ Dans **Propriétés** :
 
 | Onglet | Réglages |
 |---|---|
-| **Couleurs** | Début, milieu et fin de l'échelle, repères, valeur, nom |
+| **Couleurs** | Début, milieu et fin de l'échelle, reflets et repères, valeur, nom et unité |
 | **Cadran** ou **Barre** | Huit formes : Style habituel, Blocs, Ruban, Double filet, Traits fins, Perles, Croissant, Inclinés ; largeur, lunette, lueur, chiffres |
 | **Aiguille** | Pointe large avec ombre, ou trait fin |
 | **Texte** | Nom, et taille de la valeur, du nom et de l'unité, chacune de 40 à 250 % |
@@ -123,7 +135,26 @@ Le curseur **Niveau simulé** fait monter et descendre la valeur pour juger le r
 
 Avec **Appliquer à**, choisissez la portée : cet élément, le même type sur la page, ou le même type dans tout le projet.
 
-Palettes toutes prêtes : Braise, Glacier, Rubis, Émeraude, Violet, Platine, Motorsport.
+Palettes toutes prêtes : Braise, Glacier, Rubis, Émeraude, Violet, Platine, Motorsport. **Comme le thème** annule un réglage particulier ;
+**Modifier le thème** ouvre les réglages communs.
+
+### Design sans thème
+
+Avec le rendu **Sans thème**, Design propose d'autres réglages, plus détaillés. Ils sont gardés à part de ceux du thème.
+
+| Onglet | Réglages |
+|---|---|
+| **Styles** (en haut) | Sport CIC, Sport Plus, Classique, Alpin, Piste, Épure |
+| **Cadran** | Huit formes : Segments biseautés, Ruban, Traits classiques, Barrettes, Double arc, Perles, Croissant, Inclinés ; ouverture de 180 à 270° ; épaisseur ; 3 à 8 divisions et 2 à 5 sous-divisions ; base ouverte, pleine ou métallisée ; cerclage ; éclairage fixe ou progressif |
+| **Couleurs** | Uniforme, dégradé ou trois zones, avec point médian ; couleur des graduations, de la valeur, du libellé et du fond |
+| **Aiguille** | Pointe extérieure, fuselée, droite ou index court ; couleur, largeur, portée |
+| **Texte** | Chiffres Montserrat, Étroit ou Segments ; tailles ; chiffres de l'échelle masqués, compacts ou agrandis ; centre avec l'unité, la valeur ou les deux ; libellé masqué, standard ou en capitales |
+| **Cadre** | Sans cadre, droit, arrondi, liseré haut ou liseré gauche |
+
+- **Mémoriser** garde ce style dans le navigateur, un par type d'élément. **Rappeler** le réapplique, même dans un autre projet.
+- **Style d'origine** retire tous ces réglages.
+
+Avec le rendu **0.9.1**, Design ne propose que la couleur (huit prêtes ou la vôtre) et l'échelle : c'est tout ce que Live Monitor sait afficher.
 
 ## Thème : habiller toutes les pages
 
@@ -133,15 +164,29 @@ Un thème change l'ensemble du projet d'un coup. Trois bases : **Carbone** (oran
 
 | Onglet | Réglages |
 |---|---|
-| **Couleurs** | Palette et couleurs communes |
-| **Fond** | Dégradé lisse ou carbone tissé, avec vos couleurs |
+| **Couleurs** | Sept palettes, ou vos couleurs : échelle, titres et onglet actif, reflets et repères |
+| **Fond** | Anthracite, Bleu nuit, Noir, Brun, Vert sombre, Bordeaux, ou vos deux couleurs ; dégradé lisse ou carbone tissé |
 | **Cadrans** | Lunette, largeur de l'anneau, lueur, aiguille |
-| **Nuit** | Le mode nuit, activable ensuite dans la voiture |
+| **Nuit** | Le thème du mode nuit : **Ambre automatique**, ou **Personnalisé** avec sa teinte, son anneau et sa lueur. Il s'active ensuite dans la voiture |
 | **Motricité** | Le dessin du volet xDrive |
-| **Récupération** | En décélération, afficher « Frein moteur » ou « Récupération » avec une autre couleur, au lieu d'un nombre négatif |
-| **Partage** | Envoyer le thème seul, en fichier ou en code à coller |
+| **Récupération** | L'affichage de la puissance et du couple en décélération, voir ci-dessous |
+| **Partage** | **Télécharger** le thème seul, **Ouvrir un fichier** reçu, ou coller un code et **Utiliser le code** |
 
 Un élément réglé dans **Design** garde ses propres couleurs quand le thème change. **Tout remettre comme le thème** les efface.
+
+La liste en haut à gauche choisit la page montrée, et le bouton **Nuit** à côté affiche l'aperçu de nuit.
+
+**Récupération** propose quatre façons de montrer une valeur négative, quand vous levez le pied :
+
+| Choix | Effet |
+|---|---|
+| **Zone** | Une zone de récupération se remplit avant le zéro |
+| **Cadran entier** | L'arc repart de zéro dans une autre couleur |
+| **Signe moins** | La valeur devient négative, l'aiguille reste à zéro |
+| **Zéro** | Rien ne passe sous zéro |
+
+Avec les deux premiers, le nom devient « Frein moteur » pour le couple et « Récupération » pour la puissance. La couleur peut être bleue, verte,
+celle du thème ou blanche. **Décélération simulée** permet de voir le résultat.
 
 La jauge en bas estime le travail demandé au CIC. Si elle est élevée, la page peut être moins fluide : réduisez le nombre de grands cadrans.
 
@@ -149,7 +194,7 @@ La jauge en bas estime le travail demandé au CIC. Si elle est élevée, la page
 
 ![Le réglage du dessin xDrive](../images/studio-motricite.png)
 
-Choisissez la transmission (**xDrive**, **sDrive** ou sans dessin), le moteur dessiné (**L4**, **L6** ou **V8**), la teinte du métal, et si la
+Choisissez la transmission (**xDrive**, **sDrive** ou sans dessin), le moteur dessiné (**L4**, **L6** ou **V8**), la teinte du métal (sept prêtes ou la vôtre), et si la
 **Consigne AV** est affichée. La consigne est le couple demandé à l'essieu avant, pas un couple mesuré.
 
 ![Un volet xDrive dans l'éditeur](../images/studio-xdrive.png)
@@ -164,8 +209,10 @@ Les emblèmes fournis sont des **dessins originaux du projet**. Ils montrent ce 
 
 1. Cliquez sur **Logo**, puis **Importer une image**. Une image simple et contrastée donne le meilleur résultat.
 2. Choisissez **Retirer le blanc** pour un fond transparent, ou **Monochrome** pour une seule couleur.
-3. Ajustez les couleurs (quatre au maximum), la taille et l'emplacement.
-4. Cliquez sur **Appliquer le logo**.
+3. Ajustez les couleurs, quatre au maximum. Blanc, Ambre, Bleu, Vert et Rouge les changent d'un coup ; **Origine** revient à l'image.
+4. Choisissez l'**Emplacement** : remplacer ce logo, l'ajouter sur cette page, ou créer une page Sport avec le logo. Réglez la **Taille du motif**.
+5. **Texte sur 0.9.1** est le mot affiché à la place du logo dans Live Monitor, qui ne sait pas dessiner d'image.
+6. Cliquez sur **Appliquer le logo**.
 
 L'image est convertie sur votre ordinateur et n'est pas envoyée. Si vous partagez votre configuration, vérifiez que vous avez le droit de
 partager ce logo.
@@ -185,14 +232,17 @@ partager ce logo.
 | Chronos | Derniers temps mesurés, si la vitesse est disponible |
 | Accès | Raccourcis entre les volets, et retour au menu |
 
-**Créer les huit pages** remplit tout le projet d'un coup.
+Cliquez sur un volet pour l'ajouter après la page en cours, ou sur **Créer les huit pages** pour remplir tout le projet.
+
+**Duo Sport** ajoute une page avec deux grands cadrans, puissance et couple. Le bouton apparaît avec le rendu **Sans thème** ; avec un thème,
+passez par **Modèles**.
 
 ## Listes BMW
 
 ![L'éditeur de listes](../images/studio-listes.png)
 
 Les listes s'affichent dans le menu d'origine de la voiture, avec son apparence. Vous pouvez en créer **six**, choisir leurs mesures, leur
-ordre et leur nom. Une liste dont le nom utilise un alphabet non latin est dessinée en plein écran par l'application.
+ordre et leur nom. Les flèches à côté d'une mesure la montent ou la descendent, et **Noms des mesures** permet de les renommer. Une liste dont le nom utilise un alphabet non latin est dessinée en plein écran par l'application.
 
 ## Alertes
 
@@ -200,6 +250,14 @@ ordre et leur nom. Une liste dont le nom utilise un alphabet non latin est dessi
 
 Pour l'eau, l'huile et le turbo : **Conserver** ne change pas le réglage de la voiture, **Activer** envoie votre seuil, **Désactiver**
 coupe l'alerte après l'import.
+
+| Alerte | Seuil réglable |
+|---|---|
+| Liquide de refroidissement | 80 à 130 °C |
+| Huile moteur | 90 à 160 °C |
+| Suralimentation | 0,5 à 4 bar |
+
+Les pages intégrées et les listes signalent le dépassement. Ces alertes ne remplacent pas les voyants de la voiture.
 
 ## Exporter vers la voiture
 
@@ -213,7 +271,11 @@ coupe l'alerte après l'import.
 
 Le fichier doit se trouver ici : `CFW_DATA/cic-studio-s2/screens.txt`.
 
-Notez le **code de huit caractères**. La voiture affiche le même après l'import. **Vérifier sur le CIC** vous aide à comparer.
+Notez le **code de huit caractères**. La voiture affiche le même après l'import, sur la première ligne du menu de CIC Studio. **Vérifier sur le CIC**
+montre ce code et deux exemples de référence, pour reconnaître le rendu de Live Monitor de celui de CIC Studio.
+
+**Pour Live Monitor 0.9.1, sans styles** contient deux boutons, **Écrire sans styles** et **ZIP sans styles**, si vous utilisez encore cette
+application.
 
 L'import remplace **toutes** les pages et toutes les listes de la voiture. Pour ajouter une page, gardez votre projet complet et exportez-le
 en entier.
@@ -236,9 +298,15 @@ Vous obtenez :
 
 - les temps 0-100, 100-200, 80-120, 0-200 km/h, et une **plage personnalisée** ;
 - les freinages, les distances et les forces g longitudinales ;
-- les courbes de vitesse et de force g, passage par passage ;
-- un export CSV des résultats, sans position ;
+- les courbes de vitesse et de force g, passage par passage, avec le meilleur temps ; **Voir le passage** zoome dessus ;
+- **Exporter CSV** : les résultats de la session choisie, sans position ;
+- **CSV sans position** : une copie du journal sans les coordonnées GPS, à utiliser avant de le partager ;
 - **Ajouter au CIC** : une page avec vos résultats, figés jusqu'au prochain export.
+
+**Exemple CSV** montre le format attendu, et **Effacer les sessions** vide la page. Une arrivée plus basse que le départ, dans la plage
+personnalisée, mesure un freinage.
+
+La voiture sait aussi chronométrer en direct : voir [Dans la voiture](dans-la-voiture.md#performances--les-chronos-en-direct).
 
 Les forces g sont calculées à partir de la vitesse. Ce ne sont pas les mesures d'un capteur.
 

@@ -22,6 +22,7 @@ Your own driving screens on the BMW CIC: gauges, bars, charts and lists, designe
 | [Tested and compatible vehicles](docs/en/vehicles.md) | The test car, and how to check yours |
 | [Installation](docs/en/installation.md) | Every step, the settings and common problems |
 | [HTML editor guide](docs/en/editor.md) | Every feature, with pictures and the French button names translated |
+| [In the car](docs/en/in-the-car.md) | The controls, the lists, live timing and every setting |
 | [How the project works](docs/en/how-it-works.md) | The building blocks, the path of the data, safety |
 | [Load on the CIC and optimisations](docs/en/cic-load.md) | The study of version 0.9.14, and how to go easy on the CIC |
 | [Disclaimer](docs/en/disclaimer.md) | Your responsibilities and the limits of the authors' |
