@@ -28,7 +28,7 @@ flowchart LR
 
 ## The path of a screen
 
-1. The editor writes your pages to a small text file, `screens.txt`, and those of screen 2 to `screens-2.txt`.
+1. The editor writes each screen to a small text file: `screens-default.txt`, `screens.txt` and `screens-2.txt`.
 2. The car checks every file completely before accepting any. With any error, nothing changes.
 3. A copy is kept in the CIC. You can remove the stick.
 

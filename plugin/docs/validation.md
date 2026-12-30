@@ -14,6 +14,18 @@ values moving all the time. **Neither the speed nor the temperature of a real CI
 
 The S1 styles cost more a second than in 0.9.10, because twice as many pictures are drawn. They do not use the kept face of `src/face.h`.
 
+## CIC Studio S2 0.9.20 · 2026-12-30
+
+Not tried in a car. Host and SH4 build, with a simulated CFW and ECU:
+
+| Check | Result |
+|---|---|
+| `tests/verify_s2.sh --sh4` | pass |
+| Import and choice (`tests/test_profile_storage.c`, `tests/test_main.c`) | the three files, each one alone, a file above 32 KB, an error in one of them, alerts in several; an imported file goes before the one of the app; the choices of 0.9.18 and 0.9.19 are understood; the wheel goes through the three |
+| Notes and names in eight languages (`tests/test_languages.c`, `tests/test_bmw.c`) | they fit in Settings and in the BMW list |
+| Editor in Chromium, 1440, 1100 and 390 wide | edit, undo, reload, copy and reset of a screen; export of the three and of each; ZIP read back byte by byte; ZIP of the app opened; projects of 0.9.18 and 0.9.19 stay where they were. Writing to the drive was tried with a simulated one |
+| The three files of the editor in the delivered `app.so`, over the data of 0.9.19, SH4 emulation (QEMU, a harness made from `outils/banc`) | one import takes the three, the codes in the menu are those of the editor, each entry is drawn with its theme and titles, and "Back to the standard screens" brings back the ones of the app |
+
 ## CIC Studio S2 0.9.19 · 2026-12-30
 
 Not tried in a car. Host and SH4 build, with a simulated CFW and ECU:

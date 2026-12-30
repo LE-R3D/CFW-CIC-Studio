@@ -56,11 +56,11 @@ Au premier lancement, l'écran fourni est affiché. Vous pouvez changer de confi
 
 ## 5. Importer vos écrans
 
-1. Dans l'éditeur, faites **Exporter USB** ([guide complet](editeur.md#exporter-vers-la-voiture)). Choisissez **CIC Studio**. Le fichier doit être ici :
-   `CFW_DATA/cic-studio-s2/screens.txt`, avec `screens-2.txt` à côté si vous avez [un écran 2](editeur.md#écran-1-et-écran-2).
+1. Dans l'éditeur, faites **Exporter USB** ([guide complet](editeur.md#exporter-vers-la-voiture)). Choisissez **CIC Studio**. [Les trois écrans](editeur.md#les-trois-écrans) doivent être dans
+   `CFW_DATA/cic-studio-s2/` : `screens-default.txt`, `screens.txt` et `screens-2.txt`.
 2. Dans la voiture : **CIC Studio > Réglages > Importer les écrans depuis l'USB**.
 3. Comparez le code de huit caractères affiché dans la voiture avec celui de l'éditeur. S'il est identique, c'est le bon fichier.
-4. Avec deux écrans, passez de l'un à l'autre dans **Réglages > Configuration**.
+4. Passez d'un écran à l'autre dans **Réglages > Configuration** : Par défaut, Écran 1 ou Écran 2.
 
 Un fichier qui contient une erreur ne change rien : la voiture indique la ligne et la raison.
 
@@ -83,7 +83,7 @@ CIC Studio s'installe à côté de BMW CIC Live Monitor et d'Android Auto (AAPlu
 |---|---|
 | L'application n'est pas proposée | Le chemin `plugins/cic-studio-s2/` à la racine, la clé en FAT32, CFW 0.12.0 |
 | L'import ne trouve pas le fichier | Le chemin exact `CFW_DATA/cic-studio-s2/screens.txt` |
-| L'écran 2 n'est pas importé | CIC Studio 0.9.19 ou plus récent, et le nom exact `screens-2.txt` |
+| Un des trois écrans n'est pas importé | CIC Studio 0.9.20 ou plus récent, et les noms exacts `screens-default.txt`, `screens.txt` et `screens-2.txt` |
 | Des tirets à la place des valeurs | Le moteur doit tourner ; la mesure n'existe peut-être pas sur ce calculateur |
 | L'aiguille n'est pas fluide | Réglages > Fluidité, ou un thème plus léger (voir la jauge du thème) |
 | Autre chose | Ouvrez une **Issue**, sans VIN ni position GPS |

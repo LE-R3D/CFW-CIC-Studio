@@ -68,7 +68,7 @@ Keep these measurements to a closed circuit. For a fuller analysis with curves, 
 | **Power** | PS or kW |
 | **Coolant, oil, boost warning** | Switches your threshold on; the row below changes it |
 | **Night mode** | Darkens the pages. Only visible if your screens have a theme |
-| **Screens** | M Sport blue, M Sport amber, or your imported ones: Screen 1 and Screen 2. Nothing is deleted |
+| **Screens** | The screen in use: Default, Screen 1 or Screen 2. At first, M Sport blue for the first two and M Sport amber for screen 2. Nothing is deleted |
 | **Limit to 30 pictures/s** (Smoothness) | [Goes easy on the CIC](cic-load.md); needles are slightly less smooth |
 | **Rev warning** | How early the bar starts flashing: no lead, 0.2, 0.4 (usual), 0.6 or 0.8 s |
 | **Layout** | For the built-in Driving page: gauges, digital, bars or minimal |
@@ -76,8 +76,8 @@ Keep these measurements to a closed circuit. For a fuller analysis with curves, 
 | **CSV logging** | Records every engine measure, the speed and the **position** |
 | **Export logs to USB** | Copies the logs to `CFW_DATA/cic-studio-s2/` on the stick |
 | **Reset session peaks** | Clears the peaks |
-| **Import screens from USB** | Reads `screens.txt` and `screens-2.txt` in `CFW_DATA/cic-studio-s2/`, in one go. If only one is there, the other screen is kept. With an error in either, nothing changes |
-| **Back to the standard screens** | Deletes your imported screens |
+| **Import screens from USB** | Reads `screens-default.txt`, `screens.txt` and `screens-2.txt` in `CFW_DATA/cic-studio-s2/`, in one go. If one is missing, the car keeps its own. With an error in any of them, nothing changes |
+| **Back to the standard screens** | Deletes your imported screens: the three choices show the ones supplied with the app again |
 
 At the bottom the app shows the ECU it recognised and the state of the connection.
 

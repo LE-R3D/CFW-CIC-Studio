@@ -141,7 +141,7 @@ static void settings(List *l)
   }
  }
  if(n57_setting_visible(m,11))put(l,1,m->night,N57_BMW_NIGHT,0,"Modo noche");
- for(i=0;i<N57_SETS;i++)if(n57_set_there(m->imported,i))put(l,2,m->set==i,N57_BMW_SET,i,n57_set_name[i]);
+ for(i=0;i<N57_SETS;i++)put(l,2,m->set==i,N57_BMW_SET,i,n57_set_name[i]);
  put(l,1,m->eco,N57_BMW_ECO,0,"Limitar a 30 imagenes/s");
  put(l,0,0,N57_BMW_LEAD,0,n57_lead_name[m->lead/2u%5u]);
  put(l,1,m->secondary,N57_BMW_BANK,0,"Segunda centralita de motor");

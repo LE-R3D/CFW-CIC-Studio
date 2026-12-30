@@ -2,7 +2,7 @@
 #define N57_CORE_H
 #include <stddef.h>
 #include <stdint.h>
-#define N57_VERSION "0.9.19"
+#define N57_VERSION "0.9.20"
 #define N57_HISTORY 301
 #define N57_PAGES 5
 #define N57_LAYOUTS 4 /* Driving page: gauges, digital, bars, minimal */
@@ -64,7 +64,7 @@ typedef struct {
  unsigned night; /* the night look of a theme, chosen in Settings */
  unsigned lead; /* the rev bar warns so many tenths of a second before its red zone: 0, 2, 4, 6 or 8 */
  unsigned eco; /* at most 30 pictures a second, chosen in Settings */
- unsigned set, imported; /* screens in use: 0 and 1 come with the app, 2 and 3 are the imported screens.txt and screens-2.txt; imported: a bit for each of these */
+ unsigned set, imported; /* screens in use: 0 screens-default.txt, 1 screens.txt, 2 screens-2.txt; imported: a bit for each one that is not of the app any more */
  double limits[3]; /* Personal upper limits: coolant C, oil C, relative boost bar. 0=off. */
  uint32_t history_stamp;
  double peaks[N57_SIGNALS];
@@ -91,9 +91,8 @@ unsigned n57_language(const N57Model *m); /* the one in use, 0 to N57_LANGUAGES-
 unsigned n57_cic_language(uint32_t id); /* of mmi.language; English for a number that nobody has seen in a car */
 extern const char *const n57_language_name[N57_LANGUAGES]; /* each in its own language */
 void n57_language_row(const N57Model *m,char *out,size_t cap); /* the row of Settings */
-#define N57_SETS 4u
+#define N57_SETS 3u
 extern const char *const n57_set_name[N57_SETS]; /* of N57Model.set */
-int n57_set_there(unsigned imported,unsigned set); /* 1: it can be chosen */
 unsigned n57_setting_visible(const N57Model *m,unsigned index);
 unsigned n57_visible(const N57Model *m,unsigned page);
 /* Pages of the graphic view from left to right, visible or not. Returns how many. */

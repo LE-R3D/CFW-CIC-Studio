@@ -7,7 +7,7 @@ import sys
 import zipfile
 
 BINARIES={'app.so'}
-REQUIRED=BINARIES | {'plugin.ini','dependencies.lock.json','LVGL-LICENCE.txt', 'BARLOW-OFL.txt', 'LICENSE.md', 'NOTICE.md', 'screens.txt', 'screens-2.txt'}
+REQUIRED=BINARIES | {'plugin.ini','dependencies.lock.json','LVGL-LICENCE.txt', 'BARLOW-OFL.txt', 'LICENSE.md', 'NOTICE.md', 'screens-default.txt', 'screens.txt', 'screens-2.txt'}
 PREFIX='plugins/cic-studio-s2/'
 
 def profile_files():

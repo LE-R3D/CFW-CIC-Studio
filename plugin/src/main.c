@@ -125,6 +125,8 @@ static void save(void)
  if(n57_settings_save(&bmw.m))strcpy(bmw.m.status,"No se pudieron guardar ajustes");
 }
 
+/* By the files taken: 1 the default screen, 2 Screen 1, 4 Screen 2. */
+static const char *const imported[8]={"","pantalla por defecto importada","pantalla 1 importada","2 pantallas importadas","pantalla 2 importada","2 pantallas importadas","2 pantallas importadas","3 pantallas importadas"};
 /* The import and the way back to the usual screens. The file is checked before anything changes. */
 static void change_screens(int command,unsigned set)
 {
@@ -138,8 +140,8 @@ static void change_screens(int command,unsigned set)
   strcpy(m->screens_note,rc?"no se pudo guardar":"pantallas de serie");
  }else {
   rc=n57_screens_import(&fresh,&line,&taken);
-  if(rc>0)snprintf(m->screens_note,sizeof m->screens_note,"%slinea %u, %s",taken==2u?"screens-2: ":"",line,n57_screens_error(rc));
-  else strcpy(m->screens_note,!rc?taken==3u?"pantallas 1 y 2 importadas":taken==2u?"pantalla 2 importada":"pantallas importadas":rc==-1?"no hay CFW_DATA/cic-studio-s2/screens.txt":"no se pudo guardar");
+  if(rc>0)snprintf(m->screens_note,sizeof m->screens_note,"%slinea %u, %s",taken==4u?"screens-2: ":taken==1u?"default: ":"",line,n57_screens_error(rc));
+  else strcpy(m->screens_note,!rc?imported[taken&7u]:rc==-1?"no hay CFW_DATA/cic-studio-s2/screens.txt":"no se pudo guardar");
   if(!rc){
    screens=fresh;
    for(i=0;i<3;i++)if(screens.alerts>>i&1u)m->limits[i]=screens.alert[i];
@@ -479,7 +481,7 @@ static int key(const CicFwKeyEventV1 *k)
   }
  }
  if(command==N57_CMD_EXIT)close_view();
- else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK || command==N57_CMD_SET){unsigned next=m->set;do next=(next+1u)%N57_SETS;while(!n57_set_there(m->imported,next));change_screens(command,next);}
+ else if(command==N57_CMD_IMPORT || command==N57_CMD_STOCK || command==N57_CMD_SET)change_screens(command,(m->set+1u)%N57_SETS);
  else if(command!=N57_CMD_NONE)n57_client_command(m,&bmw.client,command);
  if(cv!=m->units_cv || night!=m->night || eco!=m->eco || lead!=m->lead || tongue!=m->tongue || layout!=m->layout || memcmp(favorites,m->favorites,sizeof favorites) ||
     memcmp(limits,m->limits,sizeof limits))save();

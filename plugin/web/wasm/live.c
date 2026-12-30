@@ -23,7 +23,7 @@ int live_open(int width)
  lv_disp_drv_init(&driver);driver.hor_res=(lv_coord_t)width;driver.ver_res=480;
  driver.flush_cb=flush;driver.draw_buf=&buffer;driver.direct_mode=1;driver.monitor_cb=measure;
  display=lv_disp_drv_register(&driver);
- if(!built){n57_init(&model,1);strcpy(model.identity,"DDE / D73N57B0");model.set=2;model.imported=1;built=1;}
+ if(!built){n57_init(&model,1);strcpy(model.identity,"DDE / D73N57B0");model.set=1;model.imported=2;built=1;}
  return display?n57_ui_init(&ui,width,480):-1;
 }
 char *live_text(void){return text;}

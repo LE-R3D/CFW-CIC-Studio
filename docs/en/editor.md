@@ -11,7 +11,7 @@ The preview is drawn by **the same code as in the car**. The values are simulate
 
 ![The editor](../images/editeur.png)
 
-**Contents**: [First screen](#your-first-screen-in-five-minutes) · [The window](#the-window) · [Screen 1 and 2](#screen-1-and-screen-2) · [Engine](#choose-your-engine) ·
+**Contents**: [First screen](#your-first-screen-in-five-minutes) · [The window](#the-window) · [The three screens](#the-three-screens) · [Engine](#choose-your-engine) ·
 [Pages](#pages-and-templates) · [Elements](#elements-and-measures) · [Design](#design-style-one-element) ·
 [Theme](#thème-style-every-page) · [Drivetrain](#motricité-the-xdrive-panel) · [Logo](#logo) · [Cockpit](#cockpit-and-duo-sport) ·
 [Lists](#listes-bmw-bmw-lists) · [Warnings](#alertes-warnings) · [Export](#export-to-the-car) · [Chronos](#chronos-time-your-runs) ·
@@ -31,7 +31,7 @@ The preview is drawn by **the same code as in the car**. The values are simulate
 | Area | Content |
 |---|---|
 | Top | **Éditeur** (editor) or **Chronos** (timing), **Aide** (help), **Importer** (open a project), **Exporter USB** |
-| Second row | Engine, **Écran 1** or **Écran 2** (screen 1 or 2), then **Pages**, **Listes BMW** (BMW lists), **Alertes** (warnings), undo, redo, **Code** |
+| Second row | Engine, **Par défaut** (default), **Écran 1** or **Écran 2** (screen 1 or 2), then **Pages**, **Listes BMW** (BMW lists), **Alertes** (warnings), undo, redo, **Code** |
 | Left | The measures you can add, and the elements **Courbe** (chart), **Régime** (rev bar) and **Texte** (text) |
 | Centre | The preview, the choice of rendering, the style buttons and the strip of pages |
 | Right | **Propriétés**: properties of the selected page or element |
@@ -51,28 +51,27 @@ editor as a single file to keep or pass on.
 
 The project is saved automatically in the browser. Clearing the browser data deletes it, so keep a copy with **Exporter USB**.
 
-## Screen 1 and screen 2
+## The three screens
 
-The app keeps **two complete screens**, each with its own pages, BMW lists and theme: one for the road and one for the track, for instance. The
-editor prepares both without changing project. The car needs **CIC Studio 0.9.19** or later.
+The app keeps **three complete screens**, each with its own pages, BMW lists and theme: one for the road and one for the track, for instance. The
+editor prepares all three without changing project. The car needs **CIC Studio 0.9.20** or later.
 
-![The choice between screen 1 and screen 2](../images/studio-deux-ecrans.png)
+![The choice between the three screens](../images/studio-trois-ecrans.png)
 
-| Screen | File | Supplied with the app |
-|---|---|---|
-| **Écran 1** (screen 1) | `screens.txt` | M Sport blue |
-| **Écran 2** (screen 2) | `screens-2.txt` | M Sport amber |
+| Editor | Car | File | Supplied with the app |
+|---|---|---|---|
+| **Par défaut** | Default | `screens-default.txt` | M Sport blue |
+| **Écran 1** | Screen 1 | `screens.txt` | M Sport blue, to be replaced by yours |
+| **Écran 2** | Screen 2 | `screens-2.txt` | M Sport amber |
 
-1. Click **+ Écran 2**. Start from **M Sport ambre** (amber), a **copy of screen 1** (Copie de l'écran 1), an **empty page** (Page vide) or a
-   **file** (Importer un fichier).
-2. Switch with **Écran 1** and **Écran 2**. Whatever you change belongs to the screen in front.
-3. Use **Exporter USB** once: both files go together.
-4. In the car, import once, then choose the screen in **Settings > Screens**.
+1. Choose the screen at the top of the editor. Whatever you change belongs to the screen in front.
+2. Use **Exporter USB** once: the three files go together, in `CFW_DATA/cic-studio-s2/`.
+3. In the car, import once, then choose the screen in **Settings > Screens**.
 
 - **Undo** and **redo** act on the screen in front.
-- The **warnings** (Alertes) are common to both screens: they are thresholds of the car.
-- The bin next to **Écran 2** deletes it from the editor, after a confirmation. The one in the car is not touched.
-- To edit the two screens supplied with the app, **import its ZIP**, `CIC-Studio-<version>.zip`: both open.
+- The **warnings** (Alertes) are common to the three screens: they are thresholds of the car.
+- **Modèles** (templates) copies one screen into another, or brings back the one supplied with the app.
+- A project made with an earlier version stays in screen 1, and in screen 2 if it had one.
 
 ## Choose your engine
 
@@ -93,14 +92,14 @@ the right, **Avant** (before) and **Après** (after) change their order, **Dupli
 
 | Templates | Content |
 |---|---|
-| Complete projects | M Sport bleu (blue), M Sport ambre (amber), Carbone, Horizon, Nuit: six ready-made pages |
+| Complete projects | Your other screens, to copy, then M Sport bleu (blue), M Sport ambre (amber), Carbone, Horizon, Nuit: six ready-made pages |
 | Duo Sport | One page with two large gauges, power and torque |
 | BMW 535d xDrive | Sport, FAP (particulate filter), Turbo, Injecteurs (injectors) |
 | Adaptés au profil | Pages made for the engine you chose: Sport, Quotidien (daily), Valeurs (values), FAP, Turbo, Courbes (charts), Injecteurs |
 | Live Monitor | The built-in pages of the original project: Conduite (driving), Moteur (engine), FAP, Courbes |
 | Page vide | Empty page, to start from scratch |
 
-**M Sport bleu, d'origine dans le CIC** (as supplied in the CIC) and **Rétablir les 4 pages 535d** (restore the four 535d pages) bring back starting
+**Rétablir M Sport bleu, d'origine** (the one supplied with the app, amber for screen 2) and **Rétablir les 4 pages 535d** (restore the four 535d pages) bring back starting
 pages. A complete project replaces yours; the other templates are added after the current page. Undo takes you back.
 
 ## Elements and measures
@@ -300,19 +299,18 @@ First choose **the app installed in the car**. The export only contains the fold
 
 | App | File on the stick | Contents |
 |---|---|---|
-| **CIC Studio** | `CFW_DATA/cic-studio-s2/screens.txt`, and `screens-2.txt` for screen 2 | Everything: theme, styles, logos, panels and names |
+| **CIC Studio** | `CFW_DATA/cic-studio-s2/`: `screens-default.txt`, `screens.txt` and `screens-2.txt` | Everything: theme, styles, logos, panels and names |
 | **Live Monitor** | `CFW_DATA/n57-monitor/screens.txt` | The same pages without styles, for 0.9.1 or later |
 
 Each app only reads its own folder. If you use both, export twice.
 
-With two screens you choose **Les deux écrans** (both), **Écran 1 seul** or **Écran 2 seul** (only that one). A screen exported alone only replaces
-itself in the car. Live Monitor reads one file: choose the screen it gets. If the stick still has a file of an earlier export, the editor tells
+The three screens are ticked. Untick those you do not want to send: the car then keeps its own. Live Monitor reads one file: choose the screen it gets. If the stick still has a file of an earlier export, the editor tells
 you, because the car would import it too.
 
 | Button | Result |
 |---|---|
 | **Écrire sur la clé** (write to the stick) | The simplest: choose the stick and the folders are created for you (Chrome or Edge on a computer) |
-| **screens.txt**, **screens-2.txt** | The file alone, to place yourself without changing its name |
+| **screens-default.txt**, **screens.txt**, **screens-2.txt** | The file alone, to place yourself without changing its name |
 | **Télécharger le ZIP** (download the ZIP) | Extract it to the root of the stick. On Windows: right-click, **Properties**, **Unblock** first |
 
 For CIC Studio, note the **eight-character code**. The car shows the same one after the import, on the first row of the CIC Studio menu. Each screen has its code. **Vérifier
@@ -320,7 +318,7 @@ sur le CIC** (check on the CIC) shows this code and two reference examples, to t
 
 The import replaces **all** pages and all lists of the imported screen. To add a page, keep your complete project and export the whole of it.
 
-**Importer** opens a `screens.txt`, a ZIP or a theme again. A single file replaces the screen in front; a ZIP with both files replaces both screens. **Do not save** the file with the Live Monitor editor: it removes styles and logos.
+**Importer** opens a `screens.txt`, a ZIP or a theme again. A single file replaces the screen in front; a ZIP with several files puts each one in its screen. **Do not save** the file with the Live Monitor editor: it removes styles and logos.
 
 **Code** shows the file of the screen in front for editing by hand. **Vérifier** (check) reports errors before you apply it.
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.20 · experimental
+
+- **Three screens, all of them of the user.** Settings > Screens always has the same three entries, Default, Screen 1 and Screen 2, in place of M Sport
+  blue, M Sport amber and the imported ones. Each has its file, `screens-default.txt`, `screens.txt` and `screens-2.txt`, with the same name in the
+  package and in `CFW_DATA/cic-studio-s2`. The imported one takes the place of the one of the app, so the two models can be changed too. One import takes
+  the files that are there, after checking all of them, and stays on the entry in use.
+- Coming from an earlier version nothing is lost: M Sport blue is Default, M Sport amber is Screen 2, and the imported files stay Screen 1 and Screen 2.
+  Who had imported a second screen in 0.9.19 finds M Sport amber in the editor, under Modèles.
+- **Editor: Par défaut, Écran 1 and Écran 2**, always open, each with its pages, lists, theme and undo. One export writes the three files; each one can be
+  left out. Modèles copies one screen into another. A project of 0.9.18 or 0.9.19 stays where it was.
+
 ## 0.9.19 · experimental
 
 - **Two screens of the user.** Import screens from USB takes `screens.txt` and `screens-2.txt` in one go and keeps both; Settings > Screens goes

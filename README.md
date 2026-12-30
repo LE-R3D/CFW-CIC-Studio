@@ -44,7 +44,7 @@ et un moteur reconnu **devraient** convenir, sans essai à ce jour. [Vérifier l
 | ![xDrive](docs/images/studio-xdrive.png) | ![Logo](docs/images/studio-logo.png) |
 | **Volet xDrive** pour les séries F | **Logo** : importez votre image |
 
-L'éditeur prépare **deux écrans complets**, que la voiture importe ensemble. [Écran 1 et écran 2](docs/fr/editeur.md#écran-1-et-écran-2)
+L'éditeur prépare **trois écrans complets**, que la voiture importe ensemble : Par défaut, Écran 1 et Écran 2. [Les trois écrans](docs/fr/editeur.md#les-trois-écrans)
 
 Les emblèmes affichés sont des dessins originaux du projet.
 

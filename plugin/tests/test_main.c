@@ -19,15 +19,15 @@ int cfw_job(CfwJobFn w,CfwJobFn d,void *a){(void)a;work=w;done=d;++jobs;return 0
 int cfw_job_cancelled(void){return 0;}
 void n57_collect(void *a){(void)a;}
 static char settings[256];static unsigned saves;
-static char file[2][512],other[2][512],choice; /* screens.txt, screens-2.txt: in the CIC, on the USB drive; screens-set.txt */
+static char file[2][512],other[2][512],usual[2][512],choice; /* screens.txt, screens-2.txt, screens-default.txt: in the CIC, on the USB drive; screens-set.txt */
 static const char *const packed="LIVESCREENS 1\npage \"Second\"\nnumber oil 0 0 2 2\nlist \"Amber\"\nvalue oil\n";static int second; /* the other file of the app */
-static char *screens_file(int w,const char *n){assert(w==CFW_DATA || w==CFW_USB);return !strcmp(n,"screens.txt")?file[w==CFW_USB]:!strcmp(n,"screens-2.txt")?other[w==CFW_USB]:NULL;}
+static char *screens_file(int w,const char *n){assert(w==CFW_DATA || w==CFW_USB);return !strcmp(n,"screens.txt")?file[w==CFW_USB]:!strcmp(n,"screens-2.txt")?other[w==CFW_USB]:!strcmp(n,"screens-default.txt")?usual[w==CFW_USB]:NULL;}
 /* No screens file comes with this app: see test_profile_storage.c for the one that does. */
 long cfw_file_size(int w,const char *n){const char *f=screens_file(w,n);return f && *f?(long)strlen(f):-1;}
 long cfw_file_read(int w,const char *n,uint32_t o,void *b,uint32_t s)
 {
  if(w==CFW_ASSET && !strcmp(n,"screens-2.txt")){if(!second)return -1;strcpy(b,packed);return (long)strlen(packed);}
- if(w==CFW_ASSET && !strcmp(n,"screens.txt"))return -1;
+ if(w==CFW_ASSET)return -1;
  if(!strcmp(n,"screens-set.txt")){assert(w==CFW_DATA && s==1);if(!choice)return -1;*(char *)b=choice;return 1;}
  if(screens_file(w,n)){const char *f=screens_file(w,n);assert(!o && s==32768u);if(!*f)return -1;strcpy(b,f);return (long)strlen(f);}
  if(!settings[0])return -1;
@@ -255,7 +255,7 @@ int main(void)
   strcpy(file[1],"LIVESCREENS 1\npage \"Track\"\nnumber speed 0 0 2 1\n");
   a->select(at(in));assert(at("   line 3, unknown value")>=0 && !file[0][0] && at(out)<0);
   strcpy(file[1],"LIVESCREENS 1\nalert oil 120\npage \"Track\"\ngauge rpm 0 0 4 5\nnumber coolant 4 0 2 2\nstock engine\nlist \"Mine\"\nvalue oil\nvalue lambda1\n");
-  n=saves;a->select(at(in));assert(at("   screens imported")>=0 && !strcmp(file[0],file[1]) && at(out)>=0 && saves==n+1);
+  n=saves;a->select(at(in));assert(at("   screen 1 imported")>=0 && !strcmp(file[0],file[1]) && at(out)>=0 && saves==n+1);
   assert(strstr(settings,"limits 0.00 120.00"));
   strcpy(file[1],"broken");a->select(at(in));assert(at("   line 1, not a screens file")>=0 && !strncmp(file[0],"LIVESCREENS",11) && at(out)>=0);
   a->hmi(CFW_HMI_LIST);assert(strstr(row[0]," | Standard "));assert(rows==4 && !strcmp(row[1],"Mine") && !strcmp(row[2],"Settings"));
@@ -270,7 +270,7 @@ int main(void)
   {char keep[sizeof file[0]];strcpy(keep,file[0]);
    strcpy(file[1],"LIVESCREENS 1\npage \"Track\"\ngauge rpm 0 0 4 5\nlist \"Mine\"\n#L3L 0 \"\xd0\x90\"\nvalue oil\nvalue rpm\nlist \"Two\"\nvalue oil\n#L3L 0 \"\xc3\x96l\"\n");
    a->select(3);if(strcmp(title,"Settings")){a->hmi(CFW_HMI_LIST);a->select(2);}
-   a->select(at("Import screens from USB"));assert(at("   screens imported")>=0);a->hmi(CFW_HMI_LIST);
+   a->select(at("Import screens from USB"));assert(at("   screen 1 imported")>=0);a->hmi(CFW_HMI_LIST);
    assert(!strcmp(row[1],"Mine") && !strcmp(row[2],"Two"));n=screens;full=0;
    a->select(1);assert(full==1 && screens==n);a->visible(1);run(320);
    assert(seen.page==N57_USER_LIST && !strcmp(asked,"N57/1 PAGE 1 5 0") && !seen.selected);
@@ -294,33 +294,34 @@ int main(void)
   a->stop();end_job();assert(!a->start() && rows==4);
   a->select(2);assert(at("Identifying ECU")>=0);a->select(at(out));assert(!file[0][0] && at("   standard screens")>=0 && at(out)<0);
   a->hmi(CFW_HMI_LIST);assert(rows==6 && !strcmp(row[1],"Driving"));
-  /* The two files of the app and the imported one: chosen in Settings, kept for the next start; nothing is lost and no warning changes. */
-  {static const char *blue="Screens: M Sport blue",*amber="Screens: M Sport amber",*own="Screens: Screen 1",*own2="Screens: Screen 2";char limits[256];
-   a->select(4);assert(!strcmp(title,"Settings") && at(blue)>0 && at(amber)==at(blue)+1 && at(own)<0);
-   second=1;strcpy(limits,settings);a->select(at(amber));assert(choice=='1' && !strcmp(limits,settings));a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Amber") && rows==4);
+  /* The three entries of Settings: always there, chosen from the list or with the wheel, kept for the next start; no warning changes. */
+  {static const char *def="Screens: Default",*one="Screens: Screen 1",*two="Screens: Screen 2";char limits[256];
+   a->select(4);assert(!strcmp(title,"Settings") && at(def)>0 && at(one)==at(def)+1 && at(two)==at(one)+1 && at(out)<0);
+   second=1;strcpy(limits,settings);a->select(at(two));assert(choice=='c' && !strcmp(limits,settings));a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Amber") && rows==4);
    a->stop();if(work)n57_collect_run(0);end_job();assert(!a->start() && rows==4 && !strcmp(row[1],"Amber"));
    a->select(2);n57_link_send(N57_TO_VIEW,"N57/1 CAP fffff 0 DDE / test");n57_link_send(N57_TO_VIEW,"N57/1 LOGSTATE 1 0");run(40);
    strcpy(file[1],"LIVESCREENS 1\nalert oil 125\npage \"Track\"\ngauge rpm 0 0 4 5\nlist \"Mine\"\nvalue oil\n");
-   a->select(at(in));assert(choice=='2' && at(own)==at(amber)+1);a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Mine"));
-   a->select(2);strcpy(limits,settings);a->select(at(blue));assert(choice=='0' && file[0][0] && at(own)>0 && !strcmp(limits,settings));a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Driving"));
+   a->select(at(in));assert(choice=='b' && at("   screen 1 imported")>=0);a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Mine"));
+   a->select(2);strcpy(limits,settings);a->select(at(def));assert(choice=='a' && file[0][0] && !strcmp(limits,settings));a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Driving"));
    /* the same from the graphic view, with the wheel */
    a->select(0);a->visible(1);run(40);while(seen.page!=N57_SETTINGS){press(13);run(40);}
    while(seen.selected!=13){press(10);run(40);}
-   press(8);run(40);assert(seen.set==1 && seen.screens->pages==1 && seen.page==N57_SETTINGS && seen.selected==13);press(8);run(40);assert(seen.set==2 && !strcmp(seen.screens->list[0].title,"Mine"));
+   press(8);run(40);assert(seen.set==1 && !strcmp(seen.screens->list[0].title,"Mine") && seen.page==N57_SETTINGS && seen.selected==13);
+   press(8);run(40);assert(seen.set==2 && !strcmp(seen.screens->list[0].title,"Amber"));press(8);run(40);assert(!seen.set);press(8);run(40);assert(seen.set==1);
    while(seen.selected!=10){press(10);run(40);}
-   press(8);run(40);assert(!seen.set && !seen.imported && seen.selected==13 && !file[0][0]);press(8);run(40);press(8);run(40);assert(!seen.set);
+   press(8);run(40);assert(seen.set==1 && !seen.imported && seen.selected==13 && !file[0][0] && !seen.screens->lists);
    a->visible(0);a->hmi(CFW_HMI_LIST);
-   /* Two files of the user: one import takes both, each can be chosen, and an error in the second one is named and changes nothing. */
-   a->select(4);assert(!strcmp(title,"Settings") && at(own)<0 && at(own2)<0);
-   strcpy(file[1],"LIVESCREENS 1\npage \"Track\"\ngauge rpm 0 0 4 5\nlist \"Mine\"\nvalue oil\n");strcpy(other[1],"LIVESCREENS 1\nalert oil 130\nlist \"Town\"\nvalue oil\n");
-   a->select(at(in));assert(at("   screens 1 and 2 imported")>=0 && choice=='2' && at(own2)==at(own)+1 && !strcmp(other[0],other[1]) && strstr(settings,"limits 0.00 130.00"));
-   a->select(at(own2));assert(choice=='3');a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Town"));a->select(at("Settings"));
+   /* Three files of the user: one import takes them, the entry in use stays, and an error in one of them is named and changes nothing. */
+   strcpy(usual[1],"LIVESCREENS 1\nlist \"Usual\"\nvalue oil\n");strcpy(other[1],"LIVESCREENS 1\nalert oil 130\nlist \"Town\"\nvalue oil\n");
+   strcpy(file[1],"LIVESCREENS 1\npage \"Track\"\ngauge rpm 0 0 4 5\nlist \"Mine\"\nvalue oil\n");
+   a->select(at("Settings"));a->select(at(in));assert(at("   3 screens imported")>=0 && choice=='b' && !strcmp(usual[0],usual[1]) && !strcmp(other[0],other[1]) && strstr(settings,"limits 0.00 130.00"));
+   a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Mine"));a->select(at("Settings"));a->select(at(two));a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Town"));
+   a->select(at("Settings"));a->select(at(def));a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Usual"));a->select(at("Settings"));a->select(at(two));
    strcpy(other[1],"LIVESCREENS 1\nwrong\n");strcpy(file[1],"LIVESCREENS 1\nlist \"New\"\nvalue oil\n");a->select(at(in));
-   assert(at("   screens-2: line 2, unknown word")>=0 && strstr(file[0],"Mine") && strstr(other[0],"Town") && choice=='3');
-   a->hmi(CFW_HMI_LIST);a->select(0);a->visible(1);run(40);while(seen.page!=N57_SETTINGS){press(13);run(40);}while(seen.selected!=13){press(10);run(40);}
-   {unsigned i;for(i=0;i<4;i++){press(8);run(40);assert(seen.set==i && seen.imported==3 && seen.selected==13);}}
-   a->visible(0);a->hmi(CFW_HMI_LIST);file[1][0]=0;strcpy(other[1],other[0]);a->select(at("Settings"));a->select(at(in));assert(at("   screen 2 imported")>=0 && choice=='3' && file[0][0]);
-   a->select(at(out));assert(!file[0][0] && !other[0][0] && at(own)<0 && at(own2)<0);other[1][0]=0;a->hmi(CFW_HMI_LIST);second=0;choice=0;}
+   assert(at("   screens-2: line 2, unknown word")>=0 && strstr(file[0],"Mine") && strstr(other[0],"Town") && choice=='c');
+   strcpy(usual[1],"LIVESCREENS 1\nwrong\n");a->select(at(in));assert(at("   default: line 2, unknown word")>=0);
+   file[1][0]=other[1][0]=0;strcpy(usual[1],"LIVESCREENS 1\nlist \"Again\"\nvalue oil\n");a->select(at(in));assert(at("   default screen imported")>=0 && choice=='a' && file[0][0] && other[0][0]);
+   a->select(at(out));assert(!file[0][0] && !other[0][0] && !usual[0][0] && at(out)<0 && at(two)>0);usual[1][0]=0;a->hmi(CFW_HMI_LIST);second=0;choice=0;}
  }
  a->stop();assert(!n57_collect_wanted());
  end_job();test_performance();test_s2_cockpit();test_switch();

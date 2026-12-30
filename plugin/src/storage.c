@@ -56,8 +56,6 @@ int n57_settings_save(const N57Model *m)
                 m->favorites[0],m->favorites[1],m->favorites[2],m->limits[0],m->limits[1],m->limits[2],m->layout,v<4u?"":m->night?"night 1\n":"night 0\n",v<5u?"":m->eco?"eco 1\n":"eco 0\n",lead);
  return n<=0 || (size_t)n>=sizeof text?-1:cfw_file_write(CFW_DATA,SETTINGS,text,(uint32_t)n);
 }
-#define SCREENS "screens.txt"
-#define SECOND "screens-2.txt"
 #define CHOICE "screens-set.txt"
 static char file[N57_SCREENS_BYTES+1u]; /* one byte more shows that the file is too large */
 static int screens_read(int where,const char *name,N57Screens *s,unsigned *line,long *n)
@@ -72,29 +70,38 @@ static int screens_read(int where,const char *name,N57Screens *s,unsigned *line,
  }
  return n57_screens_parse(file,(size_t)*n,s,line);
 }
-static const char *const own[2]={SCREENS,SECOND}; /* the imported ones have the same two names, in the data folder */
+/* One file for each entry of the menu. The app brings the three; one of the same name in the data folder, imported, takes its place. */
+static const char *const own[N57_SETS]={"screens-default.txt","screens.txt","screens-2.txt"};
 static unsigned kept(void)
 {
- return (cfw_file_size(CFW_DATA,SCREENS)>=0?1u:0u)|(cfw_file_size(CFW_DATA,SECOND)>=0?2u:0u);
+ unsigned i,mine=0;
+ for(i=0;i<N57_SETS;i++)if(cfw_file_size(CFW_DATA,own[i])>=0)mine|=1u<<i;
+ return mine;
 }
-/* Without a choice: the first imported file if there is one, as always, else the first of the app. */
+/* The entry that was chosen, or -1. Letters since 0.9.20. Before, a number: 0 blue and 1 amber of the app, 2 and 3 the imported ones. */
+static int chosen(void)
+{
+ char c=0;
+ if(cfw_file_read(CFW_DATA,CHOICE,0,&c,1)!=1)return -1;
+ return c>='a' && c<(char)('a'+N57_SETS)?c-'a':c=='0'?0:c=='2'?1:c=='1' || c=='3'?2:-1;
+}
+/* Without a choice: Screen 1 or 2 when it was imported, as always, else the default one. */
 unsigned n57_screens_set(unsigned *imported)
 {
- char c=0;unsigned mine=kept();
+ unsigned mine=kept();int set=chosen();
  if(imported)*imported=mine;
- if(cfw_file_read(CFW_DATA,CHOICE,0,&c,1)==1 && c>='0' && c<='3' && n57_set_there(mine,(unsigned)(c-'0')))return (unsigned)(c-'0');
- return mine&1u?2u:mine?3u:0u;
+ return set>=0?(unsigned)set:mine&2u?1u:mine&4u?2u:0u;
 }
 int n57_screens_choose(unsigned set)
 {
- char c=(char)('0'+set);
+ char c=(char)('a'+set);
  return set>=N57_SETS || cfw_file_write(CFW_DATA,CHOICE,&c,1)?-2:0;
 }
 int n57_screens_load(N57Screens *s,unsigned *line)
 {
- long n;unsigned set=n57_screens_set(NULL);
- int rc=set>=2u?screens_read(CFW_DATA,own[set-2u],s,line,&n):set?screens_read(CFW_ASSET,SECOND,s,line,&n):-1;
- return rc==-1?screens_read(CFW_ASSET,SCREENS,s,line,&n):rc;
+ long n;const char *name=own[n57_screens_set(NULL)];int rc=screens_read(CFW_DATA,name,s,line,&n);
+ if(rc==-1)rc=screens_read(CFW_ASSET,name,s,line,&n);
+ return rc==-1?screens_read(CFW_ASSET,own[0],s,line,&n):rc;
 }
 /* What screens_read left in file[], in the data folder. */
 static int screens_keep(const char *name,long n)
@@ -108,31 +115,35 @@ static int screens_keep(const char *name,long n)
  }
  return 0;
 }
-/* Every file on the drive is checked before the first one is kept. The first one goes last: it is the one to show, so it stays in *s. */
+/* Every file on the drive is checked before the first one is kept. The one to show goes last, so it stays in *s: the one that was
+ * chosen, if it is on the drive, else Screen 1, Screen 2 or the default one. */
 int n57_screens_import(N57Screens *s,unsigned *line,unsigned *taken)
 {
- unsigned i,there=0,alerts=0;double alert[3]={0,0,0};long n;int rc;
+ static const unsigned first[N57_SETS]={1,2,0};
+ unsigned i,k,show=N57_SETS,there=0,alerts=0;double alert[3]={0,0,0};long n;int rc,set=chosen();
  *taken=0;
- for(i=0;i<2;i++){
+ for(i=0;i<N57_SETS;i++){
   rc=screens_read(CFW_USB,own[i],s,line,&n);
   if(rc==-1)continue;
   if(rc){*taken=1u<<i;return rc;}
   there|=1u<<i;
  }
  if(!there)return -1;
- for(i=2;i--;)if(there>>i&1u){
-  unsigned k;
+ if(set>=0 && there>>set&1u)show=(unsigned)set;
+ for(i=0;show==N57_SETS;i++)if(there>>first[i]&1u)show=first[i];
+ for(k=1;k<=N57_SETS;k++){
+  i=(show+k)%N57_SETS;if(!(there>>i&1u))continue;
   rc=screens_read(CFW_USB,own[i],s,line,&n);if(!rc)rc=screens_keep(own[i],n);
   if(rc){*taken=1u<<i;memset(s,0,sizeof *s);return rc==-1?-2:rc;} /* -1: the drive went away meanwhile */
-  for(k=0;k<3;k++)if(s->alerts>>k&1u){alerts|=1u<<k;alert[k]=s->alert[k];}
+  {unsigned a;for(a=0;a<3;a++)if(s->alerts>>a&1u){alerts|=1u<<a;alert[a]=s->alert[a];}}
  }
- s->alerts=alerts;memcpy(s->alert,alert,sizeof alert); /* the warnings are of the car, not of a file: both count, the first one wins */
- *taken=there;return n57_screens_choose(there&1u?2u:3u);
+ s->alerts=alerts;memcpy(s->alert,alert,sizeof alert); /* the warnings are of the car, not of a file: all count, the one shown wins */
+ *taken=there;return n57_screens_choose(show);
 }
 int n57_screens_reset(void)
 {
  unsigned i,mine=kept();int rc=0;
- for(i=0;i<2;i++)if(mine>>i&1u && cfw_file_remove(CFW_DATA,own[i]))rc=-2;
+ for(i=0;i<N57_SETS;i++)if(mine>>i&1u && cfw_file_remove(CFW_DATA,own[i]))rc=-2;
  return rc;
 }
 static void name_of(char out[32],unsigned index){snprintf(out,32,"session-%08u.csv",index);}

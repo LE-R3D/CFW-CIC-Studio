@@ -45,7 +45,7 @@ int main(int argc,char **argv)
  f=fopen(argv[2],"rb");assert(f);n=fread(text,1,sizeof text,f);fclose(f);assert(!n57_screens_parse(text,n,&pages,&line) && pages.theme.active);
  for(theme=0;theme<2;theme++){
   assert(!n57_ui_init(&ui,(int)width,(int)height));
-  n57_init(&m,1);n57_demo(&m,1000);strcpy(m.identity,"DDE / D73N57B0 N57");m.imported=3;m.set=3;if(theme)m.screens=&pages;
+  n57_init(&m,1);n57_demo(&m,1000);strcpy(m.identity,"DDE / D73N57B0 N57");m.imported=7;m.set=2;if(theme)m.screens=&pages;
   strcpy(m.screens_note,width<1280?"linea 12, palabra desconocida":"linea 12, encima de otro elemento");for(i=0;i<3;i++)m.limits[i]=2;
   for(k=0;k<=N57_LANGUAGES;k++){
    m.tongue=k;m.cic=2;m.page=N57_SETTINGS;m.selected=15;

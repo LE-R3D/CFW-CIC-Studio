@@ -70,7 +70,7 @@ Réservez ces mesures à un circuit fermé. Pour une analyse plus complète, ave
 | **Puissance** | CV ou kW |
 | **Alerte eau, huile, turbo** | Active votre seuil ; la ligne en dessous le change |
 | **Mode nuit** | Assombrit les pages. Visible seulement si vos écrans ont un thème |
-| **Configuration** | M Sport bleu, M Sport ambre, ou vos écrans importés : Écran 1 et Écran 2. Rien n'est effacé |
+| **Configuration** | L'écran utilisé : Par défaut, Écran 1 ou Écran 2. Au départ, M Sport bleu pour les deux premiers et M Sport ambre pour l'écran 2. Rien n'est effacé |
 | **Limiter à 30 images/s** (Fluidité) | [Ménage le CIC](charge.md), les aiguilles sont un peu moins fluides |
 | **Alerte régime** | Avance de la barre clignotante : sans avance, 0,2, 0,4 (habituel), 0,6 ou 0,8 s |
 | **Affichage** | Pour la page intégrée Conduite : cadrans, numérique, barres ou minimal |
@@ -78,8 +78,8 @@ Réservez ces mesures à un circuit fermé. Pour une analyse plus complète, ave
 | **Journal CSV** | Enregistre toutes les mesures du moteur, la vitesse et la **position** |
 | **Exporter les journaux vers USB** | Copie les journaux dans `CFW_DATA/cic-studio-s2/` sur la clé |
 | **Effacer les maximums de session** | Remet les maximums à zéro |
-| **Importer les écrans depuis l'USB** | Lit `screens.txt` et `screens-2.txt` dans `CFW_DATA/cic-studio-s2/`, en une fois. S'il n'y en a qu'un, l'autre écran est gardé. Avec une erreur dans l'un des deux, rien ne change |
-| **Revenir aux écrans d'origine** | Efface vos écrans importés |
+| **Importer les écrans depuis l'USB** | Lit `screens-default.txt`, `screens.txt` et `screens-2.txt` dans `CFW_DATA/cic-studio-s2/`, en une fois. S'il en manque, la voiture garde les siens. Avec une erreur dans l'un des trois, rien ne change |
+| **Revenir aux écrans d'origine** | Efface vos écrans importés : les trois choix reprennent ceux fournis avec l'application |
 
 En bas, l'application indique le calculateur reconnu et l'état de la liaison.
 

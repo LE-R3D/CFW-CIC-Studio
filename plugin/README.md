@@ -3,7 +3,7 @@
 Experimental adaptation of [BMW CIC Live Monitor](https://github.com/josemalm32/cic-live-monitor) 0.9.1 by josemalm32. It is not an
 official release of that project. PolyForm Noncommercial license, see `LICENSE.md` and `NOTICE.md`.
 
-- **Its own app**: `cic-studio-s2`, version 0.9.19. It is installed next to the official Live Monitor and replaces nothing.
+- **Its own app**: `cic-studio-s2`, version 0.9.20. It is installed next to the official Live Monitor and replaces nothing.
   Screens and logs go in `CFW_DATA/cic-studio-s2/` on the stick.
 - **CFW 0.12.0**, isolated app, framework ABI 7, pinned SDK.
 - S1 styles, compact logos and eight panels: Sport, xDrive, temperatures, turbo, timing, shortcuts, DPF and injection.
@@ -194,8 +194,8 @@ Needs [CFW](https://github.com/josemalm32/cic-plugin-framework) 0.12.0 or later 
 **Settings**: power in kW or PS, CSV logging, export logs to USB, reset session peaks, personal coolant,
 oil and boost alerts, primary or secondary ECU on dual-controller engines, Driving layout,
 smoothness (maximum, or about 30 pictures a second to spare the CIC),
-import screens from USB, and which screens are used: M Sport blue or M Sport amber, which come with the app, or the imported ones, Screen 1 (`screens.txt`) and
-Screen 2 (`screens-2.txt`), which stay in the CIC while another one is in use. "Back to the standard screens" deletes the imported files.
+import screens from USB, and which screens are used: Default (`screens-default.txt`), Screen 1 (`screens.txt`) or Screen 2 (`screens-2.txt`). The app brings the three, M Sport blue
+twice and M Sport amber; an imported file takes the place of the one with its name. "Back to the standard screens" deletes the imported files.
 
 ## How it works
 

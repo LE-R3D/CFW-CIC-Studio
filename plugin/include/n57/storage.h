@@ -16,10 +16,10 @@ int n57_settings_save(const N57Model *m);
 int n57_screens_load(N57Screens *s,unsigned *line);   /* the set in use, see N57Model.set */
 unsigned n57_screens_set(unsigned *imported);         /* which one that is, and which imported files there are, see N57Model.imported */
 int n57_screens_choose(unsigned set);                 /* kept for the next start; the imported files stay */
-/* screens.txt and screens-2.txt, or the one that is there, from CFW_DATA/cic-studio-s2 on the USB drive. With an error in either nothing
- * changes. *taken: a bit per file, those kept or the one with the error. An imported file that is not on the drive stays. */
+/* screens-default.txt, screens.txt and screens-2.txt, those that are there, from CFW_DATA/cic-studio-s2 on the USB drive. With an error in
+ * one of them nothing changes. *taken: a bit per file, those kept or the one with the error. An imported file that is not on the drive stays. */
 int n57_screens_import(N57Screens *s,unsigned *line,unsigned *taken);
-int n57_screens_reset(void);                          /* deletes the imported copies: load gives one of the app */
+int n57_screens_reset(void);                          /* deletes the imported copies: load gives the ones of the app */
 int n57_log_open(N57Log *log,unsigned file_limit,unsigned total_limit);
 int n57_log_write(N57Log *log,const N57Model *m,uint32_t now);
 /* One "time,error,<result>,<request>,0,0" row: why the ECU did not give a value. Written with the next values. */
