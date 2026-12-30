@@ -4,8 +4,9 @@
 
 **CFW-CIC-USB-CHECK** is a USB stick that tells whether **CFW** and **CIC Studio** can be installed in your car, **without installing anything**.
 
-> **Tried in one car only**, a 535d F11 where CFW already worked: the check ran and the report was written. Take version **1.2** or newer: 1.0 did not
-> start, and 1.1 wrongly said "not compatible" in that car. You use the stick at your own risk: read the [disclaimer](disclaimer.md).
+> **Tried in one car only**, a 535d F11 where CFW already worked. Version **1.2** ran every check there, said "compatible" and restarted the CIC.
+> Take it or a newer one: 1.0 did not start, and 1.1 wrongly said "not compatible". You use the stick at your own risk: read the
+> [disclaimer](disclaimer.md).
 
 ## Using it
 

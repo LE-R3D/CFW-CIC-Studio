@@ -27,6 +27,7 @@
 | Air and injection: intake pressure and target, air mass, rail pressure and target, injected quantity | Live values |
 | Cylinder corrections 1 to 4 | Live values |
 | Importing screens made in the editor | Works |
+| [CFW-CIC-USB-CHECK](check-stick.md) 1.2 | Says "compatible", then restarts the CIC |
 
 The car has been driven with several versions, up to 0.9.18. The rev bar that warns before the red zone, the DSC state and the quick return from the
 multimedia and navigation screens are confirmed there, and so is the choice of the language (0.9.18).

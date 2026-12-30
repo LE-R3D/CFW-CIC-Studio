@@ -2,7 +2,11 @@
 
 ## CFW-CIC-USB-CHECK 1.2 · 2026-12-30
 
-Not tried in a car. The figures of the report of 1.1 from the 535d, without a log and with HmiMain no longer looked at, now give "compatible"
+**In the car (535d F11, CFW 0.12.0, CIC Studio 0.9.20):** answer "compatible". 303 KiB free in the flash, 128224 KiB on the hard disk, the
+display test worked at 1280 × 480, the report was written and read back, and the CIC restarted by itself. Not tried on a car without CFW, or where
+the answer should be another one.
+
+On a computer, the figures of the report of 1.1 from the 535d, without a log and with HmiMain no longer looked at, now give "compatible"
 (`test_535d`). All the tests pass with pdksh 5.2.14.
 
 ## Check stick 1.1 · 2026-12-30

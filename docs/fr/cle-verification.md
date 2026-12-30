@@ -4,9 +4,9 @@
 
 **CFW-CIC-USB-CHECK** est une clé USB qui dit si **CFW** et **CIC Studio** peuvent s'installer dans votre voiture, **sans rien installer**.
 
-> **Essayée dans une seule voiture**, une 535d F11 où CFW fonctionnait déjà : le contrôle s'est fait et le rapport a été écrit. Prenez la version **1.2** ou
-> plus récente : la 1.0 ne démarrait pas, et la 1.1 disait à tort « incompatible » sur cette voiture. La clé s'utilise sous votre seule
-> responsabilité : lisez l'[avertissement](avertissement.md).
+> **Essayée dans une seule voiture**, une 535d F11 où CFW fonctionnait déjà. La version **1.2** y a tout contrôlé, a répondu « compatible » et a
+> redémarré le CIC. Prenez-la, ou une plus récente : la 1.0 ne démarrait pas, et la 1.1 disait à tort « incompatible ». La clé s'utilise sous votre
+> seule responsabilité : lisez l'[avertissement](avertissement.md).
 
 ## L'utiliser
 
