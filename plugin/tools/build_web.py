@@ -35,10 +35,10 @@ def digest():
     return h.hexdigest()
 
 def engines():
-    """Signals of every engine ECU, for the editor. Boost and power are worked out, as in n57_available()."""
+    """Signals of every engine ECU, for the editor. Boost and power (32, 33) are worked out; 34 and 35 are for the log only, as in n57_available()."""
     found={}
     for entry in json.loads((ROOT/'profiles/ef/coverage.json').read_text(encoding='utf8')):
-        ids=found.setdefault(entry['ecu'],set());ids.update(int(i) for i in entry.get('signals',{}) if int(i)<32)
+        ids=found.setdefault(entry['ecu'],set());ids.update(int(i) for i in entry.get('signals',{}) if int(i)<32 or int(i)==36)
         if {3,4}<=ids:ids.add(32)
         if {0,5}<=ids:ids.add(33)
     lines=[json.dumps(k)+': '+json.dumps(sorted(v)) for k,v in sorted(found.items()) if v]

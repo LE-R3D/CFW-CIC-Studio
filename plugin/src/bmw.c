@@ -12,7 +12,7 @@ static const struct {unsigned signal;double min,max,step,start;const char *name;
 };
 /* The other languages have their accents in text.h. The source texts have no accents (the LVGL fonts did not carry them). BMW's font does. */
 static const char *const accents[][2]={
- {"Automatico","Autom\xc3\xa1tico"},{"automatico","autom\xc3\xa1tico"},{"imagenes","im\xc3\xa1genes"},{"regimen","r\xc3\xa9gimen"},{"anticipacion","anticipaci\xc3\xb3n"},{"Configuracion","Configuraci\xc3\xb3n"},{"ambar","\xc3\xa1mbar"},{"Admision","Admisi\xc3\xb3n"},{"Atmosferica","Atmosf\xc3\xa9rica"},{"Inyeccion","Inyecci\xc3\xb3n"},
+ {"Automatico","Autom\xc3\xa1tico"},{"automatico","autom\xc3\xa1tico"},{"imagenes","im\xc3\xa1genes"},{"regimen","r\xc3\xa9gimen"},{"anticipacion","anticipaci\xc3\xb3n"},{"Configuracion","Configuraci\xc3\xb3n"},{"ambar","\xc3\xa1mbar"},{"Admision","Admisi\xc3\xb3n"},{"Bateria","Bater\xc3\xad""a"},{"Atmosferica","Atmosf\xc3\xa9rica"},{"Inyeccion","Inyecci\xc3\xb3n"},
  {"Hollin","Holl\xc3\xadn"},{"Correccion","Correcci\xc3\xb3n"},{"regeneracion","regeneraci\xc3\xb3n"},
  {"presion","presi\xc3\xb3n"},{"Presion","Presi\xc3\xb3n"},{"averias","aver\xc3\xad""as"},{"Averias","Aver\xc3\xad""as"},
  {"Conduccion","Conducci\xc3\xb3n"},{"conexion","conexi\xc3\xb3n"},{"Conexion","Conexi\xc3\xb3n"},
@@ -94,7 +94,7 @@ static void number(const N57Bmw *b,unsigned id,double raw,char *out,size_t cap)
  if(!strcmp(unit,"C"))unit="\xc2\xb0""C";
  else if(!strcmp(unit,"deg"))unit="\xc2\xb0";
  snprintf(out,cap,(id==N57_BOOST || (id>=N57_CORR1 && id<=N57_CORR6) || id==N57_LAMBDA1 || id==N57_LAMBDA2 || id==N57_FUEL_LOW)?"%.2f %s":
-          id==N57_IGNITION?"%.1f %s":"%.0f %s",v,unit);
+          id==N57_IGNITION || id==N57_BATTERY?"%.1f %s":"%.0f %s",v,unit);
 }
 static void values(List *l,uint32_t now)
 {

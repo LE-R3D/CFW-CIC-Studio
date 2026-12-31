@@ -18,7 +18,9 @@ enum N57Signal {
  N57_IGNITION, N57_LAMBDA1, N57_LAMBDA2, N57_THROTTLE, N57_WASTEGATE, N57_FUEL_LOW,
  N57_BOOST, N57_POWER,
  /* CSV export only: never on screen, read only while logging. */
- N57_DPF_DIFF_FLT, N57_DPF_DIFF_RAW, N57_SIGNALS
+ N57_DPF_DIFF_FLT, N57_DPF_DIFF_RAW,
+ /* On screen like the first ones. Last, so that the numbers in logs, settings and profiles stay. */
+ N57_BATTERY, N57_SIGNALS
 };
 typedef unsigned long long N57Mask; /* one bit per signal: more than 32 signals */
 #define N57_BIT(id) ((N57Mask)1<<(id))
@@ -29,12 +31,13 @@ typedef unsigned long long N57Mask; /* one bit per signal: more than 32 signals 
 #define N57_PAGE_SLOTS 20 /* most values on one page */
 #define N57_TABS 9        /* most pages of the graphic view: 8 of the user and Settings */
 #define N57_USER_LIST 32u /* page number of the first list of the user; his graphic pages start at N57_PAGES */
-#define N57_ENGINE_MASK (N57_BIT(N57_MAP)|N57_RANGE(N57_BOOST_TARGET,N57_EGT)|N57_RANGE(N57_PEDAL,N57_IGNITION))
-#define N57_EXPORT_MASK N57_RANGE(N57_DPF_DIFF_FLT,N57_SIGNALS)
+#define N57_ENGINE_MASK (N57_BIT(N57_MAP)|N57_RANGE(N57_BOOST_TARGET,N57_EGT)|N57_RANGE(N57_PEDAL,N57_IGNITION)|N57_BIT(N57_BATTERY))
+#define N57_EXPORT_MASK N57_RANGE(N57_DPF_DIFF_FLT,N57_BATTERY)
 /* Signals a profile may read: measured values and export-only channels, not derived ones. */
 #define N57_READABLE(id) ((id)<N57_BOOST || ((id)>=N57_DPF_DIFF_FLT && (id)<N57_SIGNALS))
 #define N57_PETROL_MASK N57_RANGE(N57_IGNITION,N57_BOOST) /* shown on the DPF page slot */
-#define N57_READ_MASK (N57_BIT(N57_BOOST)-1u) /* derived signals are never read */
+#define N57_LIVE(id) ((id)<N57_BOOST || (id)==N57_BATTERY) /* read from the ECU for the screen */
+#define N57_READ_MASK ((N57_BIT(N57_BOOST)-1u)|N57_BIT(N57_BATTERY)) /* derived signals are never read */
 enum N57Quality { N57_MISSING, N57_VALID, N57_REJECTED };
 enum N57Source { N57_DIAG=1, N57_CIC=2, N57_DEMO=3 };
 enum N57Page { N57_DRIVE, N57_ENGINE, N57_DPF, N57_CHARTS, N57_SETTINGS };

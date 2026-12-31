@@ -112,7 +112,8 @@ Cliquez sur une mesure, ou glissez-la sur l'aperçu. Un N57 en propose 28 :
 - **Filtre à particules** : suies, cendres, régénération, distance, température, pression différentielle ;
 - **Cylindres** : corrections 1 à 6.
 
-Les moteurs essence ont leurs propres mesures, par exemple l'avance à l'allumage ou le lambda, si leur calculateur les fournit.
+Les moteurs essence ont leurs propres mesures, par exemple l'avance à l'allumage ou le papillon, si leur calculateur les fournit.
+**Expérimental, après la 0.9.22, pas encore essayé en voiture :** la tension de batterie existe pour presque tous les moteurs, et le lambda avant le filtre à particules pour 26 calculateurs diesel. Un fichier qui contient la batterie est refusé en entier par la version 0.9.22 et les précédentes.
 
 Chaque mesure peut s'afficher de plusieurs façons :
 

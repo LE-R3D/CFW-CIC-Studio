@@ -33,7 +33,8 @@ int main(void)
  assert(!strcmp(s.page[0].widget[5].text,"Mi # coche"));
  assert(s.page[1].stock && s.page[1].page==N57_ENGINE);
  assert(s.list[0].count==2 && s.list[0].signal[1]==N57_COOLANT);
- for(i=0;i<N57_SIGNALS;i++){const char *k=n57_signal_key(i);assert(i<N57_DPF_DIFF_FLT?n57_signal_find(k)==(int)i:!k);}
+ for(i=0;i<N57_SIGNALS;i++){const char *k=n57_signal_key(i);assert(N57_READABLE(i) && !N57_LIVE(i)?!k:n57_signal_find(k)==(int)i);}
+ assert(n57_signal_find("battery")==36);
  assert(n57_signal_find("")<0);
  bad("",N57_SCREENS_HEADER,1);bad("hello\n",N57_SCREENS_HEADER,1);bad("LIVESCREENS 2\n",N57_SCREENS_HEADER,1);
  bad(H,N57_SCREENS_EMPTY,1);bad(H "\npages \"A\"\n",N57_SCREENS_WORD,3);
@@ -76,7 +77,7 @@ int main(void)
    assert(s.pages<=N57_USER_PAGES && s.lists<=N57_USER_LISTS);
    for(p=0;p<s.pages;p++)for(w=0;w<s.page[p].count;w++){
     const N57Widget *x=&s.page[p].widget[w];
-    assert(x->x+x->w<=12 && x->y+x->h<=6 && (!x->ranged || x->min<x->max) && x->signal[0]<N57_DPF_DIFF_FLT);
+    assert(x->x+x->w<=12 && x->y+x->h<=6 && (!x->ranged || x->min<x->max) && (x->signal[0]<N57_DPF_DIFF_FLT || x->signal[0]==N57_BATTERY));
    }
   }
  }

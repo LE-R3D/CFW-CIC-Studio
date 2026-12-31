@@ -42,7 +42,8 @@ every return.
 
 - Actual front axle torque: the car does not answer this request.
 - Oil level and tyre pressure: the app cannot read them on any model.
-- Ignition timing, lambda, throttle, wastegate and low fuel pressure: the profile of this diesel does not provide them.
+- Lambda, with 0.9.22. The read added afterwards has not been tried in a car yet.
+- Ignition timing, throttle, wastegate and low fuel pressure: the profile of this diesel does not provide them.
 
 ## Other cars
 
@@ -108,7 +109,7 @@ is not recognised, the app does not invent any values.
 
 ### 3. What can differ between cars
 
-- **The number of measures.** An N57 offers up to 28. A missing value is shown as dashes.
+- **The number of measures.** An N57 offers up to 28 with 0.9.22, and 30 with battery and lambda (experimental, not tried in a car yet). A missing value is shown as dashes.
 - **The xDrive panel**: F series with a recognised ICM and transfer case, tried in the F11. Since 0.9.22 also the transfer cases of the E90, E91 and E92, the
   X5 and X6 E70 and E71, and the X1 E84: front torque, target and state of the clutch. These E series reads have not been tried in any car. The E60 and E61
   are not in the list.

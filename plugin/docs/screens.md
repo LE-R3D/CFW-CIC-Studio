@@ -187,7 +187,8 @@ overlap. A page takes up to 12.
 
 `rpm` `coolant` `oil` `map` `baro` `torque` `boost_target` `rail` `rail_target` `iat` `maf` `injection` `egt` `egt_dpf`
 `dpf_diff` `soot` `ash` `regen` `regen_distance` `pedal` `corr1` to `corr6` `ignition` `lambda1` `lambda2` `throttle`
-`wastegate` `fuel_low` `boost` `power`
+`wastegate` `fuel_low` `boost` `power` `battery`
 
 The [CSV log](../README.md#csv-log) table describes them. A signal that the engine does not give shows `--` and is not requested.
+`battery` is new after 0.9.22: 0.9.22 and older turn down a whole file that has it.
 The file only chooses among these signals: it cannot define requests to the car.

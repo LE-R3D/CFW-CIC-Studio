@@ -115,7 +115,8 @@ Click a measure, or drag it onto the preview. An N57 offers 28:
 - **Filtre à particules** (particulate filter): soot, ash, regeneration, distance, temperature, differential pressure;
 - **Cylindres**: corrections 1 to 6.
 
-Petrol engines have their own measures, such as ignition timing or lambda, when their ECU provides them.
+Petrol engines have their own measures, such as ignition timing or throttle, when their ECU provides them.
+**Experimental, after 0.9.22, not tried in a car yet:** battery voltage exists for almost every engine, and lambda before the particulate filter for 26 diesel ECUs. Version 0.9.22 and older turn down a whole file that has the battery.
 
 Each measure can be shown in several ways:
 

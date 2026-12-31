@@ -12,7 +12,8 @@ static void usual_range(const N57Model *m,const N57Widget *w,float *min,float *m
  else if(id==N57_COOLANT || id==N57_OIL){*min=40;*max=w->kind==N57_W_GAUGE?140.0f:130.0f;}
  else if(id==N57_POWER)*max=220;
  else if(id==N57_TORQUE)*max=800;
- else if(id==N57_LAMBDA1 || id==N57_LAMBDA2)*max=2;
+ else if(id==N57_LAMBDA1 || id==N57_LAMBDA2)*max=strncmp(m->identity,"DDE / ",6)?2.0f:5.0f; /* a diesel runs lean */
+ else if(id==N57_BATTERY){*min=10;*max=16;}
 }
 /* What a bar shows: shift lights flash as a whole, a bar goes out and on, when the engine speed is in the red zone or soon will be (usual: where that
  * starts, as a part of the scale, in a file that gives no zones). */
@@ -220,11 +221,11 @@ static void user_trace(N57Ui *u,const N57Model *m,uint32_t now)
   uint32_t n=(uint32_t)(now-u->trace_stamp)/1000u-1u;
   if(n>=N57_HISTORY)u->trace_count=0;
   else while(n--){
-   for(i=0;i<N57_DPF_DIFF_FLT;i++)u->trace[i][u->trace_head]=N57_NO_VALUE;
+   for(i=0;i<N57_SIGNALS;i++)u->trace[i][u->trace_head]=N57_NO_VALUE;
    u->trace_head=(u->trace_head+1u)%N57_HISTORY;if(u->trace_count<N57_HISTORY)u->trace_count++;
   }
  }
- for(i=0;i<N57_DPF_DIFF_FLT;i++)u->trace[i][u->trace_head]=n57_valid(m,i,now)?(float)m->sample[i].value:N57_NO_VALUE;
+ for(i=0;i<N57_SIGNALS;i++)u->trace[i][u->trace_head]=n57_valid(m,i,now)?(float)m->sample[i].value:N57_NO_VALUE;
  u->trace_head=(u->trace_head+1u)%N57_HISTORY;if(u->trace_count<N57_HISTORY)u->trace_count++;
  u->trace_stamp=now;u->traced++;
 }

@@ -42,7 +42,8 @@ au mieux, pas à chaque retour.
 
 - Le couple réel sur l'essieu avant : la voiture ne répond pas à cette demande.
 - Le niveau d'huile et la pression des pneus : le module ne sait pas les lire, sur aucun modèle.
-- L'avance à l'allumage, le lambda, le papillon, la wastegate et la basse pression de carburant : le profil de ce diesel ne les fournit pas.
+- Le lambda, avec la 0.9.22. La lecture ajoutée ensuite n'a pas encore été essayée en voiture.
+- L'avance à l'allumage, le papillon, la wastegate et la basse pression de carburant : le profil de ce diesel ne les fournit pas.
 
 ## Les autres voitures
 
@@ -108,7 +109,7 @@ calculateur ; si elle ne le reconnaît pas, le module n'affiche aucune valeur in
 
 ### 3. Ce qui peut changer d'une voiture à l'autre
 
-- **Le nombre de mesures.** Un N57 en propose jusqu'à 28. Une valeur absente s'affiche avec des tirets.
+- **Le nombre de mesures.** Un N57 en propose jusqu'à 28 avec la 0.9.22, et 30 avec la batterie et le lambda (expérimental, pas encore essayé en voiture). Une valeur absente s'affiche avec des tirets.
 - **Le volet xDrive** : séries F avec l'ICM et la boîte de transfert reconnus, essayé dans la F11. Depuis la 0.9.22, aussi les boîtes de transfert des E90,
   E91 et E92, des X5 et X6 E70 et E71, et du X1 E84 : couple avant, consigne et état de l'embrayage. Cette lecture des séries E n'a été essayée dans aucune
   voiture. Une E60 ou E61 n'est pas dans la liste.

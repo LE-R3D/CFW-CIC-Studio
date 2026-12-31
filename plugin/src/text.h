@@ -107,6 +107,7 @@ static const struct {const char *es,*to[7];} translations[]={
     {"Avance encendido",{"Ignition advance","Avance allumage","Zündwinkel","Anticipo accensione","Ontstekingsvervroeging","Avanço da ignição","Kąt zapłonu"}},
     {"Lambda banco 1",{"Lambda bank 1","Lambda banc 1","Lambda Bank 1","Lambda bancata 1","Lambda bank 1","Lambda banco 1","Lambda bank 1"}},
     {"Lambda banco 2",{"Lambda bank 2","Lambda banc 2","Lambda Bank 2","Lambda bancata 2","Lambda bank 2","Lambda banco 2","Lambda bank 2"}},
+    {"Bateria",{"Battery","Batterie","Batterie","Batteria","Accu","Bateria","Akumulator"}},
     {"Mariposa",{"Throttle","Papillon","Drosselklappe","Farfalla","Gasklep","Borboleta","Przepustnica"}},
     {"Baja presion gasolina",{"Low fuel pressure","Basse pression essence","Kraftstoffniederdruck","Bassa pressione benzina","Lage brandstofdruk","Baixa pressão gasolina","Niskie ciśnienie paliwa"}},
     {"Gasolina",{"Petrol","Essence","Benzin","Benzina","Benzine","Gasolina","Benzyna"}},

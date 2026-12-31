@@ -81,16 +81,16 @@ N57/1 A <id>
   and protection are valid; the three times are when each was read. With an E series transfer case the ICM index is 0, the one of the VTG has 16 bits,
   mode is the torque of the front axle in Nm and protection is fault × 8 + state of the clutch. A VTG index of `S2_NONE` says that no unit answers.
 - Bit 62 of the mask of `PAGE` (`S2_WATCH`) is not a signal: it says that the xDrive panel is in front. The collector takes it off
-  before it plans the engine reads. Signals use bits 0 to 35.
+  before it plans the engine reads. Signals use bits 0 to 36.
 - Snapshots use a persistent cursor and repair values, metadata and results after a full queue.
 - Commands are retried until `A` (ACK) and de-duplicated by id, so side effects such as export are not
   repeated. The visible page is re-announced periodically.
 
 ## Data model
 
-34 signals (`enum N57Signal` in `include/n57/core.h`): 26 diesel and common values, 6 petrol values
-(ignition advance, lambda bank 1 and 2, throttle, wastegate duty, low-pressure fuel) and two derived
-values (relative boost, estimated power). Signal sets travel as 64-bit masks (`N57Mask`). Each signal has
+35 signals for the screen (`enum N57Signal` in `include/n57/core.h`): 26 diesel and common values, 6 petrol values
+(ignition advance, lambda bank 1 and 2, throttle, wastegate duty, low-pressure fuel; many diesels give lambda bank 1 too), two derived
+values (relative boost, estimated power) and battery voltage, number 36. 34 and 35 are for the CSV log only. Signal sets travel as 64-bit masks (`N57Mask`). Each signal has
 a range and a time-to-live. A sample
 is `VALID`, `MISSING` or `REJECTED`; a value older than its TTL is shown as unavailable. Relative boost
 is absolute manifold pressure minus barometric pressure; estimated power derives from RPM and torque

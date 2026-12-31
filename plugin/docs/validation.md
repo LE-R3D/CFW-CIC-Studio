@@ -1,5 +1,19 @@
 # Validation status
 
+## Battery voltage and diesel lambda · experimental, not released
+
+**Not tried in a car.** On a computer, with a simulated ECU that takes 40 ms to answer (535d, D73N57E0; `tests/test_battery.c`):
+
+| Requests a second | 0.9.22 | with both values |
+|---|---|---|
+| Driving page | 16.1 | 16.1 |
+| Engine page (battery) | 24.6 | 24.6 |
+| DPF page (lambda) | 0.9 | 1.8 |
+| CSV log | 24.2 | 24.3 |
+
+The values reach the view through the direct read and through F303, and a lambda over 16 shows no value. Every sample of the 84 battery and
+26 lambda reads goes through the decoder of the app. The reads themselves are taken over from Live Monitor 0.9.7, not checked against BMW tables.
+
 ## CFW-CIC-USB-CHECK 1.2 · 2026-12-30
 
 **In the car (535d F11, CFW 0.12.0, CIC Studio 0.9.20):** answer "compatible". 303 KiB free in the flash, 128224 KiB on the hard disk, the

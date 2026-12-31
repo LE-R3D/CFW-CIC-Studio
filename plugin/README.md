@@ -157,7 +157,7 @@ which therefore sees the area of the route.
 | 1 | Coolant | 19 | Accelerator pedal |
 | 2 | Oil | 20 to 25 | Cylinder corrections 1 to 6 |
 | 3 | Intake manifold absolute pressure | 26 | Ignition advance |
-| 4 | Atmospheric pressure | 27, 28 | Lambda bank 1, bank 2 |
+| 4 | Atmospheric pressure | 27, 28 | Lambda bank 1, bank 2 (many diesels: 27, before the DPF) |
 | 5 | Engine torque | 29 | Throttle |
 | 6 | Boost target (absolute) | 30 | Wastegate |
 | 7, 8 | Rail pressure, rail target | 31 | Low-pressure fuel |
@@ -166,7 +166,7 @@ which therefore sees the area of the route.
 | 11 | Injection quantity | 34 | DPF pressure drop, filtered (CSV only) |
 | 12, 13 | Exhaust temperature, DPF inlet temperature | 35 | DPF pressure drop, uncorrected (CSV only) |
 | 14 | DPF pressure drop (corrected, as INPA/ISTA) | | |
-| 15, 16 | Soot mass, ash mass | | |
+| 15, 16 | Soot mass, ash mass | 36 | Battery voltage |
 | 17 | Regeneration active | | |
 
 Values 34 and 35 are read only while logging and never appear on screen. Pressures are in hPa

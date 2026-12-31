@@ -2,6 +2,7 @@ import importlib.util
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 import zipfile
@@ -18,6 +19,27 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(len(files), len(set(k.lower() for k in files)))
         self.assertEqual(files['MSV70.profile'], ROOT/'profiles/ef/MSV70.profile')
         self.assertIn('candidate-MSV70.profile', files)
+
+    def test_battery_and_diesel_lambda_decode(self):
+        """The reads of Live Monitor 0.9.7: every sample goes through the decoder of the app, and 14 V or lambda 2 fit in the reply."""
+        found={36:0,27:0}
+        with tempfile.TemporaryDirectory() as temp:
+            exe=Path(temp)/'decode';copy=Path(temp)/'copy.profile'
+            subprocess.run(['gcc','-std=c99','-Iinclude','src/core.c','src/profile.c','tests/ef_decode.c','-lm','-o',str(exe)],cwd=ROOT,check=True)
+            for item in json.loads((ROOT/'profiles/ef/coverage.json').read_text(encoding='utf8')):
+                text=(ROOT/'profiles/ef'/(item['ecu']+'.profile')).read_text(encoding='ascii') if item.get('signals') else ''
+                for sig,usual in ((36,14),(27,2)):
+                    s=item.get('signals',{}).get(str(sig))
+                    if not s or (sig==27 and not {'12','13','14','15'}&set(item['signals'])):continue
+                    self.assertIn(s['line'],text.splitlines(),item['ecu'])
+                    f=s['line'].split();width,scale,offset=int(f[4]),float(f[7]),float(f[8])
+                    raw=round((usual-offset)/scale);self.assertTrue(0<=raw<256**width,item['ecu'])
+                    data=[(r,v*s['factor']) for r,v in s['samples']]+[(raw,raw*scale+offset)]
+                    copy.write_text(text.replace('verified 1','verified 0'),encoding='ascii')
+                    out=subprocess.run([str(exe),str(copy)],input=''.join(f'{sig} {r} {v:.17g}\n' for r,v in data),text=True,capture_output=True)
+                    self.assertEqual(out.returncode,0,item['ecu']);self.assertTrue(int(out.stdout.split()[2])>>sig&1,item['ecu'])
+                    found[sig]+=1
+        self.assertEqual(found[36],84);self.assertEqual(found[27],26)
 
     def test_the_s2_profile_is_the_one_in_the_app(self):
         """Every request of S2 comes from a profile that travels in the package, and only reads."""

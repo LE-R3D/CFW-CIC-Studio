@@ -63,11 +63,11 @@ static int identify(N57Session *s,const N57Profile *p,int automatic,N57Response 
 }
 /* Goes on where the queue was full. Every value, status and result is sent again and again. */
 static void publish(const N57Model *m,const char *status,
-                    const char *identity,unsigned *cursor,uint32_t told[N57_BOOST])
+                    const char *identity,unsigned *cursor,uint32_t told[N57_SIGNALS])
 {
  unsigned burst,i;
  /* What has just been read goes first, at once and all together: the needles move by it. */
- for(i=0;i<N57_BOOST;i++){
+ for(i=0;i<N57_SIGNALS;i++)if(N57_LIVE(i)){
   const N57Sample *a=&m->sample[i],*t=&m->sample[N57_TORQUE];char b[N57_WIRE_MAX];int pair;
   if(a->quality!=N57_VALID || a->stamp==told[i])continue;
   pair=i==N57_RPM && t->quality==N57_VALID && t->stamp==a->stamp && t->source==a->source;
@@ -81,15 +81,16 @@ static void publish(const N57Model *m,const char *status,
   const N57Sample *rpm=&m->sample[N57_RPM],*torque=&m->sample[N57_TORQUE];
   int pair=rpm->quality==N57_VALID && torque->quality==N57_VALID &&
            rpm->stamp==torque->stamp && rpm->source==torque->source;
-  if(slot==N57_TORQUE && pair){*cursor=(*cursor+1u)%(N57_BOOST+3u);continue;}
+  if(slot==N57_TORQUE && pair){*cursor=(*cursor+1u)%(N57_BOOST+4u);continue;}
   if(slot==N57_RPM && pair)snprintf(b,sizeof b,"N57/1 P %.9g %.9g %lu %u",rpm->value,torque->value,(unsigned long)rpm->stamp,rpm->source);
   else if(slot<N57_BOOST)n57_wire_sample(b,sizeof b,slot,&m->sample[slot]);
   else if(slot==N57_BOOST)snprintf(b,sizeof b,"N57/1 T %.95s",status);
   else if(slot==N57_BOOST+1 && !m->available)snprintf(b,sizeof b,"N57/1 I %.95s",identity);
   else if(slot==N57_BOOST+1)snprintf(b,sizeof b,"N57/1 CAP %llx %u %.95s",(unsigned long long)m->available,m->secondary,identity);
+  else if(slot==N57_BOOST+2)n57_wire_sample(b,sizeof b,N57_BATTERY,&m->sample[N57_BATTERY]);
   else snprintf(b,sizeof b,"N57/1 LOGSTATE %u %u",m->logging,m->log_error);
   if(n57_link_send(N57_TO_VIEW,b))break;
-  *cursor=(*cursor+1u)%(N57_BOOST+3u);
+  *cursor=(*cursor+1u)%(N57_BOOST+4u);
  }
 }
 /* An ECU that stays silent (ignition off, for one) is asked less and less. A key or a view asks at once. */
@@ -107,7 +108,7 @@ void n57_collect(void *unused)
  char packet[N57_WIRE_MAX],status[96],identity[96],shown[96]="";
  uint32_t now,last_log=0,last_id=0,due[N57_PROFILE_READS];
  /* Per job: times the ECU answered that it does not have it. Kept while the same ECU answers. */
- uint32_t told[N57_BOOST]; /* stamp of what the view has */
+ uint32_t told[N57_SIGNALS]; /* stamp of what the view has */
  unsigned char refused[N57_PROFILE_READS],known[64];unsigned known_size=0;
  /* switched: read the other way (direct or F303) since the profile's own way failed. silent: blocks
     in a row without a usable answer, on an ECU that never gave one. */
@@ -116,7 +117,7 @@ void n57_collect(void *unused)
  /* length: data bytes of each job's own reply, known after its first read. */
  unsigned char length[N57_PROFILE_READS];N57Group group;unsigned group_limit=N57_GROUP_JOBS,group_failures=0;
  N57Mask need=~(N57Mask)0;unsigned page=0,ready=0,valid_profile,next=0,cursor=0,failures=0,retry_ms=0,mute=0;uint32_t mute_ms=0; /* mute: no ECU answers, since mute_ms */
- int automatic,loaded,quick=0; /* quick: a rev bar is in front */
+ int automatic,loaded,diesel=0,quick=0; /* quick: a rev bar is in front */
  (void)unused;
  n57_init(&m,0);m.available=0;memset(&log,0,sizeof log);memset(due,0,sizeof due);memset(refused,0,sizeof refused);
  memset(switched,0,sizeof switched);memset(fault,0,sizeof fault);memset(length,0,sizeof length);
@@ -194,7 +195,7 @@ void n57_collect(void *unused)
     const EngineDef *engine=engine_lookup(&response,profile.target);
     int same=known_size && known_size==response.size && !memcmp(known,response.bytes,known_size);
     if(!same)log_identity(&response,engine?engine->name:"-");
-    strcpy(identity,"ECU");
+    strcpy(identity,"ECU");diesel=engine && engine->diesel;
     if(engine)snprintf(identity,sizeof identity,"%s / %s %s",engine->diesel?"DDE":"DME",engine->name,engine->family);
     if(same || engine_select(&profile,&response,engine)){
      if(!same){
@@ -223,6 +224,7 @@ void n57_collect(void *unused)
     if(refused[j]>=2u || !(readable & N57_BIT(profile.reads[i].signal)) ||
        !(m.logging || (need & N57_BIT(profile.reads[i].signal))))continue;
     ms=n57_interval(profile.reads[i].signal,page);if(quick && (profile.reads[i].signal==N57_RPM || profile.reads[i].signal==N57_TORQUE))ms=20u;
+    if(diesel && profile.reads[i].signal==N57_LAMBDA1 && ms<500u)ms=500u; /* on a petrol engine it steers the mixture */
     if(ms<wanted[j])wanted[j]=ms;
    }
    for(checked=0;checked<profile.job_count;checked++){

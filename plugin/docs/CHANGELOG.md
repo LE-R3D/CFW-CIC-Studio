@@ -1,5 +1,15 @@
 # Changelog
 
+## Not released · experimental: battery voltage and diesel lambda
+
+Not tried in a car. The reads come from josemalm32's Live Monitor 0.9.7.
+
+- **Battery voltage** (`battery`, number 36) in 84 of the 85 engine profiles: Engine page, menu, pages and lists of the user, charts and CSV log.
+- **Lambda on 26 diesels** (`lambda1`): the sensor before the particulate filter. A diesel runs lean, so its usual range is 0 to 5.
+- Asked only while a page shows them or the CSV log runs. Up to 32 reads per profile instead of 28.
+- Fixed: the signals of an engine went through 32 bits, which would have hidden battery.
+- The editor has both, in its previews too. A file with `battery` is turned down by 0.9.22 and older.
+
 ## 0.9.22 · experimental
 
 - **The first row of the menu is now "Start CIC Studio"**, in the eight languages, in place of "Graphic view" with the name of the theme and a code.

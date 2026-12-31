@@ -196,7 +196,7 @@ function textField(label, value, clean, set) {
 }
 function signalField(label, value, set, optional) {
   const select = el('select', {}, optional ? el('option', { value: '' }, t('none')) : null,
-    ...live.signals.map((s) => el('option', { value: s, selected: s === value }, signalName(s) + (has(s) ? '' : ` · ${t('missingTag')}`))));
+    ...live.signals.filter(Boolean).map((s) => el('option', { value: s, selected: s === value }, signalName(s) + (has(s) ? '' : ` · ${t('missingTag')}`))));
   select.onchange = () => change(() => set(select.value));
   return field(label, select);
 }
@@ -247,7 +247,7 @@ function listFields(l) {
   });
   if (l.values.length < M.MAX_VALUES) {
     const select = el('select', { 'aria-label': t('addValue') }, el('option', { value: '' }, t('addValue')),
-      ...live.signals.filter((s) => !l.values.includes(s)).map((s) => el('option', { value: s }, signalName(s) + (has(s) ? '' : ` · ${t('missingTag')}`))));
+      ...live.signals.filter((s) => s && !l.values.includes(s)).map((s) => el('option', { value: s }, signalName(s) + (has(s) ? '' : ` · ${t('missingTag')}`))));
     select.onchange = () => change(() => { l.values.push(select.value); });
     out.push(field('', select));
   }

@@ -42,7 +42,7 @@ export async function openPreview() {
       context.putImageData(image, 0, 0);
     },
   };
-  for (let i = 0; i < live._live_signals(); i++) api.signals.push(string(live._live_key(i)));
+  for (let i = 0; i < live._live_signals(); i++) api.signals.push(string(live._live_key(i))); // '' = only in the CSV log
   api.open(1280);
   return api;
 }

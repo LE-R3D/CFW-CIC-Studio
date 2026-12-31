@@ -39,8 +39,8 @@ int live_load(unsigned size)
 }
 unsigned live_line(void){return line;}
 const char *live_reason(void){return n57_screens_error(rc);}
-unsigned live_signals(void){return N57_DPF_DIFF_FLT;}
-const char *live_key(unsigned id){return n57_signal_key(id);}
+unsigned live_signals(void){return N57_SIGNALS;}
+const char *live_key(unsigned id){const char *k=n57_signal_key(id);return k?k:"";} /* "": only in the CSV log */
 const char *live_unit(unsigned id){return n57_display_unit(&model,id);}
 double live_min(unsigned id){return n57_definition[id].min;}
 double live_max(unsigned id){return n57_definition[id].max;}
@@ -86,10 +86,9 @@ void live_drive(unsigned now)
  /* up to the red zone, where the rev bar blinks */
  n57_sample(&model,N57_RPM,800+1.2*(model.sample[N57_RPM].value-800),model.sample[N57_RPM].stamp,model.sample[N57_RPM].source);
  if(coast)n57_sample(&model,N57_TORQUE,-0.2*coast,model.sample[N57_RPM].stamp,model.sample[N57_RPM].source);
- for(i=0;i<N57_BOOST;i++)if(!(model.available>>i&1u))model.sample[i].quality=N57_MISSING;
-  else if(!n57_valid(&model,i,now))
+ for(i=0;i<N57_SIGNALS;i++)if(!(model.available>>i&1u))model.sample[i].quality=N57_MISSING;
+  else if(N57_LIVE(i) && !n57_valid(&model,i,now))
    n57_sample(&model,i,n57_definition[i].min+(n57_definition[i].max-n57_definition[i].min)*wave,now,N57_DEMO);
- for(;i<N57_DPF_DIFF_FLT;i++)if(!(model.available>>i&1u))model.sample[i].quality=N57_MISSING;
  {S2Drive *d=&model.drive;d->mode=3;d->target=(int)(320.0*wave);d->protection=0;d->mask=7;for(i=0;i<3;i++)d->when[i]=now;}
  model.timing[0]=5.92f;model.timing[1]=15.84f;model.timing[2]=2.94f;model.brake_g=-1.02f;
  n57_tick(&model,now);

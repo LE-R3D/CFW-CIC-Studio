@@ -117,7 +117,7 @@ static const char *st_unit(unsigned id){return id==N57_REGEN?"":unit_text(st_mod
 static const char *st_widest(unsigned id,const N57UserUi *s)
 {
  static char b[24];int i,two=id==N57_BOOST || (id>=N57_CORR1 && id<=N57_CORR6) || id==N57_LAMBDA1 || id==N57_LAMBDA2 || id==N57_FUEL_LOW;
- snprintf(b,sizeof b,two?"%.2f":id==N57_IGNITION?"%.1f":"%.0f",(double)(-s->min*10>s->max?s->min:s->max));
+ snprintf(b,sizeof b,two?"%.2f":one_place(id)?"%.1f":"%.0f",(double)(-s->min*10>s->max?s->min:s->max));
  for(i=0;b[i];i++)if(b[i]>='0' && b[i]<='9')b[i]='8';
  return b;
 }
