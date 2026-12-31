@@ -2,7 +2,7 @@
 #define N57_CORE_H
 #include <stddef.h>
 #include <stdint.h>
-#define N57_VERSION "0.9.21"
+#define N57_VERSION "0.9.22"
 #define N57_HISTORY 301
 #define N57_PAGES 5
 #define N57_LAYOUTS 4 /* Driving page: gauges, digital, bars, minimal */
@@ -95,6 +95,7 @@ extern const char *const n57_language_name[N57_LANGUAGES]; /* each in its own la
 void n57_language_row(const N57Model *m,char *out,size_t cap); /* the row of Settings */
 #define N57_SETS 3u
 extern const char *const n57_set_name[N57_SETS]; /* of N57Model.set */
+void n57_set_row(const N57Model *m,char *out,size_t cap); /* the one in use, with the code of its file */
 unsigned n57_setting_visible(const N57Model *m,unsigned index);
 unsigned n57_visible(const N57Model *m,unsigned page);
 /* Pages of the graphic view from left to right, visible or not. Returns how many. */

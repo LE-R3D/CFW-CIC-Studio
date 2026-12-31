@@ -65,7 +65,10 @@ static void run(unsigned ms)
  while(ms>=20){now+=20;ms-=20;a->tick(20);while(n57_link_recv(N57_TO_COLLECTOR,p))strcpy(asked,p);}
 }
 static void end_job(void){assert(!n57_collect_wanted());done(0);}
-static int at(const char *t){unsigned i;for(i=0;i<rows;i++)if(!strcmp(row[i],t))return (int)i;return -1;}
+/* The row, also when the code of a screens file follows it. */
+static int at(const char *t){size_t n=strlen(t);unsigned i;for(i=0;i<rows;i++)if(!strncmp(row[i],t,n) && (!row[i][n] || (!strncmp(row[i]+n," | ",3) && strlen(row[i]+n)==11)))return (int)i;return -1;}
+/* The code of the file of Screen 1. */
+static unsigned n57_code(void){static N57Screens p;unsigned line;assert(!n57_screens_parse(file[0],strlen(file[0]),&p,&line));return p.signature;}
 static int press(unsigned k){CicFwKeyEventV1 e;e.struct_size=sizeof e;e.key=k;e.steps=1;e.pressed=1;return a->key(&e);}
 /* Feed CFW-style UTF-16 reports through the existing speed decoder. */
 static void report_speed(unsigned v)
@@ -83,7 +86,7 @@ static void test_performance(void)
  a->language(2);assert(!a->start() && at("Performance")==5);
  a->select(5);assert(!strcmp(title,"Performance") && !strcmp(row[0],"CIC speed unavailable") && !strcmp(row[13],"Reset only when stopped"));
  a->language(4);assert(!strcmp(row[3],"Pico frenada  --"));a->hmi(CFW_HMI_LIST);assert(at("Prestaciones")==5);
- a->language(6);assert(!strcmp(row[0],"Vue graphique | --") && !strcmp(row[1],"Conduite") && !strcmp(row[3],"FAP / Essence") &&
+ a->language(6);assert(!strcmp(row[0],"Lancer CIC Studio") && !strcmp(row[1],"Conduite") && !strcmp(row[3],"FAP / Essence") &&
   !strcmp(row[4],"R\xc3\xa9glages") && at("Performances")==5);
  a->select(at("Performances"));
  assert(!strcmp(title,"Performances") && rows==14 && !n57_collect_wanted());
@@ -137,7 +140,7 @@ static void test_s2_cockpit(void)
   "page \"xDrive\"\ntext \"Etat\" 4 1 4 5\n#L2V 02\n"
   "page \"Chronos\"\ntext \"Chronos\" 4 1 4 5\n#L2V 05\n"
   "page \"Acces\"\ntext \"Acces\" 4 1 4 5\n#L2V 06\n");
- assert(!a->start());assert(strstr(row[0]," | Studio "));
+ assert(!a->start());assert(!strcmp(row[0],"Start CIC Studio"));
  a->select(0);a->visible(1);n57_link_send(N57_TO_VIEW,"N57/1 CAP fffff 0 DDE / Test");
  run(80);assert(seen.page==N57_PAGES);
  asked[0]=0;press(12);run(20);
@@ -206,9 +209,9 @@ int main(void)
 {
  unsigned n;
  a=cfw_app_query();assert(!a->start());
- assert(rows==1 && !strcmp(row[0],"Graphic view | --"));
+ assert(rows==1 && !strcmp(row[0],"Start CIC Studio"));
  features=CICFW_HOST_CAP_HMI_SCREEN;a->language(4);
- assert(rows==6 && !strcmp(row[0],"Vista gr\xc3\xa1""fica | --"));
+ assert(rows==6 && !strcmp(row[0],"Iniciar CIC Studio"));
  a->language(2);assert(!strcmp(row[1],"Driving") && !strcmp(row[3],"DPF / Petrol") && !strcmp(row[4],"Settings"));
  a->select(6);a->select(-1);assert(!screens && !jobs); /* nothing is asked before a view opens */
  /* A page starts the engine session and follows its values. */
@@ -224,7 +227,7 @@ int main(void)
  a->hmi(CFW_HMI_HIDDEN);run(320);assert(!strcmp(asked,"N57/1 PAGE 4 0 0"));
  a->hmi(CFW_HMI_SHOWN);run(320);assert(!strncmp(asked,"N57/1 PAGE 0 ",13) && strcmp(asked+13,"0 0") && jobs==1);
  /* Back to the list, another page within 20 s: still the same session. */
- a->hmi(CFW_HMI_LIST);assert(!strcmp(row[0],"Graphic view | --") && rows==6);
+ a->hmi(CFW_HMI_LIST);assert(!strcmp(row[0],"Start CIC Studio") && rows==6);
  run(10000);a->select(4);assert(!strcmp(title,"Settings") && marked && jobs==1 && sets==2);
  n=saves;a->select(2);assert(saves==n+1 && strstr(settings,"units_cv 0"));
  /* The language of the CIC, or another one: at once, in the menu too, and kept for the next start. */
@@ -258,7 +261,7 @@ int main(void)
   n=saves;a->select(at(in));assert(at("   screen 1 imported")>=0 && !strcmp(file[0],file[1]) && at(out)>=0 && saves==n+1);
   assert(strstr(settings,"limits 0.00 120.00"));
   strcpy(file[1],"broken");a->select(at(in));assert(at("   line 1, not a screens file")>=0 && !strncmp(file[0],"LIVESCREENS",11) && at(out)>=0);
-  a->hmi(CFW_HMI_LIST);assert(strstr(row[0]," | Standard "));assert(rows==4 && !strcmp(row[1],"Mine") && !strcmp(row[2],"Settings"));
+  a->hmi(CFW_HMI_LIST);assert(!strcmp(row[0],"Start CIC Studio"));assert(rows==4 && !strcmp(row[1],"Mine") && !strcmp(row[2],"Settings"));
   a->select(1);assert(!strcmp(title,"Mine") && !strcmp(row[0],"Oil: --") && !strcmp(row[1],"Lambda bank 1: --"));
   run(320);assert(!strcmp(asked,"N57/1 PAGE 1 4 0"));a->hmi(CFW_HMI_LIST);
   a->select(0);a->visible(1);run(320);
@@ -297,11 +300,14 @@ int main(void)
   /* The three entries of Settings: always there, chosen from the list or with the wheel, kept for the next start; no warning changes. */
   {static const char *def="Screens: Default",*one="Screens: Screen 1",*two="Screens: Screen 2";char limits[256];
    a->select(4);assert(!strcmp(title,"Settings") && at(def)>0 && at(one)==at(def)+1 && at(two)==at(one)+1 && at(out)<0);
+   assert(!strcmp(row[at(def)],def)); /* no file: no code */
    second=1;strcpy(limits,settings);a->select(at(two));assert(choice=='c' && !strcmp(limits,settings));a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Amber") && rows==4);
    a->stop();if(work)n57_collect_run(0);end_job();assert(!a->start() && rows==4 && !strcmp(row[1],"Amber"));
    a->select(2);n57_link_send(N57_TO_VIEW,"N57/1 CAP fffff 0 DDE / test");n57_link_send(N57_TO_VIEW,"N57/1 LOGSTATE 1 0");run(40);
    strcpy(file[1],"LIVESCREENS 1\nalert oil 125\npage \"Track\"\ngauge rpm 0 0 4 5\nlist \"Mine\"\nvalue oil\n");
-   a->select(at(in));assert(choice=='b' && at("   screen 1 imported")>=0);a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Mine"));
+   a->select(at(in));assert(choice=='b' && at("   screen 1 imported")>=0);
+   {char code[64];snprintf(code,sizeof code,"%s | %08X",one,n57_code());assert(!strcmp(row[at(one)],code) && !strcmp(row[at(def)],def) && !strcmp(row[at(two)],two));} /* only the one in use has its code */
+   a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Mine"));
    a->select(2);strcpy(limits,settings);a->select(at(def));assert(choice=='a' && file[0][0] && !strcmp(limits,settings));a->hmi(CFW_HMI_LIST);assert(!strcmp(row[1],"Driving"));
    /* the same from the graphic view, with the wheel */
    a->select(0);a->visible(1);run(40);while(seen.page!=N57_SETTINGS){press(13);run(40);}

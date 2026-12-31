@@ -315,7 +315,7 @@ you, because the car would import it too.
 | **screens-default.txt**, **screens.txt**, **screens-2.txt** | The file alone, to place yourself without changing its name |
 | **Télécharger le ZIP** (download the ZIP) | Extract it to the root of the stick. On Windows: right-click, **Properties**, **Unblock** first |
 
-For CIC Studio, note the **eight-character code**. The car shows the same one after the import, on the first row of the CIC Studio menu. Each screen has its code. **Vérifier
+For CIC Studio, note the **eight-character code**. The car shows the same one after the import, in **Settings**, next to the configuration in use. Each screen has its code. **Vérifier
 sur le CIC** (check on the CIC) shows this code and two reference examples, to tell the Live Monitor rendering from that of CIC Studio.
 
 The import replaces **all** pages and all lists of the imported screen. To add a page, keep your complete project and export the whole of it.

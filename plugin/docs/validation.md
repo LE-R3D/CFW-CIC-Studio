@@ -48,9 +48,25 @@ values moving all the time. **Neither the speed nor the temperature of a real CI
 
 The S1 styles cost more a second than in 0.9.10, because twice as many pictures are drawn. They do not use the kept face of `src/face.h`.
 
+## CIC Studio S2 0.9.22 · 2026-12-31
+
+Not tried in a car yet: 0.9.21, installed in the development car the same day, has the same reads. Host and SH4 build, with a simulated CFW and ECU:
+
+| Check | Result |
+|---|---|
+| `tests/verify_s2.sh --sh4` | pass |
+| Menu and Settings (`tests/test_main.c`, `tests/test_languages.c`) | the new row in the languages; only the configuration in use has a code; every text fits, 800 and 1280 wide |
+| Editor in Chromium | shows the code alone, without an error |
+| The delivered `app.so` in SH4 emulation (QEMU, `outils/banc`) | the menu begins with "Lancer CIC Studio"; Settings shows the code that the editor computes for the same file, and the version; the xDrive page of an F series car and its requests are those of 0.9.20; the E84 is read |
+
 ## CIC Studio S2 0.9.21 · 2026-12-31
 
-Not tried in a car, and no report of these E series reads in a car was found. Host and SH4 build, with a simulated CFW and ECU:
+**In the car (535d F11):** CFW 0.12.5 was installed over 0.12.0 from one stick with both, with the engine running, and then the app from Settings > CFW.
+`CFWINSTALL.TXT` ends with `INSTALLED_REBOOTING`, with 303 KiB of flash free before and 291 after. The owner reports that everything went well, and that the
+CIC took a while to see the stick after the restart: going back and opening "Install and manage apps" again a few times was enough. The logs on the stick were
+saved before the update, so no log of 0.9.21 was read.
+
+The E series reads were not tried in a car, and no report of them in a car was found. Host and SH4 build, with a simulated CFW and ECU:
 
 | Check | Result |
 |---|---|

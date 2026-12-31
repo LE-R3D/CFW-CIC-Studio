@@ -11,7 +11,7 @@ while driving.
 
 | Row | What it opens |
 |---|---|
-| **Graphic view**, followed by a name and a code | Your pages in full screen. The code is the one from the editor: it tells you which file is in use |
+| **Start CIC Studio** | Your pages in full screen, the graphic view |
 | Your **lists** | The values in BMW's own layout. Without lists of your own: Driving, Engine, DPF or Petrol |
 | **Settings** | All the settings below |
 | **Performance** | Live timing |
@@ -70,7 +70,7 @@ Keep these measurements to a closed circuit. For a fuller analysis with curves, 
 | **Power** | PS or kW |
 | **Coolant, oil, boost warning** | Switches your threshold on; the row below changes it |
 | **Night mode** | Darkens the pages. Only visible if your screens have a theme |
-| **Screens** | The screen in use: Default, Screen 1 or Screen 2. At first, M Sport blue for the first two and M Sport amber for screen 2. Nothing is deleted |
+| **Screens** | The screen in use: Default, Screen 1 or Screen 2, followed by the code of its file, the same as in the editor. At first, M Sport blue for the first two and M Sport amber for screen 2. Nothing is deleted |
 | **Limit to 30 pictures/s** (Smoothness) | [Goes easy on the CIC](cic-load.md); needles are slightly less smooth |
 | **Rev warning** | How early the bar starts flashing: no lead, 0.2, 0.4 (usual), 0.6 or 0.8 s |
 | **Layout** | For the built-in Driving page: gauges, digital, bars or minimal |

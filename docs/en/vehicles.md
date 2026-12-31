@@ -15,7 +15,7 @@
 | Model | BMW 5 Series Touring 535d xDrive, F11, 2012 |
 | Engine | N57, 6-cylinder diesel, ECU identified as `D73N57E0` |
 | Head unit | CIC HIGH "Navigation Professional" (option 609), Harman/Becker, BMW part number 65 12 9 289 247 |
-| Software | CFW 0.12.0 by josemalm32 |
+| Software | CFW 0.12.5 by josemalm32, installed over 0.12.0 |
 
 ### What has been seen working in this car
 
@@ -31,7 +31,7 @@
 | The three screens Default, Screen 1 and Screen 2 (0.9.20) | Are displayed correctly |
 | [CFW-CIC-USB-CHECK](check-stick.md) 1.2 | Says "compatible", then restarts the CIC |
 
-The car has been driven with several versions, up to 0.9.18, and 0.9.20 is installed in it. The rev bar that warns before the red zone, the DSC state and the quick return from the
+The car has been driven with several versions, up to 0.9.18, and 0.9.20 has been installed in it. On 31 December 2026 CFW 0.12.5 and the trial version 0.9.21 were installed without a problem, with the engine running. The rev bar that warns before the red zone, the DSC state and the quick return from the
 multimedia and navigation screens are confirmed there, and so is the choice of the language (0.9.18).
 
 **Return from another application, from the log of 0.9.17:** the first picture comes 4.4 to 5.2 s after the request. CFW takes 1.1 to 1.8 s of that to open the
@@ -59,7 +59,7 @@ You need all three:
 1. a **CIC HIGH**. On an original car this is "Navigation Professional", option **609** in a VIN decoder. Option 609 also exists with the
    NBT, which is not compatible, so check the production date too;
 2. **`REMOTE_HMI` enabled** (see [installation](installation.md));
-3. **[CFW 0.12.0](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.0/CFW-0.12.0-usb.zip)**. Also check the version of `HmiMain`, the display program of the CIC, yourself: from B0909 to B1008 (2009-2010), take CFW 0.12.3 or newer ([`CFW-0.12.4-usb.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.4/CFW-0.12.4-usb.zip)).
+3. **[CFW 0.12.5](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.5/CFW-0.12.5-usb.zip)**. Also check the version of `HmiMain`, the display program of the CIC, yourself: from B0909 to B1008 (2009-2010), take CFW 0.12.3 or newer ([`CFW-0.12.5-usb.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.5/CFW-0.12.5-usb.zip)).
 
 Periods in which BMW fitted the CIC, according to [BimmerTech](https://www.bimmer-tech.net/blog/item/54-bmw-cic-nbt-nbtevo). These dates are
 approximate and vary by country:
@@ -109,7 +109,7 @@ is not recognised, the app does not invent any values.
 ### 3. What can differ between cars
 
 - **The number of measures.** An N57 offers up to 28. A missing value is shown as dashes.
-- **The xDrive panel**: F series with a recognised ICM and transfer case, tried in the F11. Since 0.9.21 also the transfer cases of the E90, E91 and E92, the
+- **The xDrive panel**: F series with a recognised ICM and transfer case, tried in the F11. Since 0.9.22 also the transfer cases of the E90, E91 and E92, the
   X5 and X6 E70 and E71, and the X1 E84: front torque, target and state of the clutch. These E series reads have not been tried in any car. The E60 and E61
   are not in the list.
 - **The screen**: 1280 × 480 and 800 × 480 are both supported. The car drawing of the xDrive panel only appears at 1280 × 480.

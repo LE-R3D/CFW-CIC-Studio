@@ -48,13 +48,13 @@ body:
     id: version
     attributes:
       label: Version de CIC Studio / Version
-      placeholder: 0.9.20
+      placeholder: "0.9.22, en bas de Réglages / at the bottom of Settings"
     validations: {required: true}
   - type: input
     id: voiture
     attributes:
       label: Modèle, moteur et version du CFW / Car, engine and CFW version
-      placeholder: "530d F10 2011, N57, CFW 0.12.0"
+      placeholder: "530d F10 2011, N57, CFW 0.12.5"
   - type: textarea
     id: fichiers
     attributes:

@@ -15,7 +15,7 @@ static const struct {const char *es,*to[7];} translations[]={
     {"Este motor no da estos valores",{"This engine does not provide these values","Ce moteur ne fournit pas ces valeurs","Dieser Motor liefert diese Werte nicht","Questo motore non fornisce questi valori","Deze motor geeft deze waarden niet","Este motor não fornece estes valores","Ten silnik nie podaje tych wartości"}},
     {"No se pudo iniciar el servicio",{"Could not start service","Impossible de démarrer le service","Dienst konnte nicht gestartet werden","Impossibile avviare il servizio","Kan de dienst niet starten","Não foi possível iniciar o serviço","Nie można uruchomić usługi"}},
     {"Segunda centralita de motor",{"Second engine ECU","Second calculateur moteur","Zweites Motorsteuergerät","Seconda centralina motore","Tweede motorregeleenheid","Segunda centralina do motor","Drugi sterownik silnika"}},
-    {"Vista grafica",{"Graphic view","Vue graphique","Grafische Ansicht","Vista grafica","Grafische weergave","Vista gráfica","Widok graficzny"}},
+    {"Iniciar CIC Studio",{"Start CIC Studio","Lancer CIC Studio","CIC Studio starten","Avvia CIC Studio","CIC Studio starten","Iniciar o CIC Studio","Uruchom CIC Studio"}},
     {"Registro CSV",{"CSV log","Journal CSV","CSV-Aufzeichnung","Registro CSV","CSV-registratie","Registo CSV","Zapis CSV"}},
     {"Inactiva",{"Inactive","Inactive","Inaktiv","Inattiva","Inactief","Inativa","Nieaktywna"}},
     {"Averias",{"Fault codes","Défauts","Fehler","Guasti","Storingen","Avarias","Usterki"}},

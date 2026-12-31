@@ -3,16 +3,16 @@
 Experimental adaptation of [BMW CIC Live Monitor](https://github.com/josemalm32/cic-live-monitor) 0.9.1 by josemalm32. It is not an
 official release of that project. PolyForm Noncommercial license, see `LICENSE.md` and `NOTICE.md`.
 
-- **Its own app**: `cic-studio-s2`, version 0.9.21. It is installed next to the official Live Monitor and replaces nothing.
+- **Its own app**: `cic-studio-s2`, version 0.9.22. It is installed next to the official Live Monitor and replaces nothing.
   Screens and logs go in `CFW_DATA/cic-studio-s2/` on the stick.
 - **Before installing**: check the car with the [CFW-CIC-USB-CHECK stick](../docs/en/check-stick.md), which installs nothing.
 - **Updating**: uninstall the app first and restart the CIC, [then install the new version](../docs/en/installation.md#update-and-uninstall).
-- **CFW 0.12.0**, isolated app, framework ABI 7, pinned SDK.
+- **CFW 0.12.0 or later**, isolated app, framework ABI 7, pinned SDK.
 - S1 styles, compact logos and eight panels: Sport, xDrive, temperatures, turbo, timing, shortcuts, DPF and injection.
 - **Themes** Carbone, Horizon and Nuit for all the pages, and a night mode in Settings.
 - **Read-only**: the engine profiles of 0.9.1 and `profiles/s2/xdrive.profile` and `xdrive-e.profile` for the ICM and the VTG. Nothing is written or cleared.
 - English, Spanish, French, German, Italian, Dutch, Portuguese and Polish: the language of the CIC, or the one chosen in Settings.
-- The first row of the menu shows the module and the code of the screens file in use.
+- The first row of the menu, **Start CIC Studio**, opens the graphic view. Settings shows the code of the screens file in use and the version.
 
 Design the pages in the CIC Studio editor (`studio/` at the root of this repository). The editor of Live Monitor opens these files but
 drops their styles, logos and panels when it saves.
@@ -58,7 +58,7 @@ Runs as an isolated [CFW](https://github.com/josemalm32/cic-plugin-framework) ap
 
 ## Two views
 
-The entry opens a menu. **Graphic view** is the full-screen monitor. The other rows open the same values as normal BMW
+The entry opens a menu. **Start CIC Studio** opens the graphic view, the full-screen monitor. The other rows open the same values as normal BMW
 lists: Driving, Engine, DPF or Petrol, and Settings.
 
 ![Driving page as a BMW list](docs/images/bmw-driving.png)

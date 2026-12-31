@@ -179,21 +179,7 @@ static const char *perf_text(unsigned id)
 static void show_list(void)
 {
  char text[PAGES+2][CICFW_ROW_MAX];const char *row[PAGES+2];unsigned i,n=0,page[PAGES],count=menu(page);
- {
-  static const char *const look[]={"Carbone","Horizon","Nuit"};
-  unsigned j,k,level=0;
-  char title[64];
-  n57_bmw_text(&bmw,"Vista grafica",title,sizeof title);
-  for(j=0;j<screens.pages;j++)for(k=0;k<screens.page[j].count;k++){
-   const N57Widget *w=&screens.page[j].widget[k];
-   if(w->panel||w->badge)level=2;
-   else if(!level&&w->style.active)level=1;
-  }
-  if(screens.pages||screens.lists||screens.alerts)
-   snprintf(text[n++],CICFW_ROW_MAX,"%.34s | %s %08X",title,
-   screens.theme.active?look[screens.theme.style]:level?"Studio":"Standard",screens.signature);
-  else snprintf(text[n++],CICFW_ROW_MAX,"%.34s | --",title);
- }
+ n57_bmw_text(&bmw,"Iniciar CIC Studio",text[n++],CICFW_ROW_MAX);
  if(cfw_hmi_features() & CICFW_HOST_CAP_HMI_SCREEN){
   for(i=0;i<count;i++)n57_bmw_title(&bmw,page[i],text[n++],CICFW_ROW_MAX);
   strcpy(text[n++],perf_text(PERF_T_NAME));

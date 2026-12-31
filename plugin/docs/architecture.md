@@ -39,7 +39,7 @@ car. It links no library and uses no QNX header. There is no link with Android A
 
 ## BMW lists
 
-The rows below **Graphic view** open the list screen of CFW (`cfw_hmi_screen`).
+The rows below **Start CIC Studio** open the list screen of CFW (`cfw_hmi_screen`).
 
 - `src/bmw.c` turns the model into rows and applies a press. It makes no CFW call and does no I/O.
 - `src/main.c` builds the rows every 500 ms and sends them only when they differ from the painted ones.

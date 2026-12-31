@@ -15,7 +15,7 @@
 | Modèle | BMW Série 5 Touring 535d xDrive, F11, 2012 |
 | Moteur | N57, 6 cylindres diesel, calculateur reconnu `D73N57E0` |
 | Autoradio | CIC HIGH « Navigation Professional » (option 609), Harman/Becker, référence BMW 65 12 9 289 247 |
-| Logiciel | CFW 0.12.0 de josemalm32 |
+| Logiciel | CFW 0.12.5 de josemalm32, installé par-dessus la 0.12.0 |
 
 ### Ce qui a été vu dans cette voiture
 
@@ -31,7 +31,7 @@
 | Les trois écrans Par défaut, Écran 1 et Écran 2 (0.9.20) | S'affichent bien |
 | [CFW-CIC-USB-CHECK](cle-verification.md) 1.2 | Répond « compatible », puis redémarre le CIC |
 
-La voiture a roulé avec plusieurs versions, jusqu'à la 0.9.18, et la 0.9.20 y est installée. La barre de régime qui prévient avant la zone rouge, l'état du DSC et le retour rapide depuis le
+La voiture a roulé avec plusieurs versions, jusqu'à la 0.9.18, et la 0.9.20 y a été installée. Le 31 décembre 2026, CFW 0.12.5 et la version d'essai 0.9.21 s'y sont installés sans problème, moteur tournant. La barre de régime qui prévient avant la zone rouge, l'état du DSC et le retour rapide depuis le
 multimédia et la navigation y sont confirmés, ainsi que le choix de la langue (0.9.18).
 
 **Retour depuis une autre application, d'après le journal de la 0.9.17 :** la première image arrive 4,4 à 5,2 s après la demande. Le CFW en prend 1,1 à 1,8 pour
@@ -59,7 +59,7 @@ Il faut réunir ces trois points :
 1. un **CIC HIGH**. Sur une voiture d'origine, c'est la « Navigation Professional », option **609** dans un décodeur de VIN. L'option 609
    existe aussi avec le NBT, qui n'est pas compatible : regardez aussi la date de production ;
 2. **`REMOTE_HMI` actif** (voir l'[installation](installation.md)) ;
-3. **[CFW 0.12.0](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.0/CFW-0.12.0-usb.zip)**. Vérifiez aussi vous-même la version de `HmiMain`, le programme d'affichage du CIC : de B0909 à B1008 (2009-2010), prenez CFW 0.12.3 ou plus récent ([`CFW-0.12.4-usb.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.4/CFW-0.12.4-usb.zip)).
+3. **[CFW 0.12.5](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.5/CFW-0.12.5-usb.zip)**. Vérifiez aussi vous-même la version de `HmiMain`, le programme d'affichage du CIC : de B0909 à B1008 (2009-2010), il faut CFW 0.12.3 ou plus récent ; la 0.12.5 convient. CIC Studio marche aussi avec CFW 0.12.0.
 
 Périodes où BMW montait le CIC, d'après [BimmerTech](https://www.bimmer-tech.net/blog/item/54-bmw-cic-nbt-nbtevo). Ces dates sont
 indicatives et changent selon le pays :
@@ -109,7 +109,7 @@ calculateur ; si elle ne le reconnaît pas, le module n'affiche aucune valeur in
 ### 3. Ce qui peut changer d'une voiture à l'autre
 
 - **Le nombre de mesures.** Un N57 en propose jusqu'à 28. Une valeur absente s'affiche avec des tirets.
-- **Le volet xDrive** : séries F avec l'ICM et la boîte de transfert reconnus, essayé dans la F11. Depuis la 0.9.21, aussi les boîtes de transfert des E90,
+- **Le volet xDrive** : séries F avec l'ICM et la boîte de transfert reconnus, essayé dans la F11. Depuis la 0.9.22, aussi les boîtes de transfert des E90,
   E91 et E92, des X5 et X6 E70 et E71, et du X1 E84 : couple avant, consigne et état de l'embrayage. Cette lecture des séries E n'a été essayée dans aucune
   voiture. Une E60 ou E61 n'est pas dans la liste.
 - **L'écran** : 1280 × 480 ou 800 × 480, les deux sont pris en charge. Le dessin de la voiture du volet xDrive n'apparaît qu'en 1280 × 480.

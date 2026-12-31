@@ -309,7 +309,7 @@ prévient, car la voiture l'importerait aussi.
 | **screens-default.txt**, **screens.txt**, **screens-2.txt** | Le fichier seul, à placer vous-même sans changer son nom |
 | **Télécharger le ZIP** | À extraire à la racine de la clé. Sous Windows : clic droit, **Propriétés**, **Débloquer** d'abord |
 
-Pour CIC Studio, notez le **code de huit caractères**. La voiture affiche le même après l'import, sur la première ligne du menu de CIC Studio.
+Pour CIC Studio, notez le **code de huit caractères**. La voiture affiche le même après l'import, dans **Réglages**, à côté de la configuration utilisée.
 Chaque écran a son code.
 **Vérifier sur le CIC** montre ce code et deux exemples de référence, pour reconnaître le rendu de Live Monitor de celui de CIC Studio.
 

@@ -141,7 +141,8 @@ static void settings(List *l)
   }
  }
  if(n57_setting_visible(m,11))put(l,1,m->night,N57_BMW_NIGHT,0,"Modo noche");
- for(i=0;i<N57_SETS;i++)put(l,2,m->set==i,N57_BMW_SET,i,n57_set_name[i]);
+ n57_set_row(m,line,sizeof line);
+ for(i=0;i<N57_SETS;i++)put(l,2,m->set==i,N57_BMW_SET,i,m->set==i?line:n57_set_name[i]);
  put(l,1,m->eco,N57_BMW_ECO,0,"Limitar a 30 imagenes/s");
  put(l,0,0,N57_BMW_LEAD,0,n57_lead_name[m->lead/2u%5u]);
  put(l,1,m->secondary,N57_BMW_BANK,0,"Segunda centralita de motor");
@@ -153,6 +154,7 @@ static void settings(List *l)
  if(n57_setting_visible(m,10))put(l,0,0,N57_BMW_STOCK,0,"Volver a las pantallas de serie");
  put(l,0,0,N57_BMW_NONE,0,m->identity);
  put(l,0,0,N57_BMW_NONE,0,m->status);
+ put(l,0,0,N57_BMW_NONE,0,"CIC Studio " N57_VERSION);
 }
 unsigned n57_bmw_rows(N57Bmw *b,N57BmwRow rows[N57_BMW_ROWS],uint32_t now,int *form)
 {

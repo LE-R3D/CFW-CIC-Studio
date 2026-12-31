@@ -1,8 +1,15 @@
 # Changelog
 
-## 0.9.21 · experimental
+## 0.9.22 · experimental
 
-Not tried in a car.
+- **The first row of the menu is now "Start CIC Studio"**, in the eight languages, in place of "Graphic view" with the name of the theme and a code.
+- The code of the screens file moved to Settings, after the configuration in use. It is still the one of the editor, to tell which file the car took.
+- The last row of Settings, opened from the menu, is the version of the app.
+- Guides: CFW 0.12.5, installed over the version that is there; the engine running or a stable supply; a stick that the CIC takes a while to see.
+
+## 0.9.21 · trial, not released
+
+Installed in the development car. The E series reads have not been tried in a car.
 
 - **xDrive panel on E series cars.** The three transfer cases of cic-xdrive are read: index 0950 (E90, E91 and E92), 0D60 (E70 and E71) and 1230
   (X1 E84 and X5 E70 40d). They answer KWP at 0x19 and have no ICM mode, so the panel shows the torque of the front axle, its target and the state of

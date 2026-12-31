@@ -11,7 +11,7 @@ Ouvrez **Vehicle Information > CIC Studio**. L'application suit la langue du CIC
 
 | Ligne | Ce qu'elle ouvre |
 |---|---|
-| **Vue graphique**, suivie d'un nom et d'un code | Vos pages en plein écran. Le code est celui de l'éditeur : il dit quel fichier est utilisé |
+| **Lancer CIC Studio** | Vos pages en plein écran, la vue graphique |
 | Vos **listes** | Les valeurs dans la présentation BMW. Sans liste à vous : Conduite, Moteur, FAP ou Essence |
 | **Réglages** | Tous les réglages ci-dessous |
 | **Performances** | Les chronos en direct |
@@ -72,7 +72,7 @@ Réservez ces mesures à un circuit fermé. Pour une analyse plus complète, ave
 | **Puissance** | CV ou kW |
 | **Alerte eau, huile, turbo** | Active votre seuil ; la ligne en dessous le change |
 | **Mode nuit** | Assombrit les pages. Visible seulement si vos écrans ont un thème |
-| **Configuration** | L'écran utilisé : Par défaut, Écran 1 ou Écran 2. Au départ, M Sport bleu pour les deux premiers et M Sport ambre pour l'écran 2. Rien n'est effacé |
+| **Configuration** | L'écran utilisé : Par défaut, Écran 1 ou Écran 2, suivi du code de son fichier, le même que dans l'éditeur. Au départ, M Sport bleu pour les deux premiers et M Sport ambre pour l'écran 2. Rien n'est effacé |
 | **Limiter à 30 images/s** (Fluidité) | [Ménage le CIC](charge.md), les aiguilles sont un peu moins fluides |
 | **Alerte régime** | Avance de la barre clignotante : sans avance, 0,2, 0,4 (habituel), 0,6 ou 0,8 s |
 | **Affichage** | Pour la page intégrée Conduite : cadrans, numérique, barres ou minimal |

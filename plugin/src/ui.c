@@ -426,9 +426,9 @@ static void build_page(N57Ui *u,const N57Model *m)
   }
   label(u->screen,"Escala normalizada 0-100%  /  ventana de 5 minutos",26,top+23,w-52,&lv_font_montserrat_14,MUTED);
  }else {
-  const char *items[N57_SETTINGS_ITEMS];static const char *layouts[]={"Presentacion: relojes","Presentacion: digital","Presentacion: barras","Presentacion: minima"};char limits[3][96],import[128],ecu[160],tongue[48];items[0]=m->units_cv?"Potencia: CV":"Potencia: kW";
+  const char *items[N57_SETTINGS_ITEMS];static const char *layouts[]={"Presentacion: relojes","Presentacion: digital","Presentacion: barras","Presentacion: minima"};char limits[3][96],import[128],ecu[160],tongue[48],set[64];items[0]=m->units_cv?"Potencia: CV":"Potencia: kW";
   snprintf(import,sizeof import,"%s%s%s","Importar pantallas del USB",m->screens_note[0]?": ":"",m->screens_note);
-  items[9]=import;items[10]="Volver a las pantallas de serie";items[11]=m->night?"Modo noche: activado":"Modo noche: desactivado";items[13]=n57_set_name[m->set%N57_SETS];items[14]=n57_lead_name[m->lead/2u%5u];items[12]=m->eco?"Fluidez: 30 imagenes/s":"Fluidez: maxima";
+  items[9]=import;items[10]="Volver a las pantallas de serie";items[11]=m->night?"Modo noche: activado":"Modo noche: desactivado";n57_set_row(m,set,sizeof set);items[13]=set;items[14]=n57_lead_name[m->lead/2u%5u];items[12]=m->eco?"Fluidez: 30 imagenes/s":"Fluidez: maxima";
   items[8]=layouts[m->layout%N57_LAYOUTS];
   snprintf(ecu,sizeof ecu,"%s: %.95s",m->secondary?"Centralita secundaria (13)":"Centralita principal (12)",m->identity);
   items[7]=ecu;n57_language_row(m,tongue,sizeof tongue);items[15]=tongue;

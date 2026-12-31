@@ -56,7 +56,7 @@ The stick does **not** check these three points, and the report says so:
 
 - **`REMOTE_HMI`**: check it with coding software ([installation](installation.md));
 - **`HmiMain`**, the display program of the CIC: checking its version is up to you. On a CIC of 2009-2010 (versions B0909 to B1008), take
-  CFW 0.12.3 or newer ([`CFW-0.12.4-usb.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.4/CFW-0.12.4-usb.zip)), otherwise the apps can be missing in the menus;
+  CFW 0.12.3 or newer ([`CFW-0.12.5-usb.zip`](https://github.com/josemalm32/cic-plugin-framework/releases/download/v0.12.5/CFW-0.12.5-usb.zip)), otherwise the apps can be missing in the menus;
 - **the engine**, and so the list of the measures you will get. See the [vehicles](vehicles.md).
 
 ## Why your settings are safe

@@ -173,6 +173,12 @@ const char *const n57_language_name[N57_LANGUAGES]={"English","Español","Franç
 unsigned n57_language(const N57Model *m){return m->tongue && m->tongue<=N57_LANGUAGES?m->tongue-1u:m->cic<N57_LANGUAGES?m->cic:0;}
 /* The numbers that josemalm32/bmw-cic-androidauto knows (src/plugin/aap_i18n.h): two sources agree on them, or a log of a car shows
  * them (8 and 18). 15 and 16 differ between the sources and stay English, as there. */
+/* The code tells which file is in use: the editor shows the same one. */
+void n57_set_row(const N57Model *m,char *out,size_t cap)
+{
+ const N57Screens *s=m->screens;
+ snprintf(out,cap,s && (s->pages||s->lists||s->alerts)?"%s | %08X":"%s",n57_set_name[m->set%N57_SETS],s?s->signature:0u);
+}
 unsigned n57_cic_language(uint32_t id)
 {
  switch(id){
