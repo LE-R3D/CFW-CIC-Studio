@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.21 · experimental
+
+Not tried in a car.
+
+- **xDrive panel on E series cars.** The three transfer cases of cic-xdrive are read: index 0950 (E90, E91 and E92), 0D60 (E70 and E71) and 1230
+  (X1 E84 and X5 E70 40d). They answer KWP at 0x19 and have no ICM mode, so the panel shows the torque of the front axle, its target and the state of
+  the clutch. Only reads: `1A 80`, then `21 01`, `21 08` and `21 09`, or `22 4002`, `22 4003` and `22 4004`.
+- They are asked only when neither the ICM nor the VTG of an F series car has ever answered. An F series car gets the same requests and shows the same
+  panel as with 0.9.20.
+- When no unit answers, the panel says "No xDrive unit answers" instead of showing only dashes. An index that is not in the list is shown.
+- Works with CFW 0.12.0 and 0.12.5.
+
 ## CFW-CIC-USB-CHECK 1.2 · experimental
 
 - The check stick is now called CFW-CIC-USB-CHECK, also the ZIP.

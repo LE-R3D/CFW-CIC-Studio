@@ -257,7 +257,7 @@ The image is converted on your computer and is not uploaded. If you share your c
 | Panel | Content |
 |---|---|
 | Sport | Power, torque, temperatures, engine speed |
-| xDrive | DSC state and transfer case, F series |
+| xDrive | F series: DSC state and transfer case. E series: front torque, target and clutch |
 | Therm. | Oil, coolant, intake, particulate filter inlet |
 | Turbo | Pressures, target, air mass |
 | FAP | Particulate filter: regeneration, soot, pressure, distance |

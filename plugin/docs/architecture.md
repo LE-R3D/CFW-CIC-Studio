@@ -19,7 +19,7 @@ car. It links no library and uses no QNX header. There is no link with Android A
 | `src/studio_*.h` | app | S1 styles and numerals of the pages of the user, part of `src/ui.c` and `src/screens.c` |
 | `src/s2_draw.h`, `src/s2_nav.h`, `src/s2_read.h` | app | logos, panels, reuse of the page between changes, reading of their lines |
 | `src/s2_state.h`, `src/performance.h` | app | state of the xDrive panel; timing from the speed of the CIC |
-| `src/s2_vehicle.h` | job | xDrive reads of `profiles/s2/xdrive.profile` |
+| `src/s2_vehicle.h` | job | xDrive reads of `profiles/s2/xdrive.profile` and `xdrive-e.profile` |
 | `src/place.c` | both | position and speed: from CFW to a message, and from it to the log |
 | `src/link.c` | both | the two message queues |
 | `src/collector.c` | job | profile, ECU jobs, CSV log |
@@ -78,7 +78,8 @@ N57/1 A <id>
 - A page of the user is announced as the Engine page, with the mask of its own signals.
 - `X` tells that a sample was lost: the value is unavailable at once. No extension may use that letter.
 - `DRV` belongs to S2: state of the xDrive panel, sent after each of its reads. Bits 0 to 2 of the mask say which of mode, target
-  and protection are valid; the three times are when each was read.
+  and protection are valid; the three times are when each was read. With an E series transfer case the ICM index is 0, the one of the VTG has 16 bits,
+  mode is the torque of the front axle in Nm and protection is fault × 8 + state of the clutch. A VTG index of `S2_NONE` says that no unit answers.
 - Bit 62 of the mask of `PAGE` (`S2_WATCH`) is not a signal: it says that the xDrive panel is in front. The collector takes it off
   before it plans the engine reads. Signals use bits 0 to 35.
 - Snapshots use a persistent cursor and repair values, metadata and results after a full queue.
@@ -110,6 +111,7 @@ before the next job.
 
 `profiles/s2/xdrive.profile` declares every request, the diagnosis indexes that are accepted and the size, quality and range of
 each reply. `tools/s2_profile.py` turns it into the table of the app and refuses anything but service 22; a test keeps both equal.
+`profiles/s2/xdrive-e.profile` does the same for the KWP transfer cases of the E series, where `1A 80`, `21 01`, `21 08` and `21 09` are accepted too.
 The app sends them through `N57Session`, so `n57_request_allowed()` checks them again, as it does with the engine reads.
 
 - They are read only while the panel is in front, the main engine ECU is identified and its bank is selected.
@@ -117,6 +119,8 @@ The app sends them through `N57Session`, so `n57_request_allowed()` checks them 
 - ICM and VTG identify themselves first (`22 F1 50`). An unknown index of the VTG, or two failures, rests that unit for 60 s. Any index of
   the ICM is taken: only the size and the range of `22 DC12` are checked.
 - The mode of the ICM is read again after 0.9 s, the values of the VTG after 2.4 s; a value disappears from the panel after 8 s.
+- The E series transfer case (0x19, `1A 80`) is asked only while neither the ICM nor the VTG of an F series car has ever answered. No answer
+  or an unknown index rests it for 60 s, and a value that it refuses twice rests for 60 s on its own. Once it is known, the F series requests stop.
 
 ## Performances
 
@@ -187,7 +191,7 @@ parses every file on the drive before it replaces a copy in `CFW_DATA`. One valu
 | Preparation step of a job fails | The read is not sent |
 | Screens file with an error | Nothing changes; Settings shows the line and the reason |
 | Position or speed missing or not understood | Its rows are left out of the log |
-| ICM or VTG unknown or silent | Its rows show `--`; that unit is not asked again for 60 s |
+| ICM or VTG unknown or silent | Its rows show `--`; that unit is not asked again for 60 s. If none of them answers, F or E series, the panel says so |
 | Profile unverified or identity mismatch | No engine value is read |
 | App fails or stops answering | CFW ends its process and gives the screen back |
 

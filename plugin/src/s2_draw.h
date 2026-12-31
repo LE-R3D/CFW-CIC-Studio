@@ -72,13 +72,12 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
  char units[40],val[4][128]={"--","--","--","--"};
  if(id==0||id>8)return;
  if(u->panel_id!=id){
-  s2_set(u->block[0],page_word(word_block[language][id-1][0]));
-  for(i=0;i<4;i++)s2_set(u->block[1+i*2],page_word(word_block[language][id-1][i+1]));
+  for(i=0;i<5;i++)s2_set(u->block[i?2*i-1:0],page_word(block_word(id,i,m->drive_e)));
   if(!th_dressed() && u->user)for(i=0;i<u->user->count;i++)if(u->user->widget[i].panel==id){
    const N57Widget *w=u->user->widget+i;unsigned k;
    if(w->zoom[0])u->read_font=tx_fit(tx(u->read_font,w->zoom[0],"0"),"0",0,(u->height-170)/6);
    for(k=0;k<5;k++)if(w->label[k] || (k && w->zoom[1])){
-    lv_obj_t *o=u->block[k?2*k-1:0];const char *s=tx_name(w,k,lv_label_get_text(o));
+    lv_obj_t *o=u->block[k?2*k-1:0];const char *s=id==2 && m->drive_e && (k==1 || k==3)?lv_label_get_text(o):tx_name(w,k,lv_label_get_text(o));
     const lv_font_t *f=tx_fit(tx(st_font(0,k?0:1),k?w->zoom[1]:0,s),s,lv_obj_get_width(o),0);
     s2_set(o,s);lv_obj_set_style_text_font(o,f,0);
    }
@@ -91,6 +90,18 @@ static void s2_render_block(N57Ui *u,const N57Model *m,unsigned id,uint32_t now)
   const unsigned *keys=rows[id==1?0:id-2];
   for(i=0;i<4;i++)if(n57_valid(m,keys[i],now))value_text(m,keys[i],0,val[i]);
   tag=id==4?S2T(S2_INTAKE):S2T(S2_ENGINE);
+ }else if(id==2 && !m->secondary && d->vtg==S2_NONE){val[3][0]=0;tag=page_word(word_drive_e[language][3]);
+ }else if(id==2 && m->drive_e){
+  unsigned state=(unsigned)d->protection&7,fault=(unsigned)d->protection>>3;
+  val[3][0]=0;
+  for(i=0;i<3;i++)if((d->mask&(1u<<i)) && now-d->when[i]<=8000u)ok|=1u<<i;
+  if(ok&1)snprintf(val[0],128,"%d Nm",d->mode);
+  if(ok&2)snprintf(val[1],128,"%d Nm",d->target);
+  /* 1 starts, 2 is ready, 3 learns, 4 and 5 have a fault; of the faults, 1 to 5. The others say nothing. */
+  if(ok&4){if(fault>5 || !state || state>5)ok&=~4u;else if(fault || state>3)snprintf(val[2],128,"%s %u",page_word(word_drive_e[language][2]),fault?fault:state);else strcpy(val[2],"OK");}
+  if(!m->secondary && ok!=7 && d->vtg){snprintf(units,sizeof units,"VTG %04X",d->vtg&0xffffu);tag=units;}
+  else tag=ok?S2T(S2_READ_ONLY):m->secondary?S2T(S2_SECONDARY):S2T(S2_NO_SIGNAL);
+  ok&=~1u; /* no colour of the DSC */
  }else if(id==2){
   val[3][0]=0;
   for(i=0;i<3;i++)if((d->mask&(1u<<i)) && now-d->when[i]<=8000u)ok|=1u<<i;

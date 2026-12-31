@@ -29,6 +29,13 @@ class BuildTests(unittest.TestCase):
                         ('224002 624002 7','224002 624003 7'),('S2PROFILE 1','S2PROFILE 2')):
             with self.assertRaises(ValueError):
                 fields=s2.parse(text.replace(old,new));self.fail(fields)
+        self.assertEqual(s2.OUTPUT_E.read_text(encoding='ascii'),s2.generate_e())
+        text=s2.PROFILE_E.read_text(encoding='ascii')
+        for old,new in (('2109 6109','3109 7109'),('2101 6101','2120 6120'),('224003 624003','2E4003 6E4003'),('1A80 5A80','1081 5081'),
+                        ('224002 624002 5','224002 624003 5'),('verified 1','verified 0'),('S2PROFILE 2','S2PROFILE 1')):
+            self.assertIn(old,text)
+            with self.assertRaises(ValueError):
+                fields=s2.parse_e(text.replace(old,new));self.fail(fields)
         code=(ROOT/'src/s2_vehicle.h').read_text()
         self.assertNotIn('cfw_car_query',code)
         self.assertEqual(code.count('n57_session_query('),1)

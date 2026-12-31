@@ -48,6 +48,19 @@ values moving all the time. **Neither the speed nor the temperature of a real CI
 
 The S1 styles cost more a second than in 0.9.10, because twice as many pictures are drawn. They do not use the kept face of `src/face.h`.
 
+## CIC Studio S2 0.9.21 · 2026-12-31
+
+Not tried in a car, and no report of these E series reads in a car was found. Host and SH4 build, with a simulated CFW and ECU:
+
+| Check | Result |
+|---|---|
+| `tests/verify_s2.sh --sh4` | pass |
+| F series, requests and packets of the xDrive panel against 0.9.20, with missing and refused replies (1280 lines) | the same, `1A 80` is never sent |
+| F series, 362 pictures of ten screens files, 1280 and 800 wide, day and night, against 0.9.20 | the same, pixel by pixel |
+| E series (`tests/drive_host.c`) | the three transfer cases, faults of the clutch, silence and return, an index that is not in the list, no unit at all; the gate refuses any other KWP request |
+| The reader with the client and `cfwdiagd` of CFW 0.12.0 and of 0.12.5, built for the host from their sources, over a simulated MOIP | E84, E90, E70 and F11 are read, and a car without xDrive gives "no answer"; the same requests with both |
+| The delivered `app.so` in SH4 emulation (QEMU, `outils/banc` with E series replies) | E84, E90 and E70 show their values, a silent car shows the message; the F series page and its requests are the ones of 0.9.20 |
+
 ## CIC Studio S2 0.9.20 · 2026-12-30
 
 In the development car (535d F11), the owner saw the three screens, Default, Screen 1 and Screen 2, displayed correctly, and

@@ -251,7 +251,7 @@ partager ce logo.
 | Volet | Contenu |
 |---|---|
 | Sport | Puissance, couple, températures, régime |
-| xDrive | État du DSC et boîte de transfert, séries F |
+| xDrive | Séries F : état du DSC et boîte de transfert. Séries E : couple avant, consigne et embrayage |
 | Therm. | Huile, eau, admission, entrée du filtre à particules |
 | Turbo | Pressions, consigne, débit d'air |
 | FAP | Régénération, suies, pression, distance |

@@ -43,7 +43,7 @@ or let the [check stick](docs/en/check-stick.md) look at the CIC.
 | ![Templates](docs/images/studio-modeles.png) | ![Design](docs/images/studio-design.png) |
 | Ready-made **templates** suited to the engine | **Design**: shape, colours and sizes of each element |
 | ![xDrive](docs/images/studio-xdrive.png) | ![Logo](docs/images/studio-logo.png) |
-| **xDrive panel** for F series cars | **Logo**: import your own image |
+| **xDrive panel** for F series and some E series cars | **Logo**: import your own image |
 
 The editor prepares **three complete screens**, which the car imports together: Default, Screen 1 and Screen 2. [The three screens](docs/en/editor.md#the-three-screens)
 

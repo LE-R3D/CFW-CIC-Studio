@@ -23,6 +23,8 @@ int n57_request_allowed(const unsigned char *r,unsigned n,const unsigned char *p
  /* KWP F0: measurements defined for the following local read. The answer to 2C may be
     just 6C F0 (ISO 14230-3), without the mode. */
  if(n==2 && r[0]==0x21 && r[1]==0xf0)return pn==2 && p[1]==0xf0;
+ /* Transfer case of the E series: clutch, torque asked for and torque. Reads by local identifier, no other one. */
+ if(n==2 && r[0]==0x21 && (r[1]==1 || r[1]==8 || r[1]==9))return pn==2 && p[1]==r[1];
  if(r[0]==0x2c && n>=3 && r[1]==0xf0){
   if(n==3 && r[2]==4)return (pn==2 || pn==3) && !memcmp(r+1,p+1,pn-1);
   {

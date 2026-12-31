@@ -660,11 +660,11 @@ static int th_drive(int cx,int y0,int H,int from,int rows)
 }
 /* The centre panel. The texts of s2_render_block go to the same labels as before. The front axle values of the xDrive panel can be
  * left out; with rear drive they do not exist, nor does the protection of the transfer case. */
-static void th_block(N57Ui *u,const N57Widget *w,int x,int y,int W,int H)
+static void th_block(N57Ui *u,const N57Model *m,const N57Widget *w,int x,int y,int W,int H)
 {
- const char *const *usual=word_block[language][w->panel-1];const char *names[5];int i,xd=w->panel==2,car=xd && th.t->car && W>=360,shown=0,k=0;px accent=th.t->c[C_ACCENT];
+ const char *names[5];int i,xd=w->panel==2,e=xd && m->drive_e,car=xd && th.t->car && W>=360,shown=0,k=0;px accent=th.t->c[C_ACCENT];
  int show[4];unsigned big=w->zoom[0],little=w->zoom[1];
- for(i=0;i<5;i++)names[i]=tx_name(w,(unsigned)i,usual[i]);
+ for(i=0;i<5;i++){const char *usual=block_word(w->panel,(unsigned)i,(unsigned)e);names[i]=e && (i==1 || i==3)?usual:tx_name(w,(unsigned)i,usual);} /* a name of the user was given to the other value */
  if(xd && th_sdrive(th.t) && !w->label[0])names[0]="sDrive";
  if(th.bake && car){ /* the light on the ground, then the driveline, some rows a step; the words follow */
   int ch=H-72,cx=x+W/2,top=y+44,light=ch+40,from=th.work.rows,gx,gy;
@@ -790,7 +790,7 @@ static void th_layout(N57Ui *u,const N57Model *m,const N57UserPage *p)
   }
   th.item=w;th.t=th_mine(w,&own);th_frame(w,x,y,W,H);
   if(w->badge)th_badge(m,w,x,y,W,H);
-  else if(w->panel)th_block(u,w,x,y,W,H);
+  else if(w->panel)th_block(u,m,w,x,y,W,H);
   else switch(w->kind){
    case N57_W_GAUGE:th_gauge(u,m,w,s,(int)dials++,x,y,W,H);break;
    case N57_W_CHART:th_chart(u,w,s,x,y,W,H);break;
@@ -853,7 +853,7 @@ static unsigned long th_key(const N57Model *m)
 {
  unsigned long h=mix(2166136261UL,&m->screens_serial,sizeof m->screens_serial);
  h=mix(h,&m->available,sizeof m->available);h=mix(h,&language,sizeof language);h=mix(h,&m->units_cv,sizeof m->units_cv);
- h=mix(h,&m->screens->signature,sizeof m->screens->signature);
+ h=mix(h,&m->screens->signature,sizeof m->screens->signature);if(m->drive_e)h=mix(h,&m->drive_e,sizeof m->drive_e);
  return mix(h,m->identity,strlen(m->identity))|1u;
 }
 /* What the theme holds in memory. */

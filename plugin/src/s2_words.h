@@ -102,6 +102,15 @@ static const char *const s2_text[][WORDS]={
  {"Multimedia","Multimedia","Multimedia","Multimedia","Multimedia","Multimedia","Multimédia","Multimedia"}
 };
 #define S2T(id) page_word(s2_text[id][language])
+/* The xDrive panel of the E series: its first and third rows, a fault of the clutch, and when no unit answers in any car. */
+static const char *const word_drive_e[WORDS][4]={
+ {"Front torque","Clutch","Fault","No xDrive unit answers"},{"Par delantero","Embrague","Fallo","Ninguna unidad xDrive responde"},
+ {"Couple AV","Embrayage","Défaut","Aucun calculateur xDrive ne répond"},{"Moment vorne","Kupplung","Fehler","Kein xDrive-Steuergerät antwortet"},
+ {"Coppia ant.","Frizione","Guasto","Nessuna centralina xDrive risponde"},{"Koppel voor","Koppeling","Storing","Geen xDrive-regeleenheid antwoordt"},
+ {"Binário diant.","Embraiagem","Falha","Nenhuma unidade xDrive responde"},{"Moment przód","Sprzęgło","Usterka","Żaden sterownik xDrive nie odpowiada"}};
+/* The usual name of a row of a panel. e: the car has a transfer case of the E series. */
+static const char *block_word(unsigned panel,unsigned row,unsigned e)
+{return e && panel==2 && (row==1 || row==3)?word_drive_e[language][row/2]:word_block[language][panel-1][row];}
 /* Torque and power while the car drives the engine. */
 static const char *const word_down[WORDS][2]={{"Engine braking","Recovery"},{"Freno motor","Recuperación"},{"Frein moteur","Récupération"},
  {"Motorbremse","Rekuperation"},{"Freno motore","Recupero"},{"Motorrem","Recuperatie"},{"Travão motor","Recuperação"},{"Hamowanie siln.","Odzysk"}};

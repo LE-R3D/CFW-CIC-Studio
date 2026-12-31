@@ -109,7 +109,9 @@ calculateur ; si elle ne le reconnaît pas, le module n'affiche aucune valeur in
 ### 3. Ce qui peut changer d'une voiture à l'autre
 
 - **Le nombre de mesures.** Un N57 en propose jusqu'à 28. Une valeur absente s'affiche avec des tirets.
-- **Le volet xDrive** : séries F seulement, avec l'ICM et la boîte de transfert reconnus.
+- **Le volet xDrive** : séries F avec l'ICM et la boîte de transfert reconnus, essayé dans la F11. Depuis la 0.9.21, aussi les boîtes de transfert des E90,
+  E91 et E92, des X5 et X6 E70 et E71, et du X1 E84 : couple avant, consigne et état de l'embrayage. Cette lecture des séries E n'a été essayée dans aucune
+  voiture. Une E60 ou E61 n'est pas dans la liste.
 - **L'écran** : 1280 × 480 ou 800 × 480, les deux sont pris en charge. Le dessin de la voiture du volet xDrive n'apparaît qu'en 1280 × 480.
 
 ## Vous avez essayé sur une autre voiture ?

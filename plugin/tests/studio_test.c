@@ -3,7 +3,7 @@
 #include "test_ui.c"
 #undef main
 #include <time.h>
-/* S2_DRIVE=1: made-up xDrive and timing values, for the pictures. */
+/* S2_DRIVE=1: made-up xDrive and timing values, for the pictures. S2_E=<index>: those of an E series. */
 static void demo(N57Model *m,uint32_t now)
 {
  unsigned i;
@@ -11,6 +11,7 @@ static void demo(N57Model *m,uint32_t now)
  if(getenv("S2_BACK"))n57_sample(m,N57_TORQUE,atof(getenv("S2_BACK"))*(0.75+0.25*((now/100)%5)/4.0),m->sample[N57_RPM].stamp,m->sample[N57_RPM].source); /* the car drives the engine */
  if(!getenv("S2_DRIVE"))return;
  m->drive.mode=getenv("S2_DSC")?atoi(getenv("S2_DSC")):3;m->drive.target=182;m->drive.mask=7;for(i=0;i<3;i++)m->drive.when[i]=now;
+ if(getenv("S2_E")){m->drive_e=1;m->drive.vtg=(unsigned)strtoul(getenv("S2_E"),0,16);m->drive.mode=164;m->drive.protection=getenv("S2_CLUTCH")?atoi(getenv("S2_CLUTCH")):2;if(m->drive.vtg==0xad0u||m->drive.vtg==S2_NONE)m->drive.mask=0;}
  m->timing[0]=5.92f;m->timing[1]=15.84f;m->timing[2]=2.94f;m->brake_g=-1.02f;
 }
 static void run_page(lv_disp_t *display,N57Ui *ui,N57Model *m,unsigned i,unsigned iter,const char *prefix)

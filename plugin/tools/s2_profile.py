@@ -1,10 +1,10 @@
-"""Turn profiles/s2/xdrive.profile into profiles/s2/xdrive.inc, the table that src/s2_vehicle.h reads with.
+"""Turn profiles/s2/xdrive.profile and xdrive-e.profile into xdrive.inc and xdrive-e.inc, the tables that src/s2_vehicle.h reads with.
 
   python tools/s2_profile.py           write it
   python tools/s2_profile.py --check   only tell whether it belongs to the present profile
 
-The profile is the only place with requests to the car. Anything but service 22 is refused here, and once more
-by n57_request_allowed() when the app sends it.
+The profiles are the only place with requests to the car. Anything but service 22, and for the E series 1A 80 and 21, is
+refused here, and once more by n57_request_allowed() when the app sends it.
 """
 import argparse
 import re
@@ -14,6 +14,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 PROFILE=ROOT/'profiles/s2/xdrive.profile'
 OUTPUT=ROOT/'profiles/s2/xdrive.inc'
+PROFILE_E=ROOT/'profiles/s2/xdrive-e.profile'
+OUTPUT_E=ROOT/'profiles/s2/xdrive-e.inc'
 
 def octets(text,size):
     if not re.fullmatch('[0-9A-F]{%d}'%(size*2),text):raise ValueError('Wrong bytes: '+text)
@@ -73,11 +75,52 @@ def generate():
                    offset,width,mask,add,top,*r['quality'],r['name']))
     return '\n'.join(out+['};',''])
 
+def parse_e(text):
+    lines=[l for l in text.splitlines() if l and not l.startswith('#')]
+    if lines.pop(0)!='S2PROFILE 2':raise ValueError('Unknown profile version')
+    fields,ecu,units,reads={},None,[],[]
+    for line in lines:
+        word,_,rest=line.partition(' ');a=rest.split()
+        if word in ('name','verified','evidence','source'):
+            if word in fields:raise ValueError('Repeated: '+word)
+            fields[word]=rest
+        elif word=='ecu':
+            if ecu or a[2:]!=['1A80','5A80']:raise ValueError(line)
+            ecu=octets(a[0],1)[0]
+        elif word=='unit':
+            ids=[int(x,16) for x in a[2:] if re.fullmatch('[0-9A-F]{4}',x)]
+            if int(a[0])!=len(units) or not 0<len(ids)==len(a)-2<=2:raise ValueError(line)
+            units.append((a[1],ids))
+        elif word=='read':
+            unit,name,ask,prefix,low,high=a;n=len(ask)//2;q,p=octets(ask,n),octets(prefix,n)
+            if name!=('TORQUE','TARGET','CLUTCH')[len(reads)%3] or int(unit)!=len(reads)//3 or p!=[q[0]+0x40]+q[1:] or \
+               not ((n==2 and q[0]==0x21 and q[1] in (1,8,9)) or (n==3 and q[0]==0x22)) or \
+               not n+(1 if name=='CLUTCH' else 2)<=int(low)<=int(high)<=64:raise ValueError(line)
+            reads.append((name,q,p,int(low),int(high)))
+        else:raise ValueError('Unknown line: '+line)
+    if fields.get('verified')!='1' or fields.get('evidence')!='offline-bench-only' or ecu is None or len(units)!=2 or len(reads)!=6:
+        raise ValueError('Incomplete profile')
+    return fields,ecu,units,reads
+
+def generate_e():
+    fields,ecu,units,reads=parse_e(PROFILE_E.read_text(encoding='ascii'))
+    b=lambda v:'{'+','.join('0x%02x'%x for x in v)+'}'
+    out=['/* Made by tools/s2_profile.py from profiles/s2/xdrive-e.profile. Do not edit. */',
+         '/* %s. Source: %s. Evidence: %s. */'%(fields['name'],fields['source'],fields['evidence']),
+         '#define S2_E_TARGET 0x%02xu'%ecu,
+         'static const unsigned s2_e_index[%d][2]={'%len(units)]
+    out+=[' {%s}, /* %s */'%(','.join('0x%04x'%i for i in (ids+[0])[:2]),name) for name,ids in units]
+    out+=['};','static const S2ReadE s2_e_read[%d][3]={'%len(units)]
+    for u in range(len(units)):
+        out.append(' {'+',\n  '.join('{%s,%s,%d,%d,%d}'%(b((q+[0])[:3]),b((p+[0])[:3]),len(q),low,high) for _,q,p,low,high in reads[3*u:3*u+3])+'},')
+    return '\n'.join(out+['};',''])
+
 def main():
     p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--check',action='store_true')
-    if p.parse_args().check:
-        if OUTPUT.read_text(encoding='ascii')!=generate():sys.exit('xdrive.inc is old: run python tools/s2_profile.py')
-    else:OUTPUT.write_text(generate(),encoding='ascii',newline='\n')
+    check=p.parse_args().check
+    for output,text in ((OUTPUT,generate()),(OUTPUT_E,generate_e())):
+        if not check:output.write_text(text,encoding='ascii',newline='\n')
+        elif output.read_text(encoding='ascii')!=text:sys.exit(output.name+' is old: run python tools/s2_profile.py')
 
 if __name__=='__main__':main()

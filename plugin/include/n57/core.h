@@ -2,7 +2,7 @@
 #define N57_CORE_H
 #include <stddef.h>
 #include <stdint.h>
-#define N57_VERSION "0.9.20"
+#define N57_VERSION "0.9.21"
 #define N57_HISTORY 301
 #define N57_PAGES 5
 #define N57_LAYOUTS 4 /* Driving page: gauges, digital, bars, minimal */
@@ -48,12 +48,14 @@ typedef struct { double lat, lon, speed; uint32_t stamp, speed_stamp; unsigned k
 #define N57_PLACE_MS 5000u /* older ones are not written */
 typedef struct { double value[3]; unsigned valid; uint32_t stamp; } N57Point;
 typedef struct {
- int mode,target,protection; /* mode: driving dynamics of the ICM, 1 traction to 6 DSC off */
+ int mode,target,protection; /* mode: driving dynamics of the ICM, 1 traction to 6 DSC off. E series (index of vtg of 16 bits):
+                                torque of the front axle in Nm, and protection = 8 times the fault of the clutch and its state */
  unsigned mask,dsc,vtg;
  uint32_t when[3];
 } S2Drive;
+#define S2_NONE 0xffffffu /* instead of the index of the transfer case: every unit was asked and none answers */
 typedef struct {
- S2Drive drive;float timing[3],brake_g;unsigned fast,aa_exit;
+ S2Drive drive;float timing[3],brake_g;unsigned fast,aa_exit,drive_e; /* drive_e: the transfer case is one of the E series */
  N57Sample sample[N57_SIGNALS];
  N57Point history[N57_HISTORY];
  N57Mask available;

@@ -109,7 +109,9 @@ is not recognised, the app does not invent any values.
 ### 3. What can differ between cars
 
 - **The number of measures.** An N57 offers up to 28. A missing value is shown as dashes.
-- **The xDrive panel**: F series only, with a recognised ICM and transfer case.
+- **The xDrive panel**: F series with a recognised ICM and transfer case, tried in the F11. Since 0.9.21 also the transfer cases of the E90, E91 and E92, the
+  X5 and X6 E70 and E71, and the X1 E84: front torque, target and state of the clutch. These E series reads have not been tried in any car. The E60 and E61
+  are not in the list.
 - **The screen**: 1280 × 480 and 800 × 480 are both supported. The car drawing of the xDrive panel only appears at 1280 × 480.
 
 ## Tried it on another car?

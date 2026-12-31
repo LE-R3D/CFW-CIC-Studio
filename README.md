@@ -44,7 +44,7 @@ ou laisser la [clé de vérification](docs/fr/cle-verification.md) contrôler le
 | ![Modèles](docs/images/studio-modeles.png) | ![Design](docs/images/studio-design.png) |
 | **Modèles** prêts à l'emploi, adaptés au moteur | **Design** : formes, couleurs et tailles de chaque élément |
 | ![xDrive](docs/images/studio-xdrive.png) | ![Logo](docs/images/studio-logo.png) |
-| **Volet xDrive** pour les séries F | **Logo** : importez votre image |
+| **Volet xDrive** pour les séries F et des séries E | **Logo** : importez votre image |
 
 L'éditeur prépare **trois écrans complets**, que la voiture importe ensemble : Par défaut, Écran 1 et Écran 2. [Les trois écrans](docs/fr/editeur.md#les-trois-écrans)
 

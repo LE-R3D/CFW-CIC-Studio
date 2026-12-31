@@ -494,7 +494,7 @@ static unsigned long build_key(const N57Model *m)
  h=mix(h,&m->cic,sizeof m->cic);h=mix(h,&m->tongue,sizeof m->tongue);
  h=mix(h,&m->detail,sizeof m->detail);
  if(m->detail)h=mix(h,&m->selected,sizeof m->selected);
- h=mix(h,&m->demo,sizeof m->demo);
+ h=mix(h,&m->demo,sizeof m->demo);if(m->drive_e)h=mix(h,&m->drive_e,sizeof m->drive_e);
  h=mix(h,m->favorites,sizeof m->favorites);h=mix(h,&m->favorite_slot,sizeof m->favorite_slot);
  h=mix(h,&m->units_cv,sizeof m->units_cv);h=mix(h,&m->layout,sizeof m->layout);h=mix(h,&m->night,sizeof m->night);h=mix(h,&m->eco,sizeof m->eco);h=mix(h,&m->lead,sizeof m->lead);h=mix(h,&m->set,sizeof m->set);h=mix(h,&m->imported,sizeof m->imported);h=mix(h,&m->logging,sizeof m->logging);
  h=mix(h,m->limits,sizeof m->limits);h=mix(h,m->identity,strlen(m->identity));
