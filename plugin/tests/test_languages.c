@@ -34,6 +34,7 @@ int main(int argc,char **argv)
  for(language=0;language<N57_LANGUAGES;language++){
   writable(n57_language_name[language]);
   for(i=0;i<34;i++){assert(*word_name(i) && strlen(word_name(i))<N57_NAME);writable(word_name(i));}
+  assert(*word_name(N57_BATTERY) && strlen(word_name(N57_BATTERY))<N57_NAME);writable(word_name(N57_BATTERY));assert(!*word_name(N57_DPF_DIFF_RAW));
   for(i=0;i<8;i++)for(j=0;j<5;j++){assert(word_block[language][i][j]);writable(word_block[language][i][j]);}
   for(i=0;i<4;i++)writable(word_drive_e[language][i]);
   for(i=0;i<=S2_MEDIA;i++){assert(s2_text[i][language]);writable(s2_text[i][language]);}

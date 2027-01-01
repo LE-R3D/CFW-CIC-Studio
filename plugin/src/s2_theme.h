@@ -500,7 +500,7 @@ static void th_sample(const N57Model *m,unsigned id,const N57UserUi *s,char out[
 {
  int two=id==N57_BOOST || (id>=N57_CORR1 && id<=N57_CORR6) || id==N57_LAMBDA1 || id==N57_LAMBDA2 || id==N57_FUEL_LOW,i;
  float hi=s->max,lo=s->min;(void)m;
- snprintf(out,24,two?"%.2f":id==N57_IGNITION?"%.1f":"%.0f",(double)(-lo*10>hi?lo:hi));
+ snprintf(out,24,two?"%.2f":one_place(id)?"%.1f":"%.0f",(double)(-lo*10>hi?lo:hi));
  for(i=0;out[i];i++)if(out[i]>='0' && out[i]<='9')out[i]='8';
 }
 static const lv_font_t *const th_digits[]={&th_font_124,&th_font_78,&th_font_46,&th_font_30,&th_font_22,&th_font_18};

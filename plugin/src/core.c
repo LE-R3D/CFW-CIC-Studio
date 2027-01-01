@@ -22,7 +22,8 @@ const N57Definition n57_definition[N57_SIGNALS] = {
  {"Lambda banco 2","",0,16,2000}, {"Mariposa","%",-5,110,2000},
  {"Wastegate","%",0,100,2000}, {"Baja presion gasolina","bar",0,12,2000},
  {"Turbo relativo","bar",-1,4,2000}, {"Potencia estimada","kW",-200,600,2000},
- {"Diferencial DPF filtrado","hPa",-20,1000,15000}, {"Diferencial DPF sin corregir","hPa",-20,1000,15000}
+ {"Diferencial DPF filtrado","hPa",-20,1000,15000}, {"Diferencial DPF sin corregir","hPa",-20,1000,15000},
+ {"Bateria","V",0,30,5000}
 };
 
 void n57_init(N57Model *m, int demo)
@@ -31,7 +32,7 @@ void n57_init(N57Model *m, int demo)
  demo=0;
 #endif
  memset(m,0,sizeof *m);
- m->available=(N57_BIT(N57_SIGNALS)-1u)&~N57_PETROL_MASK&~N57_EXPORT_MASK; /* the demo is an N57 diesel */
+ m->available=(N57_BIT(N57_SIGNALS)-1u)&~(N57_PETROL_MASK&~N57_BIT(N57_LAMBDA1))&~N57_EXPORT_MASK; /* the demo is an N57 diesel */
  m->demo=demo!=0; m->units_cv=1; m->lead=4;
  m->favorites[0]=N57_RPM; m->favorites[1]=N57_BOOST; m->favorites[2]=N57_OIL;
  strcpy(m->status,demo?"DEMO - sin conexion al vehiculo":"ECU sin identificar");
@@ -133,13 +134,14 @@ void n57_demo(N57Model *m,uint32_t now)
   case N57_REGEN_DISTANCE:v=246;break;
   case N57_PEDAL:v=100*load;break;
   case N57_IGNITION:v=8+22*(1-load);break;
-  case N57_LAMBDA1:case N57_LAMBDA2:v=1.0-0.18*load;break;
+  case N57_LAMBDA1:case N57_LAMBDA2:v=strncmp(m->identity,"DME / ",6)?4.2-2.8*load:1.0-0.18*load;break; /* a diesel runs lean */
+  case N57_BATTERY:v=14.2;break;
   case N57_THROTTLE:v=4+80*load;break;
   case N57_WASTEGATE:v=12+70*load;break;
   case N57_FUEL_LOW:v=5.0;break;
   default:if(i>=N57_CORR1 && i<=N57_CORR6)v=((int)i-22)*0.12;break;
   }
-  if(i<N57_BOOST) n57_sample(m,i,v,now,N57_DEMO);
+  if(N57_LIVE(i)) n57_sample(m,i,v,now,N57_DEMO);
  }
  n57_derive(m,now);
 }
@@ -206,7 +208,8 @@ unsigned n57_visible(const N57Model *m,unsigned page)
  N57Mask mask=m->available;
  if(page>=N57_USER_LIST)return 1;
  if(page>=N57_PAGES)return mask && user_page(m,page);
- if(page==N57_DPF)return !!(mask & (N57_FILTER_MASK|N57_PETROL_MASK));
+ /* Lambda alone is a diesel without filter: that page would have the name of the petrol one. */
+ if(page==N57_DPF)return !!(mask & (N57_FILTER_MASK|(N57_PETROL_MASK&~N57_BIT(N57_LAMBDA1))));
  if(page==N57_ENGINE)return !!(mask & N57_ENGINE_MASK);
  if(page==N57_DRIVE)return !!(mask & N57_DRIVE_MASK);
  return page==N57_CHARTS?!!mask:1u;
@@ -319,7 +322,7 @@ unsigned n57_drive_signals(const N57Model *m,unsigned ids[N57_DRIVE_SLOTS])
 unsigned n57_page_signals(const N57Model *m,unsigned page,unsigned ids[N57_PAGE_SLOTS])
 {
  static const unsigned engine[]={N57_MAP,N57_BOOST_TARGET,N57_RAIL,N57_RAIL_TARGET,N57_IAT,N57_MAF,N57_INJECTION,N57_PEDAL,
-  N57_CORR1,N57_CORR2,N57_CORR3,N57_CORR4,N57_CORR5,N57_CORR6};
+  N57_CORR1,N57_CORR2,N57_CORR3,N57_CORR4,N57_CORR5,N57_CORR6,N57_BATTERY};
  static const unsigned dpf[]={N57_REGEN,N57_SOOT,N57_ASH,N57_DPF_DIFF,N57_EGT,N57_EGT_DPF,N57_REGEN_DISTANCE,
   N57_IGNITION,N57_LAMBDA1,N57_LAMBDA2,N57_THROTTLE,N57_WASTEGATE,N57_FUEL_LOW};
  const unsigned *list;unsigned i,count;const N57UserPage *p=user_page(m,page);
@@ -380,7 +383,7 @@ N57Mask n57_needed(const N57Model *m)
 unsigned n57_interval(unsigned id,unsigned page)
 {
  unsigned base;
- if(id>=N57_BOOST) return 0;
+ if(!N57_LIVE(id)) return 0;
  base=n57_definition[id].ttl==15000?5000u:(n57_definition[id].ttl==5000?1000u:100u);
  if(page!=N57_ENGINE && (id==N57_RAIL || id==N57_RAIL_TARGET ||
     id==N57_INJECTION || id==N57_MAF || (id>=N57_CORR1 && id<=N57_CORR6))) base=1000;
@@ -389,7 +392,7 @@ unsigned n57_interval(unsigned id,unsigned page)
 
 int n57_wire_sample(char *out,size_t cap,unsigned id,const N57Sample *s)
 {
- if(cap<N57_WIRE_MAX || id>=N57_BOOST) return -1;
+ if(cap<N57_WIRE_MAX || !N57_LIVE(id)) return -1;
  if(s->quality!=N57_VALID)return sprintf(out,"N57/1 X %u",id);
  return sprintf(out,"N57/1 S %u %.9g %lu %u",id,s->value,(unsigned long)s->stamp,s->source);
 }
@@ -416,12 +419,12 @@ int n57_wire_read(N57Model *m,const char *wire,size_t bytes)
   n57_sample(m,N57_TORQUE,torque,(uint32_t)stamp,source);
   return 0;
  }
- if(sscanf(b,"N57/1 X %u %n",&id,&n)==1 && n && !b[n] && id<N57_BOOST){
+ if(sscanf(b,"N57/1 X %u %n",&id,&n)==1 && n && !b[n] && N57_LIVE(id)){
   m->sample[id].quality=N57_MISSING;return 0;
  }
  n=0;
  if(sscanf(b,"N57/1 S %u %lf %lu %u %n",&id,&value,&stamp,&source,&n)!=4 ||
-    !n || b[n] || stamp>0xffffffffUL || id>=N57_BOOST) return -1;
+    !n || b[n] || stamp>0xffffffffUL || !N57_LIVE(id)) return -1;
  return n57_sample(m,id,value,(uint32_t)stamp,source);
 }
 

@@ -163,7 +163,7 @@ static unsigned accent(unsigned id)
  if(id==N57_POWER || id==N57_TORQUE || id==N57_RPM)return HOT;
  if(id==N57_COOLANT || id==N57_OIL || id==N57_IAT || id==N57_EGT || id==N57_EGT_DPF)return RED;
  if(id==N57_BOOST || id==N57_MAP || id==N57_BOOST_TARGET || id==N57_MAF || id==N57_WASTEGATE || id==N57_FUEL_LOW)return CYAN;
- if(id==N57_IGNITION || id==N57_THROTTLE)return AMBER;
+ if(id==N57_IGNITION || id==N57_THROTTLE || id==N57_BATTERY)return AMBER;
  return GREEN;
 }
 static void card(N57Ui *u,unsigned id,int x,int y,int w,int h)
@@ -327,13 +327,14 @@ static const char *unit_text(const N57Model *m,unsigned i)
 }
 /* A valid value as text; plain: without the unit. */
 static int two_places(unsigned i){return i==N57_BOOST || (i>=N57_CORR1 && i<=N57_CORR6) || i==N57_LAMBDA1 || i==N57_LAMBDA2 || i==N57_FUEL_LOW;}
-static void number_text(unsigned i,double value,char b[128]){snprintf(b,128,two_places(i)?"%.2f":i==N57_IGNITION?"%.1f":"%.0f",value);}
+static int one_place(unsigned i){return i==N57_IGNITION || i==N57_BATTERY;}
+static void number_text(unsigned i,double value,char b[128]){snprintf(b,128,two_places(i)?"%.2f":one_place(i)?"%.1f":"%.0f",value);}
 static void value_text(const N57Model *m,unsigned i,int plain,char b[128])
 {
  double value=n57_display_value(m,i);int two=two_places(i);
  if(i==N57_REGEN)snprintf(b,128,"%s",value>=0.5?S2T(S2_ACTIVE):S2T(S2_INACTIVE));
  else if(plain)number_text(i,value,b);
- else snprintf(b,128,two?"%.2f %s":i==N57_IGNITION?"%.1f %s":"%.0f %s",value,unit_text(m,i));
+ else snprintf(b,128,two?"%.2f %s":one_place(i)?"%.1f %s":"%.0f %s",value,unit_text(m,i));
 }
 #include "s2_text.h"
 /* The largest font up to the given one that fits. Unchanged: no repaint, no refit. */
@@ -389,12 +390,12 @@ static void build_page(N57Ui *u,const N57Model *m)
   unsigned ids[N57_DRIVE_SLOTS],count=n57_drive_signals(m,ids);
   if(count)drive_layout(u,m,ids,count,top,bottom);
  }else if(m->page<=N57_DPF){
-  static const unsigned engine[]={N57_MAP,N57_BOOST_TARGET,N57_RAIL,N57_RAIL_TARGET,N57_IAT,N57_MAF,N57_INJECTION,N57_PEDAL,N57_CORR1,N57_CORR2,N57_CORR3,N57_CORR4,N57_CORR5,N57_CORR6};
+  static const unsigned engine[]={N57_MAP,N57_BOOST_TARGET,N57_RAIL,N57_RAIL_TARGET,N57_IAT,N57_MAF,N57_INJECTION,N57_PEDAL,N57_CORR1,N57_CORR2,N57_CORR3,N57_CORR4,N57_CORR5,N57_CORR6,N57_BATTERY};
   static const unsigned dpf[]={N57_REGEN,N57_SOOT,N57_ASH,N57_DPF_DIFF,N57_EGT,N57_EGT_DPF,N57_REGEN_DISTANCE,
    N57_IGNITION,N57_LAMBDA1,N57_LAMBDA2,N57_THROTTLE,N57_WASTEGATE,N57_FUEL_LOW};
   const unsigned *list=m->page==N57_ENGINE?engine:dpf;
-  unsigned ids[14],count=0,n=m->page==N57_ENGINE?14u:13u;
-  for(i=0;i<n && count<14u;i++)if(m->available>>list[i]&1u)ids[count++]=list[i];
+  unsigned ids[15],count=0,n=m->page==N57_ENGINE?15u:13u;
+  for(i=0;i<n && count<15u;i++)if(m->available>>list[i]&1u)ids[count++]=list[i];
   if(!count)return;
   {
    unsigned cols=count<=6?3u:(w>=1100?5u:4u),rows=(count+cols-1)/cols;

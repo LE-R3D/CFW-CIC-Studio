@@ -33,8 +33,15 @@ NAMES=[
  'WASTEGATE_1_PWM WASTEGATE_PWM WASTEGATE_1_TASTVERHAELTNIS',
  'KRAFTSTOFF_NIEDERDRUCK KRAFTSTOFFDRUCK_NIEDERDRUCK NIEDERDRUCK']
 PETROL=range(26,32)
+BATTERY=36
+# The voltage the ECU works with; some petrol DMEs only have the one of its own converter.
+BATTERY_RESULTS=('STAT_UBATT_WERT','STAT_UBATT_AD_WANDLER_WERT')
+# Diesel: lambda measured by the sensor before the particulate filter (Live Monitor, issue 50), shown as bank 1.
+LAMBDA=27
+DIESEL_LAMBDA=('STAT_LAMBDA0_WERT','STAT_LAMBDA_WERT')
 RESULTS={'STAT_'+key+'_WERT':i for i,n in enumerate(NAMES) for key in n.split()}
 RESULTS.update({r:s for s,j,r,_ in SIGNALS})
+RESULTS.update({'STAT_UBATT_WERT':BATTERY,'STAT_UB_WERT':BATTERY}) # the second one, in STATUS_MESSWERTE of the older petrol DMEs
 LABEL_MAP={l.upper():i for i,l in enumerate(LABELS) if i!=17}
 LABEL_MAP.update({'FBC_QDVTCYLPHYS_01_'+str(i):20+i for i in range(6)})
 # EDC16 (DDE6, M57N2): smooth-running (FBC) quantity correction per physical cylinder.
@@ -58,6 +65,7 @@ def factor(sig,unit):
     if sig==10:return {'kg/h':1/3.6,'g/s':1}.get(u)
     if (sig==11 or sig>=20) and u in ('mg/hub','mg/cyc','mg/stk','mg/str','mg/stroke','mg'):return 1
     if sig in (15,16) and u=='g':return 1
+    if sig==BATTERY:return {'v':1,'volt':1,'mv':.001}.get(u)
     if sig==18:return {'m':.001,'km':1}.get(u)
     if sig==19 and u in ('%','%ped'):return 1
     if sig==26 and u in ('crk','kw','grdkw','gradkw','grad','deg','kwvot'):return 1
@@ -83,7 +91,7 @@ def prefix(q):
     return '6C10'
 
 # Choose physically plausible test inputs in the monitor's display units.
-TYPICAL=[1800,85,90,1200,1000,150,1300,400,450,35,25,20,350,300,30,12,10,1,70,25]+[0.5]*6+[12,1.0,1.0,20,40,5]+[0,0,30,30]  # 32,33 derived; 34,35 export-only DPF
+TYPICAL=[1800,85,90,1200,1000,150,1300,400,450,35,25,20,350,300,30,12,10,1,70,25]+[0.5]*6+[12,1.0,1.0,20,40,5]+[0,0,30,30,14]  # 32,33 derived; 34,35 export-only DPF; 36 battery
 
 def fit(call,key,n,sig,factor):
     def get(data):
@@ -159,7 +167,7 @@ def generate(item):
             if not key.endswith('_WERT'):continue
             sig=RESULTS.get(key,EXTRA.get(ecu,{}).get(key))
             if desired and desired[0]==key:sig=desired[1]
-            if sig is None or sig in signals or (not diesel and (12<=sig<=18 or sig in (34,35))) or (diesel and sig in PETROL):continue
+            if sig is None or sig in signals or (not diesel and (12<=sig<=18 or sig in (34,35))) or (diesel and sig in PETROL and not (desired and desired[0]==key)):continue
             if four and sig in (24,25):continue
             if sig==17:
                 try:
@@ -192,25 +200,33 @@ def generate(item):
     try:
         available={r.get('JOBNAME') for r in b.run('_JOBS')['results']}
         if 'STATUS_MESSWERTE' in available:probe('STATUS_MESSWERTE','',32)
+        rows_of=[r for name,tab in tables(path,{'SG_FUNKTIONEN' if uds else 'MESSWERTETAB'}) for r in tab]
+        def table_read(r,sig):
+            label=r.get('LABEL','')
+            width=WIDTH.get(r.get('DATENTYP','-').split()[-1].lower())
+            if not width:return
+            job='STATUS_LESEN' if uds else 'STATUS_MESSWERTBLOCK_LESEN'
+            arg='LABEL;'+label if uds else 'JA;'+r['ARG']
+            if uds and job not in available and 'STATUS_BLOCK_LESEN' in available:
+                # Bosch UDS DMEs (MSD87, MEVD17, N55/S55): dynamic block F303 by table argument.
+                job,arg='STATUS_BLOCK_LESEN','3;JA;ARG;'+r['ARG']
+            if job in available:probe(job,arg,width,(r.get('RESULTNAME','').upper(),sig))
         for sig,job,_,_ in SIGNALS:
             if job in available and sig not in signals and (diesel or sig<12):
                 probe(job,'',14 if job=='STATUS_REGENERATION_CSF' else 16)
         if 'STATUS_PEDALWERTGEBER' in available:probe('STATUS_PEDALWERTGEBER','',32)
-        for name,tab in tables(path,{'SG_FUNKTIONEN' if uds else 'MESSWERTETAB'}):
-            for r in tab:
-                key=r.get('RESULTNAME','').upper()
-                label=r.get('LABEL','')
-                sig=RESULTS.get(key,EXTRA.get(ecu,{}).get(key,LABEL_MAP.get(label.upper())))
-                if sig is None or sig in signals or (not diesel and 12<=sig<=18) or (diesel and sig in PETROL):continue
-                if four and sig in (24,25):continue
-                width=WIDTH.get(r.get('DATENTYP','-').split()[-1].lower())
-                if not width:continue
-                job='STATUS_LESEN' if uds else 'STATUS_MESSWERTBLOCK_LESEN'
-                arg='LABEL;'+label if uds else 'JA;'+r['ARG']
-                if uds and job not in available and 'STATUS_BLOCK_LESEN' in available:
-                    # Bosch UDS DMEs (MSD87, MEVD17, N55/S55): dynamic block F303 by table argument.
-                    job,arg='STATUS_BLOCK_LESEN','3;JA;ARG;'+r['ARG']
-                if job in available:probe(job,arg,width,(key,sig))
+        for r in rows_of:
+            key=r.get('RESULTNAME','').upper()
+            sig=RESULTS.get(key,EXTRA.get(ecu,{}).get(key,LABEL_MAP.get(r.get('LABEL','').upper())))
+            if sig is None or sig==BATTERY or sig in signals or (not diesel and 12<=sig<=18) or (diesel and sig in PETROL):continue
+            if four and sig in (24,25):continue
+            table_read(r,sig)
+        # Last, so that the numbers of the other jobs stay.
+        for names,sig,wanted in ((BATTERY_RESULTS,BATTERY,True),(DIESEL_LAMBDA,LAMBDA,diesel)):
+            for name in names:
+                for r in rows_of:
+                    if wanted and sig not in signals and r.get('RESULTNAME','').upper()==name:table_read(r,sig)
+        if BATTERY not in signals and 'STATUS_UBATT' in available:probe('STATUS_UBATT','',32)
     finally:b.close()
     lines=['N57PROFILE '+('2' if uds else '3'),'name '+ecu,'target %02X'%target,
            'tester '+('F4' if uds else 'F7'),'verified 0','evidence offline-bench-only',

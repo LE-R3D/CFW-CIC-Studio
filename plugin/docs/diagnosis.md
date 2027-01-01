@@ -135,6 +135,10 @@ Petrol values come from the DME result names: `ZUENDWINKEL_ZYL1` / `ZUENDZEITPUN
 `LAMBDA_BANK1/2` or `LAMBDA_ISTWERT_GRUPPE1/2` (lambda), `DROSSELKLAPPENWINKEL` (throttle),
 `WASTEGATE_1_PWM` (wastegate) and `KRAFTSTOFF_NIEDERDRUCK` (low-pressure fuel).
 
+Battery voltage (`UBATT`, 84 of the 85 profiles) and the lambda of the sensor before the particulate filter (`LAMBDA0` or `LAMBDA`,
+26 diesels) are the reads of [Live Monitor](https://github.com/josemalm32/cic-live-monitor) 0.9.7 by josemalm32. They are the last jobs of each profile, so
+that the numbers of the others stay. A diesel gets at most two requests a second for lambda.
+
 ```powershell
 cd tools
 python generate_ef.py     # private/series-ef: profiles + coverage.json

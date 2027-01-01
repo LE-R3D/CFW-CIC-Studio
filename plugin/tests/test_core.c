@@ -39,6 +39,15 @@ int main(void) {
  assert(other.sample[N57_RPM].value==1000);
  assert(n57_wire_read(&other,"N57/1 X 0",9)==0);
  assert(other.sample[N57_RPM].quality==N57_MISSING);
+{ /* battery is number 36: it goes over the wire, 34 and 35 do not */
+  N57Mask all=0;unsigned v=0;const char *cap="N57/1 CAP 1000000009 0 DDE / D73N57E0 N57";
+  assert(N57_BATTERY==36 && n57_wire_read(&other,"N57/1 S 36 14.21 1000 1",23)==0 && other.sample[36].value==14.21);
+  assert(n57_wire_sample(wire,sizeof wire,36,&other.sample[36])>0 && !strcmp(wire,"N57/1 S 36 14.21 1000 1"));
+  assert(n57_wire_read(&other,"N57/1 S 36 31 1000 1",20)<0);assert(!n57_wire_read(&other,"N57/1 X 36",10) && other.sample[36].quality==N57_MISSING);
+  assert(n57_wire_read(&other,"N57/1 S 34 1 1000 1",19)<0 && n57_wire_sample(wire,sizeof wire,35,&other.sample[35])<0);
+  assert(sscanf(cap,"N57/1 CAP %llx %u",&all,&v)==2 && (all>>36&1u));
+  assert(n57_interval(36,N57_DRIVE)==1000u && !n57_interval(34,N57_DRIVE) && !n57_interval(N57_BOOST,N57_DRIVE));
+ }
  assert(n57_wire_read(&other,"N57/2 S 0 1 1 1",17)<0);
  assert(n57_wire_read(&other,"N57/1 S 0 nan 1 1",18)<0);
  assert(n57_wire_read(&other,"N57/1 S 0 1000 1 1 junk",23)<0);

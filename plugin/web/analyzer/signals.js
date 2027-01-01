@@ -39,6 +39,7 @@ export const SIGNALS = {
   33: S('Potencia estimada', 'Estimated power', 'kW', 0),
   34: S('Diferencial DPF filtrado', 'DPF pressure drop, filtered', 'hPa', 1),
   35: S('Diferencial DPF sin corregir', 'DPF pressure drop, uncorrected', 'hPa', 1),
+  36: S('Batería', 'Battery', 'V', 1),
   speed: S('Velocidad', 'Speed', 'km/h', 0),
   speed_gps: S('Velocidad según posición (aprox.)', 'Speed from position (approx.)', 'km/h', 0),
 };
@@ -66,6 +67,7 @@ export const GROUPS = [
   { id: 'lambda', keys: ['27', '28'] },
   { id: 'wastegate', keys: ['30'] },
   { id: 'fuelLow', keys: ['31'] },
+  { id: 'battery', keys: ['36'] },
 ];
 
 const POSITION = new Set(['lat', 'lon']);

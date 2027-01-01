@@ -4,41 +4,42 @@
 static const char *page_word(const char *s);
 static const char *word_name(unsigned id)
 {
- static const char *const names[WORDS][34]={
+ static const char *const names[WORDS][35]={
   {"RPM","Coolant","Oil","Intake","Atmosphere","Torque","Target boost","Rail","Target rail","Intake air","Air flow",
    "Injection","Exhaust","DPF inlet","DPF pressure","Soot","Ash","Regeneration","Since regen.","Pedal","Cylinder 1",
    "Cylinder 2","Cylinder 3","Cylinder 4","Cylinder 5","Cylinder 6","Ignition","Lambda 1","Lambda 2","Throttle",
-   "Wastegate","Low pressure","Boost","Power"},
+   "Wastegate","Low pressure","Boost","Power","Battery"},
   {"RPM","Refrigerante","Aceite","Admisión","Atmosférica","Par motor","Turbo objetivo","Rail","Rail objetivo",
    "Aire admisión","Caudal aire","Inyección","Escape","Entrada DPF","Presión DPF","Hollín","Ceniza","Regeneración",
    "Desde regen.","Acelerador","Cilindro 1","Cilindro 2","Cilindro 3","Cilindro 4","Cilindro 5","Cilindro 6","Avance",
-   "Lambda 1","Lambda 2","Mariposa","Wastegate","Baja presión","Turbo","Potencia"},
+   "Lambda 1","Lambda 2","Mariposa","Wastegate","Baja presión","Turbo","Potencia","Batería"},
   {"Régime","Eau","Huile","Admission","Atmosphère","Couple","Cible turbo","Rail","Cible rail","Air admis","Débit d'air",
    "Injection","Échappement","Entrée FAP","Pression FAP","Suies","Cendres","Régénération","Depuis régén.","Pédale",
    "Cylindre 1","Cylindre 2","Cylindre 3","Cylindre 4","Cylindre 5","Cylindre 6","Avance","Lambda 1","Lambda 2",
-   "Papillon","Wastegate","Basse pression","Turbo","Puissance"},
+   "Papillon","Wastegate","Basse pression","Turbo","Puissance","Batterie"},
   {"Drehzahl","Kühlmittel","Öl","Saugrohr","Luftdruck","Drehmoment","Ladedruck Soll","Raildruck","Raildruck Soll","Ansaugluft",
    "Luftmasse","Einspritzung","Abgas","DPF-Eingang","DPF-Druck","Ruß","Asche","Regeneration","Seit Regen.","Fahrpedal",
    "Zylinder 1","Zylinder 2","Zylinder 3","Zylinder 4","Zylinder 5","Zylinder 6","Zündwinkel","Lambda 1","Lambda 2",
-   "Drosselklappe","Wastegate","Niederdruck","Ladedruck","Leistung"},
+   "Drosselklappe","Wastegate","Niederdruck","Ladedruck","Leistung","Batterie"},
   {"Giri","Acqua","Olio","Aspirazione","Atmosferica","Coppia","Turbo obiettivo","Rail","Rail obiettivo","Aria aspirata",
    "Portata aria","Iniezione","Scarico","Ingresso DPF","Pressione DPF","Fuliggine","Cenere","Rigenerazione","Da rigen.","Pedale",
    "Cilindro 1","Cilindro 2","Cilindro 3","Cilindro 4","Cilindro 5","Cilindro 6","Anticipo","Lambda 1","Lambda 2",
-   "Farfalla","Wastegate","Bassa pressione","Turbo","Potenza"},
+   "Farfalla","Wastegate","Bassa pressione","Turbo","Potenza","Batteria"},
   {"Toerental","Koelvloeistof","Olie","Inlaat","Luchtdruk","Koppel","Doelturbodruk","Rail","Doelraildruk","Inlaatlucht",
    "Luchtstroom","Inspuiting","Uitlaat","DPF-inlaat","DPF-druk","Roet","As","Regeneratie","Sinds regen.","Pedaal",
    "Cilinder 1","Cilinder 2","Cilinder 3","Cilinder 4","Cilinder 5","Cilinder 6","Ontsteking","Lambda 1","Lambda 2",
-   "Gasklep","Wastegate","Lage druk","Turbo","Vermogen"},
+   "Gasklep","Wastegate","Lage druk","Turbo","Vermogen","Accu"},
   {"Rotação","Água","Óleo","Admissão","Atmosférica","Binário","Turbo alvo","Rail","Rail alvo","Ar admissão","Caudal de ar",
    "Injeção","Escape","Entrada DPF","Pressão DPF","Fuligem","Cinza","Regeneração","Desde regen.","Pedal",
    "Cilindro 1","Cilindro 2","Cilindro 3","Cilindro 4","Cilindro 5","Cilindro 6","Avanço","Lambda 1","Lambda 2",
-   "Borboleta","Wastegate","Baixa pressão","Turbo","Potência"},
+   "Borboleta","Wastegate","Baixa pressão","Turbo","Potência","Bateria"},
   {"Obroty","Płyn chłodz.","Olej","Dolot","Atmosferyczne","Moment obr.","Doład. zadane","Rail","Rail zadane","Powietrze dol.",
    "Przepływ pow.","Wtrysk","Spaliny","Wlot DPF","Ciśnienie DPF","Sadza","Popiół","Regeneracja","Od regen.","Pedał gazu",
    "Cylinder 1","Cylinder 2","Cylinder 3","Cylinder 4","Cylinder 5","Cylinder 6","Zapłon","Lambda 1","Lambda 2",
-   "Przepustnica","Wastegate","Niskie ciśn.","Doładowanie","Moc"}
+   "Przepustnica","Wastegate","Niskie ciśn.","Doładowanie","Moc","Akumulator"}
  };
- return id<34u?names[language][id]:"";
+ if(id==N57_BATTERY)id=34;else if(id>=34u)return ""; /* 34 and 35 are for the log only */
+ return id<35u?names[language][id]:"";
 }
 /* The eight panels: title and rows. */
 static const char *const word_block[WORDS][8][5]={

@@ -74,7 +74,7 @@ int main(void)
   assert(strstr(e->definition,"2C01F30342020102") && !strstr(e->definition,"42050102"));
  }
  {
-  unsigned i,j,unique=0;
+  unsigned i,j,unique=0,battery=0,lambda=0;
   for(i=0;i<sizeof engines/sizeof engines[0];i++){
    const EngineDef *def=engines+i;
    memset(&r,0,sizeof r);
@@ -94,9 +94,14 @@ int main(void)
    assert(engine_signals(&p,e));
    if(!e->diesel)assert(!(engine_signals(&p,e)&N57_FILTER_MASK));
    for(j=0;j<i;j++)if(!strcmp(engines[j].name,e->name))break;
-   if(j==i)unique++;
+   if(j<i)continue;
+   unique++;
+   for(j=0;j<p.count;j++){
+    if(p.reads[j].signal==N57_BATTERY){battery++;assert(engine_signals(&p,e)>>36&1u);} /* bit 36: more than an unsigned */
+    if(e->diesel && p.reads[j].signal==N57_LAMBDA1){lambda++;assert(engine_signals(&p,e)>>27&1u);}
+   }
   }
-  assert(unique==85);
+  assert(unique==85 && battery==84 && lambda==26);
   printf("catalog: %u profiles, %u selectors OK\n",unique,i);
  }
  return 0;
